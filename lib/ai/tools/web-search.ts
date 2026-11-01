@@ -8,10 +8,8 @@
  * keeps context lean and forces the model to be deliberate about what it
  * actually opens.
  *
- * Backend: DuckDuckGo's keyless HTML endpoint (2026-08-31 — replaced Tavily;
- * no API key required). Gated behind ENABLE_WEB_SEARCH=1 — without it the
- * tool isn't advertised on the next stream (same pattern as webFetch's
- * ENABLE_WEB_FETCH, see app/api/chat/route.ts).
+ * BACKEND CHAIN: DuckDuckGo lite, StackExchange, Wikipedia, Google News RSS.
+ * DuckDuckGo's endpoints 403 datacenter egress, so the chain fans out instead.
  *
  * Returns a JSON shape with `results` (array of {title,url}) and `error` on
  * failure so the model can react with text rather than throwing and breaking
@@ -23,19 +21,36 @@ import { z } from "zod";
 // html.duckduckgo.com POST is bot-walled (HTTP 202 → empty body) as of
 // 2026-08-31; the lite GET endpoint still serves real results.
 const DDG_ENDPOINT = "https://lite.duckduckgo.com/lite/";
+const STACKEXCHANGE_ENDPOINT = "https://api.stackexchange.com/2.3/search/advanced";
+const WIKIPEDIA_ENDPOINT = "https://en.wikipedia.org/w/api.php";
+const GNEWS_ENDPOINT = "https://news.google.com/rss/search";
 const SEARCH_TIMEOUT_MS = 10_000;
+const BACKEND_TIMEOUT_MS = 6_000;
 const MAX_RESULTS = 8;
+const APP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) leopard-chat";
 
 export type WebResult = { title: string; url: string; score?: number; content?: string };
 
+const NAMED_ENTITIES: Record<string, number> = {
+  amp: 38,
+  lt: 60,
+  gt: 62,
+  quot: 34,
+  apos: 39,
+  nbsp: 32,
+};
+
 function decodeEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&#x27;|&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#x2F;/g, "/");
+  return s.replace(
+    /&([a-z]+|#x[0-9a-f]+|[0-9]+);/gi,
+    (full, ent: string) => {
+      const key = ent.toLowerCase();
+      if (key.startsWith("#x")) return String.fromCodePoint(parseInt(key.slice(2), 16));
+      if (key.startsWith("#")) return String.fromCodePoint(Number(key.slice(1)));
+      const code = NAMED_ENTITIES[key];
+      return code === undefined ? full : String.fromCharCode(code);
+    },
+  );
 }
 
 function stripTags(s: string): string {
@@ -74,6 +89,150 @@ function parseSnippets(html: string): string[] {
   return out;
 }
 
+function parseStackExchange(body: string, max: number): WebResult[] {
+  let payload: {
+    items?: Array<{ title?: string; link?: string; body?: string; score?: number }>;
+  };
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return [];
+  }
+  const out: WebResult[] = [];
+  for (const it of payload.items ?? []) {
+    const title = decodeEntities(it.title ?? "").trim();
+    const url = it.link ?? "";
+    if (!title || !/^https?:\/\//.test(url)) continue;
+    const excerpt = decodeEntities(stripTags(it.body ?? "")).trim().slice(0, 400);
+    out.push({
+      title,
+      url,
+      ...(typeof it.score === "number" ? { score: it.score } : {}),
+      ...(excerpt ? { content: excerpt } : {}),
+    });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function parseWikipedia(body: string, max: number): WebResult[] {
+  let payload: { query?: { search?: Array<{ title?: string; snippet?: string }> } };
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return [];
+  }
+  const out: WebResult[] = [];
+  for (const it of payload.query?.search ?? []) {
+    const title = decodeEntities(it.title ?? "").trim();
+    if (!title) continue;
+    const slug = title.replace(/ /g, "_");
+    const snippet = decodeEntities(stripTags(it.snippet ?? "")).trim();
+    out.push({
+      title,
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(slug)}`,
+      ...(snippet ? { content: snippet } : {}),
+    });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function parseGnewsRss(xml: string, max: number): WebResult[] {
+  const out: WebResult[] = [];
+  for (const item of xml.split(/<item>/).slice(1)) {
+    const title = decodeEntities(
+      stripTags(/<title>([\s\S]*?)<\/title>/.exec(item)?.[1] ?? ""),
+    ).trim();
+    const link = decodeEntities(
+      stripTags(/<link>([\s\S]*?)<\/link>/.exec(item)?.[1] ?? ""),
+    ).trim();
+    const desc = decodeEntities(
+      stripTags(/<description>([\s\S]*?)<\/description>/.exec(item)?.[1] ?? ""),
+    ).trim();
+    if (!title || !/^https?:\/\//.test(link)) continue;
+    out.push({ title, url: link, ...(desc ? { content: desc.slice(0, 400) } : {}) });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+type Backend = {
+  name: string;
+  run: (query: string, max: number, signal: AbortSignal) => Promise<WebResult[]>;
+};
+
+const BACKENDS: Backend[] = [
+  {
+    name: "duckduckgo",
+    run: async (query, max, signal) => {
+      const res = await fetch(`${DDG_ENDPOINT}?q=${encodeURIComponent(query)}`, {
+        headers: { "User-Agent": APP_UA },
+        signal,
+      });
+      if (!res.ok) throw new Error(`duckduckgo http ${res.status}`);
+      const html = await res.text();
+      const results = parseResults(html, max);
+      const snippets = parseSnippets(html);
+      return results.map((r, i) => (snippets[i] ? { ...r, content: snippets[i] } : r));
+    },
+  },
+  {
+    name: "stackexchange",
+    run: async (query, max, signal) => {
+      const params = new URLSearchParams({
+        q: query,
+        order: "desc",
+        sort: "relevance",
+        site: "stackoverflow",
+        pagesize: String(max),
+        filter: "withbody",
+      });
+      const res = await fetch(`${STACKEXCHANGE_ENDPOINT}?${params.toString()}`, {
+        headers: { "User-Agent": APP_UA, Accept: "application/json" },
+        signal,
+      });
+      if (!res.ok) throw new Error(`stackexchange http ${res.status}`);
+      return parseStackExchange(await res.text(), max);
+    },
+  },
+  {
+    name: "wikipedia",
+    run: async (query, max, signal) => {
+      const params = new URLSearchParams({
+        action: "query",
+        list: "search",
+        srsearch: query,
+        format: "json",
+        srlimit: String(max),
+      });
+      const res = await fetch(`${WIKIPEDIA_ENDPOINT}?${params.toString()}`, {
+        headers: { "User-Agent": APP_UA, Accept: "application/json" },
+        signal,
+      });
+      if (!res.ok) throw new Error(`wikipedia http ${res.status}`);
+      return parseWikipedia(await res.text(), max);
+    },
+  },
+  {
+    name: "google-news",
+    run: async (query, max, signal) => {
+      const params = new URLSearchParams({
+        q: query,
+        hl: "en-US",
+        gl: "US",
+        ceid: "US:en",
+      });
+      const res = await fetch(`${GNEWS_ENDPOINT}?${params.toString()}`, {
+        headers: { "User-Agent": APP_UA },
+        signal,
+      });
+      if (!res.ok) throw new Error(`google-news http ${res.status}`);
+      return parseGnewsRss(await res.text(), max);
+    },
+  },
+];
+
 /**
  * Core web search — NO AI SDK tool wrapper. Returns plain structured results
  * so non-model code (the deep-research worker) can search directly.
@@ -88,37 +247,67 @@ export async function searchWeb(opts: {
   allowedDomains?: string[];
   blockedDomains?: string[];
   abortSignal?: AbortSignal;
-}): Promise<{ results: WebResult[] } | { error: string; detail?: string; status?: number }> {
+}): Promise<
+  { results: WebResult[] } | { error: string; detail?: string; status?: number }
+> {
+  const max = opts.maxResults ?? MAX_RESULTS;
   const timedCtrl = new AbortController();
   const t = setTimeout(() => timedCtrl.abort(), SEARCH_TIMEOUT_MS);
   const composed = opts.abortSignal
     ? AbortSignal.any([timedCtrl.signal, opts.abortSignal])
     : timedCtrl.signal;
 
-  let res: Response;
-  try {
-    res = await fetch(`${DDG_ENDPOINT}?q=${encodeURIComponent(opts.query)}`, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) leopard-chat",
-      },
-      signal: composed,
-    });
-  } catch (e) {
-    clearTimeout(t);
-    return { error: "search_failed", detail: e instanceof Error ? e.message : String(e) };
-  }
+  const settled = await Promise.allSettled(
+    BACKENDS.map(async (backend) => {
+      const backendCtrl = new AbortController();
+      const bt = setTimeout(() => backendCtrl.abort(), BACKEND_TIMEOUT_MS);
+      const signal = AbortSignal.any([composed, backendCtrl.signal]);
+      try {
+        return await backend.run(opts.query, max, signal);
+      } finally {
+        clearTimeout(bt);
+      }
+    }),
+  );
   clearTimeout(t);
 
-  if (!res.ok) {
-    return { error: "search_http_error", status: res.status };
+  if (opts.abortSignal?.aborted) {
+    return {
+      error: "search_aborted",
+      detail: opts.abortSignal.reason
+        ? String(opts.abortSignal.reason)
+        : "aborted by caller",
+    };
   }
 
-  const html = await res.text();
-  let results = parseResults(html, opts.maxResults ?? MAX_RESULTS);
-  // 0 results on a 200 = bot wall or markup drift — never a silent empty.
-  if (results.length === 0) {
-    return { error: "search_empty", detail: "no results parsed from DDG lite" };
+  const failures: string[] = [];
+  const merged: WebResult[] = [];
+  const seen = new Set<string>();
+  settled.forEach((outcome, i) => {
+    if (outcome.status === "rejected") {
+      const reason = outcome.reason;
+      failures.push(
+        `${BACKENDS[i].name}: ${reason instanceof Error ? reason.message : String(reason)}`,
+      );
+    }
+  });
+
+  for (const outcome of settled) {
+    if (outcome.status !== "fulfilled") continue;
+    for (const r of outcome.value) {
+      if (seen.has(r.url)) continue;
+      seen.add(r.url);
+      merged.push(r);
+      if (merged.length >= max) break;
+    }
+    if (merged.length >= max) break;
   }
+
+  if (merged.length === 0) {
+    return { error: "search_failed", detail: failures.join(" | ") };
+  }
+
+  let results = merged;
 
   if (opts.allowedDomains?.length) {
     results = results.filter((r) => opts.allowedDomains!.some((d) => r.url.includes(d)));
@@ -127,9 +316,8 @@ export async function searchWeb(opts: {
     results = results.filter((r) => !opts.blockedDomains!.some((d) => r.url.includes(d)));
   }
 
-  if (opts.withContent) {
-    const snippets = parseSnippets(html);
-    results = results.map((r, i) => (snippets[i] ? { ...r, content: snippets[i] } : r));
+  if (!opts.withContent) {
+    results = results.map(({ title, url, score }) => ({ title, url, score }));
   }
 
   return { results };
@@ -177,6 +365,9 @@ export const webSearch = () =>
       if ("error" in out) {
         return { error: out.error, detail: out.detail, status: out.status };
       }
-      return { query: input.query, results: out.results.map(({ title, url, score }) => ({ title, url, score })) };
+      return {
+        query: input.query,
+        results: out.results.map(({ title, url, score }) => ({ title, url, score })),
+      };
     },
   });

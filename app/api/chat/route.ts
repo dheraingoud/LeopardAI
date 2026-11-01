@@ -805,7 +805,7 @@ export async function POST(request: Request) {
     if (pendingExecParts.length === 0) return;
     const manualTools: Record<string, any> = {
       ...(body.webFetch !== false ? { webFetch: webFetch({} as never) } : {}),
-      ...(process.env.ENABLE_WEB_SEARCH !== "0" ? { webSearch: webSearch() } : {}),
+      webSearch: webSearch(),
       // createDocument is approval-gated whenever TOOL_APPROVAL_RULES is set
       // (its low-risk auto-approve only fires with rules unset). On resume the
       // SDK never re-invokes it, so without this entry the approved call never
@@ -813,17 +813,13 @@ export async function POST(request: Request) {
       // persisted (X4.2, 2026-09-05). Its data-* parts flow through emitChunk
       // to the live client + replay; the accumulator ignores them by design
       // (the client assembles + persists the document itself on data-finish).
-      ...(process.env.ENABLE_ARTIFACTS === "1"
-        ? {
-            createDocument: createDocument({
-              dataStream: {
-                write: (chunk: unknown) => emitChunk(chunk as Record<string, unknown>),
-              } as never,
-              modelId,
-              userId: userId ?? DEV_USER_ID,
-            }),
-          }
-        : {}),
+      createDocument: createDocument({
+        dataStream: {
+          write: (chunk: unknown) => emitChunk(chunk as Record<string, unknown>),
+        } as never,
+        modelId,
+        userId: userId ?? DEV_USER_ID,
+      }),
       ...(process.env.LEOPARD_MULTI_AGENTS === "1"
         ? agentsTools({
             // LIVE writer: orchestration snapshots flow straight into the
@@ -1281,7 +1277,6 @@ export async function POST(request: Request) {
         // retract fetch per-send from the composer + menu (`webFetch:false`);
         // ENABLE_WEB_SEARCH=0 disables search explicitly if ever needed.
         const webFetchEnabled = body.webFetch !== false;
-        const webSearchEnabled = process.env.ENABLE_WEB_SEARCH !== "0";
         // LEOPARD MCP — operator-configured external tool servers (http/sse/
         // stdio). Fail-closed: LEOPARD_MCP_SERVERS unset → no MCP at all. A
         // broken server is logged + skipped; healthy ones contribute tools.
@@ -1309,10 +1304,9 @@ export async function POST(request: Request) {
         // the other server tools: ENABLE_ARTIFACTS=1 (the flag the client uses
         // to decide whether artifact/file cards render). The tool needs the
         // dataStream writer (to stream the assembled doc) + the resolved model.
-        const artifactsEnabled = process.env.ENABLE_ARTIFACTS === "1";
         const tools = {
           ...(webFetchEnabled ? { webFetch: webFetch({ dataStream }) } : {}),
-          ...(webSearchEnabled ? { webSearch: webSearch() } : {}),
+          webSearch: webSearch(),
           // askUser: the model's structured clarifying-question tool — approval
           // -gated (the card shows options; the choice rides the resume as the
           // output). Always available; the prompt limits it to real forks.
@@ -1322,9 +1316,7 @@ export async function POST(request: Request) {
           ...(multiAgentsEnabled
             ? agentsTools({ dataStream, userId: memUserId, abortSignal: genCtrl.signal })
             : {}),
-          ...(artifactsEnabled
-            ? { createDocument: createDocument({ dataStream, modelId, userId: userId ?? DEV_USER_ID }) }
-            : {}),
+          createDocument: createDocument({ dataStream, modelId, userId: userId ?? DEV_USER_ID }),
           // Generative UI: render interactive widgets inline in chat. No
           // approval gate — rendering is read-only, not a side effect.
           renderWidget: renderWidget(),
@@ -1337,11 +1329,9 @@ export async function POST(request: Request) {
         // streamText (the model then says "renderWidget is not available").
         const supportsTools =
           webFetchEnabled ||
-          webSearchEnabled ||
           memEnabled ||
           researchEnabled ||
           multiAgentsEnabled ||
-          artifactsEnabled ||
           mcpHasTools ||
           true; // renderWidget is always on
         // Φ-docs · recall injection — the user's stored facts ride into the
