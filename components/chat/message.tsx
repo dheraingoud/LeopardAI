@@ -1307,7 +1307,8 @@ export const PreviewMessage = memo(function PreviewMessage({
   // Edit (user): inline EditMessage textarea replaces the bubble. Save =
   // delete server rows at-or-after this message (else the live-mirror heal
   // resurrects them), truncate local state, then fire `composer:set-text` so
-  // the composer repopulates with the edited text for resend.
+  // the composer repopulates with the edited text; the user presses Send and
+  // the normal send flow runs.
   const startEdit = () => {
     setEditDraft(text);
     setEditing(true);
@@ -1321,9 +1322,9 @@ export const PreviewMessage = memo(function PreviewMessage({
     // same tick would resend on the STALE model (same race as pickRegenModel).
     setTimeout(() => {
       try {
-        chat.editAndResend?.(message.id, trimmed);
+        chat.editToComposer?.(message.id, trimmed);
       } catch {
-        toast.error("Couldn't resend the edited message");
+        toast.error("Couldn't put the edited message back in the composer");
       }
     }, 50);
   };
@@ -1502,7 +1503,7 @@ export const PreviewMessage = memo(function PreviewMessage({
             <button
               type="button"
               onClick={startEdit}
-              aria-label="Edit and resend"
+              aria-label="Edit message"
               className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
             >
               <PencilLine className="h-3 w-3" /> Edit

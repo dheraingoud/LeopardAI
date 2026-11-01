@@ -121,7 +121,7 @@ export function EditMessage({
             "flex h-8 items-center rounded-full px-3.5 text-xs font-medium",
           )}
         >
-          Save &amp; resend
+          Put in composer
         </button>
       </div>
     </div>

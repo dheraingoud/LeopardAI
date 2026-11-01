@@ -138,8 +138,8 @@ type ActiveChatContextValue = UseChatHelpers<ChatMessage> & {
    * bubble), then truncates local state so the resend starts clean. */
   /** Truncates at the message; resolves when the server rows are deleted. */
   editMessage: (messageId: string) => Promise<unknown>;
-  /** Edit + immediately resend (truncates, waits for the send gate, sends). */
-  editAndResend: (messageId: string, text: string) => void;
+  /** Edit + hand the text back to the composer. */
+  editToComposer: (messageId: string, text: string) => void;
   /** Approve/deny a tool call and fire the resume POST once the SDK gate
    * opens (provider-lived; survives the dock unmounting on approval). The
    * optional `reason` carries a structured answer — the askUser card puts the
@@ -1834,47 +1834,20 @@ export function ActiveChatProvider({
     [isDraft, convexMessages, convexChatId, deleteAfterTimestamp, chat, stopGeneration, waitForStreamingSettle],
   );
 
-  // Edit → auto-resend (operator 2026-09-01: "save and proceed" that doesn't
-  // resend is broken UX). editMessage stops any live stream + truncates; the
-  // status can lag a tick, so poll the send gate briefly before firing.
-  const editAndResend = useCallback(
+  // Edit → hand the edited text back to the composer; the user presses Send.
+  const editToComposer = useCallback(
     (messageId: string, text: string) => {
-      // Await the server-side row delete: the live-mirror re-adds any row still
-      // present in Convex (it never removes), so truncating local state while
-      // the delete is in flight lets the old rows bounce back — and a resend
-      // fired in that window re-POSTs them (route re-persists → duplicates).
-      // The await also gives React a full network round-trip to apply the
-      // setMessages truncation before we send.
       const lease = startLeases.current.begin();
       void Promise.resolve(editMessage(messageId)).then(() => {
-        let tries = 0;
-        const attempt = () => {
-          if (!lease.isCurrent()) {
-            editWindowRef.current = false;
-            return;
-          }
-          // statusRef, NOT chat.status: this closure is from callback-creation
-          // time; the SDK status inside it never advances.
-          const st = statusRef.current;
-          if (st === "streaming" || st === "submitted") {
-            if (++tries < 50) setTimeout(attempt, 100);
-            else {
-              // Give-up path (audit 2026-10-08): the edit already truncated the
-              // thread — silently returning loses the user's replacement text
-              // with zero signal. Put the text back in the composer and say so.
-              editWindowRef.current = false; // mirror back on
-              window.dispatchEvent(new CustomEvent("composer:set-text", { detail: { text } }));
-              toast.error("Couldn't resend — the current reply wouldn't stop. Your edited text is back in the box.");
-            }
-            return;
-          }
-          void sendMessage({ text });
+        if (!lease.isCurrent()) {
           editWindowRef.current = false;
-        };
-        setTimeout(attempt, 0);
+          return;
+        }
+        editWindowRef.current = false; // mirror back on
+        window.dispatchEvent(new CustomEvent("composer:set-text", { detail: { text } }));
       });
     },
-    [editMessage, sendMessage],
+    [editMessage],
   );
 
   // Approval answer + resume, PROVIDER-side (2026-09-04): the ApprovalDock
@@ -2248,7 +2221,7 @@ export function ActiveChatProvider({
       isDraft,
       regenerateMessage,
       editMessage,
-      editAndResend,
+      editToComposer,
       approveAndResume,
       getSiblings,
     }),
@@ -2274,7 +2247,7 @@ export function ActiveChatProvider({
       isDraft,
       regenerateMessage,
       editMessage,
-      editAndResend,
+      editToComposer,
       approveAndResume,
       getSiblings,
       // eslint-disable-next-line react-hooks/exhaustive-deps
