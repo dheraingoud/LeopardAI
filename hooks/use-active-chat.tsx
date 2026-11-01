@@ -1113,13 +1113,20 @@ export function ActiveChatProvider({
     const serverHasTurn = tail.some(
       (m) => m.role === "assistant" && serverIds.has(m.id),
     );
-    if (!serverHasTurn) return;
+    const orphanStreaming = prev.some(
+      (m) =>
+        m.role === "assistant" &&
+        !serverIds.has(m.id) &&
+        (m.metadata as { serverStreaming?: boolean } | undefined)
+          ?.serverStreaming === true,
+    );
+    if (!serverHasTurn && !orphanStreaming) return;
     // …and the present server row must already carry the content (parts can
     // lag a progressive patch behind).
     const serverRow = tail.find(
       (m) => m.role === "assistant" && serverIds.has(m.id),
     );
-    if (!serverRow || serverRow.parts.length === 0) return;
+    const serverRowReady = serverRow != null && serverRow.parts.length > 0;
     // Dedupe by id: the SDK bubble adopts the server id mid-stream (M3), so
     // both the SDK copy and the mirrored row can carry the same id — keeping
     // both duplicated the reply (2026-10-12 live: the same answer twice).
@@ -1132,9 +1139,17 @@ export function ActiveChatProvider({
       // React same-key warnings). First occurrence wins everywhere.
       if (seen.has(m.id)) return false;
       seen.add(m.id);
+      if (
+        m.role === "assistant" &&
+        !serverIds.has(m.id) &&
+        (m.metadata as { serverStreaming?: boolean } | undefined)
+          ?.serverStreaming === true
+      ) {
+        return false;
+      }
       if (i <= lastUser) return true;
       if (m.role !== "assistant") return true;
-      if (!serverIds.has(m.id)) return false;
+      if (!serverIds.has(m.id)) return !serverRowReady;
       return true;
     });
     if (keep.length !== prev.length) chat.setMessages(keep);
@@ -1336,6 +1351,27 @@ export function ActiveChatProvider({
   // Context-compaction notice (data-compaction) — true until dismissed or the
   // next user send.
   const [compactionNotice, setCompactionNotice] = useState(false);
+
+  const assistantTextLen = chat.messages.reduce(
+    (n, m) =>
+      m.role === "assistant"
+        ? n +
+          (m.parts ?? []).reduce(
+            (k, p) => k + (p.type === "text" ? p.text.length : 0),
+            0,
+          )
+        : n,
+    0,
+  );
+  const prevAssistantTextLenRef = useRef(assistantTextLen);
+  useEffect(() => {
+    const grew = assistantTextLen > prevAssistantTextLenRef.current;
+    prevAssistantTextLenRef.current = assistantTextLen;
+    if (!grew) return;
+    if (!stallSignalRef.current) return;
+    stallSignalRef.current = null;
+    setStallSignal(null);
+  }, [assistantTextLen]);
 
   const stopGeneration = useCallback((opts?: { keepStartLease?: boolean }) => {
       cancelRetryRef.current();
@@ -2018,12 +2054,16 @@ export function ActiveChatProvider({
   // No local stream, but the newest assistant row is still server-written →
   // the user reopened mid-generation and Convex is live-patching the bubble.
   const lastMsg = chat.messages[chat.messages.length - 1];
+  const lastServerRow = (convexMessages ?? []).find(
+    (m) => (m.id ?? String(m._id)) === lastMsg?.id,
+  );
   const serverStreaming =
     chat.status !== "streaming" &&
     chat.status !== "submitted" &&
     lastMsg?.role === "assistant" &&
     (lastMsg.metadata as { serverStreaming?: boolean } | undefined)
-      ?.serverStreaming === true;
+      ?.serverStreaming === true &&
+    lastServerRow?.status === "streaming";
 
   // Stuck-stop reaper (2026-09-05): a detached generation that dies without
   // its final patch (lambda recycled, route restart, or a stop POST that
