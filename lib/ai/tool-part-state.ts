@@ -44,6 +44,15 @@ export const isHungApprovalPart = (p: unknown): boolean => {
   return part.output === undefined && part.errorText === undefined;
 };
 
+export const closeNonTerminalToolParts = <T>(parts: readonly T[]): T[] =>
+  parts.map((p) => {
+    const part = p as ToolPartLike;
+    if (!isToolPart(part)) return p;
+    if (isTerminalToolState(part.state)) return p;
+    if (part.state === "approval-requested") return p;
+    return { ...(part as object), state: "interrupted" } as unknown as T;
+  });
+
 /** Close every hanging approval part so the history stays convertible. */
 export const closeHungApprovalParts = <T>(parts: readonly T[]): T[] =>
   parts.map((p) => {

@@ -10,7 +10,7 @@ import {
   rankMemoriesByQuery,
 } from "@/lib/ai/embeddings";
 import { normalizeUIMessageParts } from "@/lib/ai/message-parts";
-import { closeHungApprovalParts } from "@/lib/ai/tool-part-state";
+import { closeHungApprovalParts, closeNonTerminalToolParts } from "@/lib/ai/tool-part-state";
 import { isToolScopedError } from "@/lib/ai/tool-error-class";
 import { asServerList, toWireServers } from "@/lib/mcp-wire";
 
@@ -1346,11 +1346,13 @@ export function backgroundServe(args: {
         userId,
         id: assistantId,
         model,
-        parts: parts.map((p) =>
-          (p as { state?: string }).state === "approval-requested" &&
-          pendingApprovals === 0
-            ? { ...(p as object), state: "interrupted" }
-            : p,
+        parts: closeNonTerminalToolParts(
+          parts.map((p) =>
+            (p as { state?: string }).state === "approval-requested" &&
+            pendingApprovals === 0
+              ? { ...(p as object), state: "interrupted" }
+              : p,
+          ),
         ),
         status: "completed",
       }),
@@ -1484,12 +1486,18 @@ export function backgroundServe(args: {
             if (stall) clearTimeout(stall);
           });
           if (next.done) break;
-          sawChunk = true;
           const chunk = next.value;
+          const ctype = (chunk as { type?: string }).type;
+          if (ctype === "error") {
+            attemptError =
+              attemptError ??
+              String((chunk as { errorText?: unknown }).errorText ?? "stream error");
+            continue;
+          }
+          sawChunk = true;
           acc.push(chunk);
           emit(chunk);
           committed = committed || isGenerationContent(chunk);
-          const ctype = (chunk as { type?: string }).type;
           // Arm on ANY reasoning chunk — some providers (deepseek-v4-flash on
           // NIM, observed 2026-09-05) stream reasoning-delta without a preceding
           // reasoning-start, which left firstReasoningAt null and disabled the
@@ -1793,11 +1801,13 @@ export function backgroundServe(args: {
         // burying would flip the live card to INTERRUPTED before they click.
         // Leave approval-requested intact for the resume/orphan-scan path.
         const buriedParts = closeHungApprovalParts(
-          finalParts.map((p) =>
-            (p as { state?: string }).state === "approval-requested" &&
-            pendingApprovals === 0
-              ? { ...(p as object), state: "interrupted" }
-              : p,
+          closeNonTerminalToolParts(
+            finalParts.map((p) =>
+              (p as { state?: string }).state === "approval-requested" &&
+              pendingApprovals === 0
+                ? { ...(p as object), state: "interrupted" }
+                : p,
+            ),
           ),
         );
         await enqueueWrite(() =>
