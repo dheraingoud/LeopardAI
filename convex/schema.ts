@@ -69,6 +69,7 @@ export default defineSchema({
     archived: v.optional(v.boolean()),
     // True while a detached generation for this chat is live (sidebar blink).
     generating: v.optional(v.boolean()),
+    abortRequestedAt: v.optional(v.number()),
     draft: v.optional(v.string()),
     readAt: v.optional(v.number()),
   })

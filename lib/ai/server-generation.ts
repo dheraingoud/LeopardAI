@@ -1163,6 +1163,56 @@ export function backgroundServe(args: {
   };
   armSettleTimer();
 
+  const turnDeadlineMs = Math.min(
+    settleTimeoutMs,
+    Math.max(30_000, Number(process.env.LEOPARD_TURN_DEADLINE_MS ?? 240_000) || 240_000),
+  );
+  let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+  const armDeadline = () => {
+    deadlineTimer = setTimeout(() => {
+      if (settled || ctrl.signal.aborted) return;
+      if (pendingApprovals > 0) {
+        armDeadline();
+        return;
+      }
+      logWarn(
+        `generation ${assistantId} hit the ${turnDeadlineMs}ms turn deadline — settling`,
+      );
+      try {
+        ctrl.abort();
+      } catch {}
+    }, turnDeadlineMs);
+  };
+  armDeadline();
+
+  const ABORT_POLL_MS = Math.max(
+    400,
+    Number(process.env.LEOPARD_ABORT_POLL_MS ?? 1_200) || 1_200,
+  );
+  let abortPoll: ReturnType<typeof setInterval> | undefined;
+  const pollAbortFlag = () => {
+    const c = convexClient();
+    if (!c) return;
+    void c
+      .query(api.chats.getAbortRequest as never, { chatId } as never)
+      .then((stamp) => {
+        if (settled || ctrl.signal.aborted) return;
+        if (typeof stamp === "number" && stamp > genStart) {
+          logWarn(
+            `generation ${assistantId} — cross-instance stop requested (${stamp})`,
+          );
+          try {
+            ctrl.abort();
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  };
+  if (convexClient()) {
+    abortPoll = setInterval(pollAbortFlag, ABORT_POLL_MS);
+    abortPoll.unref?.();
+  }
+
   const emit = (chunk: UIMessageStreamChunk) => {
     const ctype = (chunk as { type?: string }).type;
     if (ctype === "tool-approval-request") {
@@ -1783,6 +1833,8 @@ export function backgroundServe(args: {
       await finalizePartial();
     } finally {
       clearTimeout(settleTimer);
+      if (deadlineTimer) clearTimeout(deadlineTimer);
+      if (abortPoll) clearInterval(abortPoll);
       settled = true;
       unregisterGeneration(assistantId, handle);
       bus.emit("end");

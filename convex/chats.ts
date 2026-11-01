@@ -181,6 +181,24 @@ export const setGenerating = mutation({
   },
 });
 
+export const requestAbort = mutation({
+  args: { chatId: v.id("chats"), userId: v.string() },
+  handler: async (ctx, args) => {
+    await requireChatOwner(ctx, args.chatId, args.userId);
+    await ctx.db.patch(args.chatId, { abortRequestedAt: Date.now() });
+  },
+  returns: v.null(),
+});
+
+export const getAbortRequest = query({
+  args: { chatId: v.id("chats") },
+  handler: async (ctx, args) => {
+    const chat = await ctx.db.get(args.chatId);
+    return chat?.abortRequestedAt ?? null;
+  },
+  returns: v.union(v.number(), v.null()),
+});
+
 export const remove = mutation({
   args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {

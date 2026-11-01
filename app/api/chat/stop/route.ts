@@ -1,6 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
-import { abortGeneration, abortChatGenerations } from "@/lib/ai/server-generation";
-import { BYPASS_CLERK } from "@/lib/dev-user";
+import { api } from "@/convex/_generated/api";
+import {
+  abortGeneration,
+  abortChatGenerations,
+  convexClient,
+} from "@/lib/ai/server-generation";
+import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
 
 // ═══ POST /api/chat/stop — deliberate stop of a server-owned generation. ═══
 //
@@ -31,14 +36,26 @@ export async function POST(request: Request) {
   if (!assistantId && !chatId) {
     return Response.json({ error: "assistantId or chatId is required" }, { status: 400 });
   }
-  // Chat-delete path: kill every live generation for the chat so the detached
-  // writer can't keep streaming into a deleted conversation (2026-09-04).
-  if (chatId) {
-    const n = abortChatGenerations(chatId);
-    return Response.json({ ok: true, aborted: n > 0, count: n });
+
+  let aborted = false;
+  if (assistantId) aborted = abortGeneration(assistantId);
+  if (!aborted && chatId && !assistantId) {
+    aborted = abortChatGenerations(chatId) > 0;
   }
 
-  // Abort the live generation if the server still owns one with this id.
-  const aborted = abortGeneration(assistantId);
-  return Response.json({ ok: true, aborted });
+  let flagged = false;
+  if (!aborted && chatId) {
+    const client = convexClient();
+    if (client) {
+      try {
+        await client.mutation(api.chats.requestAbort as never, {
+          chatId,
+          userId: userId ?? DEV_USER_ID,
+        } as never);
+        flagged = true;
+      } catch {}
+    }
+  }
+
+  return Response.json({ ok: true, aborted, flagged });
 }
