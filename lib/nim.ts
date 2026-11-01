@@ -156,9 +156,26 @@ export interface ModelCapability {
 
 export const NIM_BASE = "https://integrate.api.nvidia.com/v1";
 
-// Utility = title-gen/small-job model. Fast, used
-// for server-side title generation (low stakes — no reasoning sent for titles).
-export const UTILITY_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"; // title-gen + subagents. muse-glimmer HANGS upstream (no-tools generateText never returns, 45s+; probed 2026-09-01) despite still being listed in /v1/models — back to nemotron-lightning.
+// Utility = small-job model. Fast, used
+// for server-side subagents and summarization.
+export const UTILITY_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"; // subagents + summarize. muse-glimmer HANGS upstream (no-tools generateText never returns, 45s+; probed 2026-09-01) despite still being listed in /v1/models — back to nemotron-lightning.
+
+export const TITLE_MODEL = "nvidia/nemotron-3.5-bolt-e4b";
+
+export const TITLE_MODEL_CARD: ModelCapability = {
+  id: TITLE_MODEL,
+  displayName: "Nemotron 3.5 Bolt E4B",
+  speedTier: 1,
+  type: "llm",
+  supportsVision: false,
+  supportsTools: true,
+  contextWindow: 262_144,
+  reasoning: {
+    enabled: false,
+    toggleable: false,
+    defaultEffort: "off",
+  },
+};
 
 // Default chat model. History of the default:
 //   z-ai/glm-5.2 (stalled upstream, then pulled from the NIM catalogue 2026-08-24)

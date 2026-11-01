@@ -9,6 +9,7 @@ import {
   type UIMessage,
 } from "ai";
 import { auth } from "@clerk/nextjs/server";
+import { after } from "next/server";
 import { z } from "zod";
 
 import {
@@ -16,6 +17,7 @@ import {
   getCapabilities,
   getDefaultChatModel,
   getModelById,
+  getTitleModelConfig,
   getUtilityModel,
   isImageModel,
   isVideoModel,
@@ -380,17 +382,14 @@ async function generateTitleFromUserMessage(message: UIMessage): Promise<string>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 400);
-  // The title model is a REASONING model (nemotron-lightning). With thinking
-  // left on it burns its whole token budget on reasoning_content and answers
-  // content:null — the title came back EMPTY and the sidebar row stayed blank
-  // forever (live probe 2026-10-27: content null at 64/512/1024 tokens).
-  // Reasoning off makes it answer directly.
+  // The title model must answer with CONTENT, not reasoning_content — reasoning
+  // burns the budget and returns content:null. Bolt emits no reasoning at all.
   const { text } = await withUpstreamSlot(() => generateText({
     model: getTitleModel(),
     // AI SDK v7: `system` → `instructions`.
     instructions: titlePrompt,
     prompt: input,
-    providerOptions: nimReasoningProviderOptions(getUtilityModel(), "off"),
+    providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
   }));
   // Never return an empty title — an empty string is persisted as-is and the
   // chat stays unnamed. Fall back to the user's own words.
@@ -1029,6 +1028,29 @@ export async function POST(request: Request) {
     chatId: realChatId,
     userId: userId ?? DEV_USER_ID,
     messages,
+  });
+  const titleOutcome = titlePromise.then(
+    (title) => ({ title }),
+    (e) => {
+      console.warn("[title] generation failed:", String(e).slice(0, 300));
+      return { title: null as string | null };
+    },
+  );
+  let titlePersisted = false;
+  const persistTitleOnce = async (title: string) => {
+    if (titlePersisted) return;
+    titlePersisted = true;
+    await persistChatTitle({
+      chatId: realChatId,
+      userId: userId ?? DEV_USER_ID,
+      title,
+    });
+  };
+  after(async () => {
+    const { title } = await titleOutcome;
+    if (!title) return;
+    console.log("[title] generated:", title, "for chat", realChatId);
+    await persistTitleOnce(title);
   });
 
   // 8b. Latest question text → drives auto-skill injection (diagram-clarity when
@@ -1715,28 +1737,19 @@ export async function POST(request: Request) {
       // stalled (2026-09-02, 4.8-min title → client never saw `ready` until it
       // resolved). Persist is durable + server-side; the dataStream write is a
       // cosmetic fast-path that no-ops if the stream already closed.
-      void titlePromise
-        .then((title) => {
-          if (!title) {
-            console.log("[title] skipped — chat already titled");
-            return;
-          }
-          console.log("[title] generated:", title, "for chat", realChatId);
-          return persistChatTitle({
-            chatId: realChatId,
-            userId: userId ?? DEV_USER_ID,
-            title,
-          }).then(() => {
-            try {
-              dataStream.write({ type: "data-chat-title", data: title });
-            } catch {
-              /* mirror already released — the durable write above is enough */
-            }
-          });
-        })
-        .catch((e) => {
-          console.warn("[title] generation failed:", String(e).slice(0, 300));
-        });
+      void titleOutcome.then(async ({ title }) => {
+        if (!title) {
+          console.log("[title] skipped — chat already titled");
+          return;
+        }
+        console.log("[title] generated:", title, "for chat", realChatId);
+        await persistTitleOnce(title);
+        try {
+          dataStream.write({ type: "data-chat-title", data: title });
+        } catch {
+          /* mirror already released — the durable write above is enough */
+        }
+      });
 
       const unsubGen = gen.subscribe((chunk) => {
         try {

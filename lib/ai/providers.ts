@@ -9,7 +9,7 @@
  *              deepseek/deepseek-v3.2), so it needs a direct provider.
  *   gateway  → built-in `gateway` from `ai` (Vercel AI Gateway).
  *
- * Title model = the utility model (lib/ai/models UTILITY_MODEL), routed the
+ * Title model = lib/nim TITLE_MODEL (bolt), routed the
  * same way. Generated server-side and emitted as a `data-chat-title` part so
  * the (client-persist) Phase 5 hook can call api.chats.updateTitle.
  *
@@ -19,7 +19,7 @@
 import { gateway, type LanguageModel } from "ai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { NIM_BASE } from "@/lib/nim";
-import { getDefaultChatModel, getModelById, getUtilityModel } from "@/lib/ai/models";
+import { getDefaultChatModel, getModelById, getTitleModelConfig, getUtilityModel } from "@/lib/ai/models";
 
 // openai-compatible emits `specificationVersion: "v4"`. ai@7's
 // `resolveLanguageModel` accepts "v4" natively and normalizes every model to
@@ -89,5 +89,9 @@ export function getUtilityLanguageModel(): LanguageModel {
 }
 
 export function getTitleModel(): LanguageModel {
-  return getUtilityLanguageModel();
+  const title = getTitleModelConfig();
+  if (title.provider === "nim") {
+    return nimProvider.chatModel(title.id) as unknown as LanguageModel;
+  }
+  return gateway.languageModel(title.id) as unknown as LanguageModel;
 }

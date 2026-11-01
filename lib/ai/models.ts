@@ -22,7 +22,7 @@
  *
  * Env vars (all optional):
  *   NIM_DEFAULT_MODEL       override default chat model id (NIM)
- *   NIM_UTILITY_MODEL       override title/utility model id (NIM)
+ *   NIM_UTILITY_MODEL       override utility model id (NIM)
  *   NIM_MODELS              CSV of NIM ids to expose (default: all in MODEL_REGISTRY)
  *   NIM_IMAGE_MODELS        CSV of NIM image-gen ids (default: empty — dormant)
  *   NIM_VIDEO_MODELS        CSV of NIM video-gen ids (default: empty — dormant)
@@ -53,6 +53,8 @@ import {
   NIM_BASE,
   DEFAULT_MODEL,
   UTILITY_MODEL,
+  TITLE_MODEL,
+  TITLE_MODEL_CARD,
   type ModelCapability,
   type ReasoningConfig,
   type ReasoningLevel,
@@ -104,7 +106,7 @@ export type ChatModel = {
 
 // ─── Re-exports (one source) ──────────────────────────────────────────────────
 
-export { NIM_BASE, DEFAULT_MODEL, UTILITY_MODEL };
+export { NIM_BASE, DEFAULT_MODEL, UTILITY_MODEL, TITLE_MODEL, TITLE_MODEL_CARD };
 export type { ModelCapability, ReasoningConfig, ReasoningLevel };
 
 // ─── NIM seed (text models straight from MODEL_REGISTRY) ──────────────────────
@@ -153,7 +155,11 @@ function toChatModel(m: ModelCapability): ChatModel {
     kind: "text",
     unavailable: m.unavailable,
     unavailableReason: m.unavailableReason,
-  }));
+  };
+}
+
+function nimTextSeed(): ChatModel[] {
+  return Object.values(MODEL_REGISTRY).map(toChatModel);
 }
 
 // ─── Gateway seed (EMPTY — dead ids removed) ───────────────────────────────────
@@ -255,6 +261,12 @@ export function getUtilityModel(): ChatModel {
   if (env) return env;
   const fromLib = models.find((m) => m.id === UTILITY_MODEL);
   return fromLib ?? getDefaultChatModel();
+}
+
+export function getTitleModelConfig(): ChatModel {
+  const fromRegistry = nimTextSeed().find((m) => m.id === TITLE_MODEL);
+  if (fromRegistry) return fromRegistry;
+  return toChatModel(TITLE_MODEL_CARD);
 }
 
 export function isImageModel(id: string): boolean {
