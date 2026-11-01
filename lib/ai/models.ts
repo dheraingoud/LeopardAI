@@ -82,6 +82,7 @@ export type ChatModel = {
   description: string;
   speedTier: SpeedTier;
   supportsVision: boolean;
+  visionModalities?: ("image" | "video")[];
   /** === reasoningConfig.enabled (selector Brain icon). */
   supportsReasoning: boolean;
   supportsTools: boolean;
@@ -129,8 +130,8 @@ function effectiveContextWindow(id: string, declared: number): number {
  * reasoningConfig come from the curated per-model cards there. contextWindow is
  * run through effectiveContextWindow() so every consumer (selector, /api/models,
  * capability check, context indicator) shares the CAP, not the raw registry value. */
-function nimTextSeed(): ChatModel[] {
-  return Object.values(MODEL_REGISTRY).map((m) => ({
+function toChatModel(m: ModelCapability): ChatModel {
+  return {
     id: m.id,
     name: m.displayName,
     provider: "nim" as const,
@@ -140,6 +141,7 @@ function nimTextSeed(): ChatModel[] {
     description: m.type === "vlm" ? `${m.displayName} — vision` : m.displayName,
     speedTier: speedTierMap[m.speedTier],
     supportsVision: m.supportsVision,
+    visionModalities: m.visionModalities,
     supportsReasoning: m.reasoning.enabled,
     // Per-model supportsTools from MODEL_REGISTRY (verified live via curl probe
     // 2026-07-06). The route advertises tools whenever ENABLE_ARTIFACTS=1

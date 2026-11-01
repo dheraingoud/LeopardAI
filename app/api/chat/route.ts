@@ -59,6 +59,7 @@ import {
   type ContextMessage,
 } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
+import { hoistFilePartsToLastUser, labelFileAttachments } from "@/lib/ai/attachments";
 import { estimateConversationTokens, estimateJsonTokens, estimateTokens, getHistoryBudget, type TokenMessage } from "@/lib/token-estimator";
 import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
 import { type PostRequestBody, postRequestBodySchema } from "./schema";
@@ -277,13 +278,18 @@ function hasModelWorthyAssistantContent<
  * throws "multimodal processing is not enabled" and the turn hangs. Applied
  * per attempt (fallback may escalate to a VLM that accepts them). An emptied
  * message keeps a placeholder so roles/alternation stay intact. */
-function stripNonVisionFileParts<T extends { role?: string; content?: unknown }>(
+function stripUnsupportedFileParts<T extends { role?: string; content?: unknown }>(
   msgs: T[],
+  accepted: ("image" | "video")[],
 ): T[] {
+  const allow = new Set<string>(accepted);
   return msgs.map((m) => {
     if (m.role !== "user" || !Array.isArray(m.content)) return m;
     const kept = (m.content as Array<{ type?: string; mediaType?: string }>).filter(
-      (p) => p?.type !== "file" || !/^(image|video)\//.test(p.mediaType ?? ""),
+      (p) =>
+        p?.type !== "file" ||
+        !/^(image|video)\//.test(p.mediaType ?? "") ||
+        allow.has((p.mediaType ?? "").split("/")[0]),
     );
     if (kept.length === m.content.length) return m;
     return {
@@ -291,7 +297,7 @@ function stripNonVisionFileParts<T extends { role?: string; content?: unknown }>
       content:
         kept.length > 0
           ? kept
-          : [{ type: "text", text: "[attachment omitted: model has no vision]" }],
+          : [{ type: "text", text: "[attachment omitted: model cannot read this media]" }],
     };
   });
 }
@@ -934,9 +940,12 @@ export async function POST(request: Request) {
   // the SDK throws MissingToolResultsError mid-convert and EVERY later prompt
   // in the chat 400s forever (the bricked-chat loop, 2026-10-11). Dropping
   // the incomplete call is safe: the orphan purge below handles the rest.
-  modelMessages = await convertToModelMessages(messagesForConvert, {
-    ignoreIncompleteToolCalls: true,
-  });
+  modelMessages = await convertToModelMessages(
+    hoistFilePartsToLastUser(labelFileAttachments(messagesForConvert)) as typeof messagesForConvert,
+    {
+      ignoreIncompleteToolCalls: true,
+    },
+  );
   // Orphan tool-call purge: terminated turns can persist an assistant
   // tool-call whose result never arrived; re-sending it 400s with "Tool
   // result is missing for tool call …" and the chat is bricked (2026-09-01).
@@ -1478,9 +1487,13 @@ export async function POST(request: Request) {
           // receive image/video file parts from earlier turns — NIM/vLLM throws
           // "multimodal data but multimodal processing is not enabled" and the
           // turn dies (QA M3).
-          const attemptMessages = attemptCfg?.supportsVision
-            ? modelMessages!
-            : stripNonVisionFileParts(modelMessages!);
+          const attemptAccepted = attemptCfg?.supportsVision
+            ? (attemptCfg.visionModalities ?? ["image"])
+            : ([] as ("image" | "video")[]);
+          const attemptMessages = stripUnsupportedFileParts(
+            modelMessages!,
+            attemptAccepted,
+          );
           return streamText({
         model: getLanguageModel(attemptModel),
         // Φ10/#3 — aborts only on deliberate stop / settle-timeout, NOT on the

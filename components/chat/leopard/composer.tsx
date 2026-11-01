@@ -143,11 +143,13 @@ function ComposerSend({
 function ComposerAttachMenu({
   modelVision,
   modelImageEdit,
+  visionModalities,
   onPickMedia,
   onPickFile,
 }: {
   modelVision: boolean;
   modelImageEdit: boolean;
+  visionModalities?: ("image" | "video")[];
   onPickMedia: (files: FileList) => void;
   onPickFile: (files: FileList) => void;
 }) {
@@ -160,8 +162,15 @@ function ComposerAttachMenu({
   const setWebFetchEnabled = useSettingsStore((s) => s.setWebFetchEnabled);
 
   const canAttachMedia = modelVision || modelImageEdit;
-  const mediaAccept = modelImageEdit && !modelVision ? "image/*" : "image/*,video/*";
-  const mediaHint = modelVision ? undefined : modelImageEdit ? "image only" : "needs VLM";
+  const acceptsVideo = modelVision && (visionModalities ?? ["image"]).includes("video");
+  const mediaAccept = acceptsVideo ? "image/*,video/*" : "image/*";
+  const mediaHint = !modelVision
+    ? modelImageEdit
+      ? "image only"
+      : "needs VLM"
+    : acceptsVideo
+      ? undefined
+      : "no video";
 
   // menu rows: left icon + sentence-case label + right hint chip.
   const item = (
@@ -419,6 +428,8 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   const modelConfig = getModelById(currentModelId);
   const modelVision = modelConfig?.supportsVision ?? false;
   const modelImageEdit = modelConfig?.supportsImageEdit ?? false;
+  const acceptsVideo =
+    modelVision && (modelConfig?.visionModalities ?? ["image"]).includes("video");
   const ctxWin = modelConfig?.contextWindow;
 
   const sendWithEnter = useSettingsStore((s) => s.sendWithEnter);
@@ -483,23 +494,31 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
       const seen = new Set(attachments.map((a) => a.name));
       for (const f of Array.from(files)) {
         if (kind === "media" && modelImageEdit && !modelVision && !f.type.startsWith("image/")) continue;
+        if (kind === "media" && f.type.startsWith("video/") && !acceptsVideo) {
+          toast.error(
+            `${getModelById(currentModelId)?.name ?? "This model"} can't read video — pick a video-capable model.`,
+          );
+          continue;
+        }
         if (seen.has(f.name)) continue;
         seen.add(f.name);
-        const up = await uploadFile(f);
-        setAttachments((a) => [...a, { url: up.url, name: up.name, mediaType: up.mediaType }]);
-        setFailedUploads((prev) => prev.filter((n) => n !== f.name));
+        try {
+          const up = await uploadFile(f);
+          setAttachments((a) => [...a, { url: up.url, name: up.name, mediaType: up.mediaType }]);
+          setFailedUploads((prev) => prev.filter((n) => n !== f.name));
+        } catch (e) {
+          console.error("upload failed", e);
+          toast.error(
+            e instanceof Error
+              ? e.message
+              : "Attachment upload failed — the file wasn't added. Try again.",
+          );
+          // In-place error state (audit 2026-10-10): a toast alone auto-dismisses
+          // — the user who missed it had no trace of what happened. A failed chip
+          // stays in the row until retried or dismissed.
+          setFailedUploads((prev) => [...prev.filter((n) => n !== f.name), f.name]);
+        }
       }
-    } catch (e) {
-      console.error("upload failed", e);
-      toast.error("Attachment upload failed — the file wasn't added. Try again.");
-      // In-place error state (audit 2026-10-10): a toast alone auto-dismisses
-      // — the user who missed it had no trace of what happened. A failed chip
-      // stays in the row until retried or dismissed.
-      const failedNames = Array.from(files).map((f) => f.name);
-      setFailedUploads((prev) => [
-        ...prev.filter((n) => !failedNames.includes(n)),
-        ...failedNames,
-      ]);
     } finally {
       setUploading(false);
     }
@@ -826,6 +845,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
               <ComposerAttachMenu
                 modelVision={modelVision}
                 modelImageEdit={modelImageEdit}
+                visionModalities={modelConfig?.visionModalities}
                 onPickMedia={(f) => addFiles(f, "media")}
                 onPickFile={(f) => addFiles(f, "file")}
               />
