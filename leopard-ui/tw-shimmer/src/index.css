@@ -1,4 +1,4 @@
-/* Vendored fork of assistant-ui tw-shimmer v0.4.14 (MIT) — leopard-tuned. */
+/* Shimmer utilities (MIT, see leopard-ui/LICENSE) — leopard-tuned. */
 @custom-variant light (&:is(.light *));
 
 @property --shimmer-track-height {

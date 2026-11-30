@@ -5,34 +5,11 @@ import type { GenerativeUILibrary } from "./types";
 import { mapSubschemas, scopeSchema } from "./scopeSchema";
 import { isDefaultGenerativeUIComponent } from "./defaultGenerativeUIComponents";
 
-/**
- * Builds the JSON schema for the `present` tool from a {@link GenerativeUILibrary}.
- *
- * The model produces a node `{ _type, _key?, ...props }` where `_type` selects
- * a component, the optional `_key` pins a stable identity for list items that
- * may reorder, and the rest are its props. The schema is a flat object: `_type`
- * is an enum of the component names, every component's props are merged into
- * one optional bag, and `children` recurses via `$defs` so the tree can nest.
- * The reserved keys use the `_` spelling because Anthropic rejects `$` in tool
- * schema property names; the renderer accepts either spelling.
- *
- * It is intentionally flat rather than a per-`_type` discriminated union. Tool /
- * function-call schemas (OpenAI and others) require the top-level parameters to
- * be a plain object and reject a top-level `oneOf`/`anyOf`/`enum`. So props can't
- * be refined per `_type` at the root; when components share a prop, its schema
- * describes their distinct alternatives without tying them to `_type`. The
- * model is guided by `_type`'s description and each prop schema. The renderer
- * then drops a shared prop's value that the selected component's schema
- * rejects and another declaring component's schema accepts.
- */
 export function buildPresentParameters(
   library: GenerativeUILibrary,
 ): JSONSchema7 {
   const names = Object.keys(library);
 
-  // Merge every component's props into one optional bag. Reserved keys and
-  // `children` belong to the framework (see ir.ts), so drop any author-declared
-  // copies.
   const props = new Map<string, JSONSchema7Definition[]>();
   const propSchemas = new Map<string, Set<string>>();
   const propOwners = new Map<string, string[]>();
@@ -45,15 +22,13 @@ export function buildPresentParameters(
     );
     if (propsSchema.type !== "object") {
       throw new Error(
-        `[@/leopard-ui/generative-ui] Component "${name}": ` +
+        `[leopard-ui/generative-ui] Component "${name}": ` +
           "`properties` must be an object schema (e.g. `z.object({ ... })`).",
       );
     }
     let merged = false;
     for (const [key, schema] of Object.entries(propsSchema.properties ?? {})) {
       if (isReservedKey(key) || key === "children") continue;
-      // secure-json-parse rejects the whole tool-argument payload on this key,
-      // so advertising it would cost the model the node rather than one prop.
       if (key === "__proto__") continue;
       const fingerprint = canonicalSerialize(schema);
       const seenSchemas = propSchemas.get(key) ?? new Set<string>();
@@ -66,9 +41,6 @@ export function buildPresentParameters(
       propOwners.set(key, [...(propOwners.get(key) ?? []), name]);
     }
     if (referenced && merged) {
-      // `$schema` is only valid at a schema-resource root, and an embedded
-      // `$id` would both collide across components and re-base the pointers
-      // scopeSchema just rewrote to be document-root relative.
       const { $schema: _, $id: _id, ...embedded } = propsSchema;
       componentSchemas[definition] = embedded;
     }
@@ -84,17 +56,14 @@ export function buildPresentParameters(
       ) {
         continue;
       }
-      // eslint-disable-next-line no-console
       console.warn(
-        `[@/leopard-ui/generative-ui] Prop "${key}" is declared by ` +
+        `[leopard-ui/generative-ui] Prop "${key}" is declared by ` +
           `${formatComponentList(owners)}; combining their schemas in the ` +
           "model hint.",
       );
     }
   }
 
-  // Carry each component's description on the `_type` enum, since there are no
-  // per-branch schemas to hang them on anymore.
   const typeDescription =
     names.length > 0
       ? `The component to render. ${names
@@ -146,9 +115,8 @@ export function buildPresentParameters(
   if (process.env["NODE_ENV"] !== "production") {
     for (const name of collectPropertyNames(parameters)) {
       if (PORTABLE_PROPERTY_NAME.test(name)) continue;
-      // eslint-disable-next-line no-console
       console.warn(
-        `[@/leopard-ui/generative-ui] Prop "${name}" does not match ` +
+        `[leopard-ui/generative-ui] Prop "${name}" does not match ` +
           `${PORTABLE_PROPERTY_NAME.source}, so Anthropic models reject the ` +
           "whole `present` schema.",
       );

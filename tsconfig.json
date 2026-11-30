@@ -21,9 +21,9 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@/leopard-ui/assistant-stream": ["./leopard-ui/assistant-stream/src/index.ts"],
-      "@/leopard-ui/assistant-stream/utils": ["./leopard-ui/assistant-stream/src/utils.ts"],
-      "@/leopard-ui/assistant-stream/utils/*": ["./leopard-ui/assistant-stream/src/utils/*"],
+      "@/leopard-ui/leopard-stream": ["./leopard-ui/leopard-stream/src/index.ts"],
+      "@/leopard-ui/leopard-stream/utils": ["./leopard-ui/leopard-stream/src/utils.ts"],
+      "@/leopard-ui/leopard-stream/utils/*": ["./leopard-ui/leopard-stream/src/utils/*"],
       "@/leopard-ui/diagrammatic": ["./leopard-ui/diagrammatic/src/index.ts"],
       "@/leopard-ui/diagrammatic/*": ["./leopard-ui/diagrammatic/src/*"],
       "@/leopard-ui/diagrammatic/spec": ["./leopard-ui/diagrammatic/src/spec/index.ts"],
@@ -33,10 +33,10 @@
       "@/leopard-ui/heat-graph": ["./leopard-ui/heat-graph/src/index.ts"],
       "@/leopard-ui/heat-graph/*": ["./leopard-ui/heat-graph/src/*"],
       "@/leopard-ui/generative-ui/*": ["./leopard-ui/generative-ui/src/*"],
-      "leopard-stream": ["./leopard-ui/assistant-stream/src/index.ts"],
-      "leopard-stream/*": ["./leopard-ui/assistant-stream/src/*"],
-      "leopard-stream/utils": ["./leopard-ui/assistant-stream/src/utils.ts"],
-      "leopard-stream/utils/*": ["./leopard-ui/assistant-stream/src/utils/*"]
+      "leopard-stream": ["./leopard-ui/leopard-stream/src/index.ts"],
+      "leopard-stream/*": ["./leopard-ui/leopard-stream/src/*"],
+      "leopard-stream/utils": ["./leopard-ui/leopard-stream/src/utils.ts"],
+      "leopard-stream/utils/*": ["./leopard-ui/leopard-stream/src/utils/*"]
     }
   },
   "include": [

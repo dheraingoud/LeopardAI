@@ -1,5 +1,5 @@
 /* Leopard skin for the generative-UI vocabulary: styles the data-leopard markup the
- * forked assistant-ui vocabulary emits, on Leopard's own tokens. */
+ * Leopard vocabulary emits, on Leopard's own tokens. */
 
 export type LeopardCssDeclarations = Record<string, string>;
 export type LeopardCssMediaBlock = Record<string, LeopardCssDeclarations>;

@@ -17,7 +17,7 @@ import { createPortal } from "react-dom";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
-// Forked from assistant-ui elements/mermaid-diagram.tsx. beautiful-mermaid is
+// Mermaid diagram element. beautiful-mermaid is
 // not a Leopard dependency, so rendering re-bases on Leopard's own mermaid
 // pipeline (the dynamic-import + theme approach from streaming-text.tsx). The
 // exported API is unchanged: MermaidDiagram { code, className, streaming } and

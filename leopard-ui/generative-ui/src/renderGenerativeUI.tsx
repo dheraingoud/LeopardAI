@@ -1,5 +1,6 @@
 import { RadioGroupScope } from "./RadioGroupScope";
 import { getPartialJsonObjectMeta } from "leopard-stream/utils";
+import * as React from "react";
 import { Fragment, type ReactNode } from "react";
 import { z } from "zod";
 import { hasFieldReference, resolveFieldReferences } from "./fieldReferences";
@@ -17,18 +18,6 @@ const DEFAULT_CONTEXT: GenerativeUIRenderContext = { status: "done" };
 const isElement = (node: NormalizedUINode): node is NormalizedUIElement =>
   typeof node === "object" && node !== null && !Array.isArray(node);
 
-/**
- * Renders a generative-ui tree against a {@link GenerativeUILibrary}.
- *
- * The model emits each node as a flat object `{ _type, ...props }`. We first
- * normalize that wire form into the canonical {@link NormalizedUINode} (with
- * `children` lifted to a reserved top-level key), then render: each `type` is
- * looked up in the library and its `props` are passed to the component's
- * `render(props)`, with `children` rendered recursively so components can nest.
- * A prop that several components declare loses a value the component's own
- * schema rejects when another declaring component's schema accepts it, since
- * the merged `present` schema lets the model send either.
- */
 export function renderGenerativeUI(
   node: unknown,
   library: GenerativeUILibrary,
@@ -41,30 +30,25 @@ type ChildKey = {
   kind: string;
   model: string | undefined;
   key: string;
-  /** Whether the child was still streaming in, the only time its `$key` can still arrive. */
+
   streaming: boolean;
 };
 
-/** The React keys a renderer that stays mounted carries from one render to the next. */
 export type ChildKeyMemory = {
-  /** Each list's child keys from the last committed render, by list path. */
+
   readonly committed: ReadonlyMap<string, readonly ChildKey[]>;
-  /** The React key each model-keyed child holds, by list path and `$key` as a JSON pair. */
+
   readonly keyed: Map<string, string>;
-  /** Each list's child keys from this render, committed once it commits. */
+
   readonly rendered: Map<string, ChildKey[]>;
 };
 
-/** {@link renderGenerativeUI} with key memory, so a child keeps its React key when its `$key` streams in after it mounted. */
 export function renderGenerativeUITree(
   node: unknown,
   library: GenerativeUILibrary,
   context: GenerativeUIRenderContext,
   keys: ChildKeyMemory | undefined,
 ): ReactNode {
-  // Tool args are parsed incrementally, and the parse meta records which path
-  // is still mid-arrival, so normalization can hold back a node whose type
-  // string has not finished streaming.
   const meta = getPartialJsonObjectMeta(node as Record<symbol, unknown>);
   const partialPath = meta?.state === "partial" ? meta.partialPath : undefined;
   const rendered = renderNode(
@@ -82,7 +66,6 @@ export function renderGenerativeUITree(
   );
 }
 
-// A component that dispatches `$action` itself reads no control, so each `$field` reference left in it becomes its fallback.
 const withFieldFallbacks = (
   context: GenerativeUIRenderContext,
 ): GenerativeUIRenderContext => {
@@ -131,11 +114,9 @@ function renderNode(
     : null;
 }
 
-// A `$key` may hold `/`, so a list path escapes it the way a JSON Pointer token does.
 const pathSegment = (key: string) =>
   key.replaceAll("~", "~0").replaceAll("/", "~1");
 
-// A keyed child keeps the key it first rendered with: the positional key of the keyless child it was while it streamed in, when its `$key` came after its `$type`. Keyed children claim their keys first, so a keyless sibling at that position takes another.
 function rememberedKeys(
   nodes: readonly NormalizedUINode[],
   keys: ChildKeyMemory,
@@ -194,15 +175,8 @@ function renderElement(
     return null;
   }
 
-  // Components that opt out of prop streaming wait until their props are
-  // complete rather than rendering from a partial parse.
   if (!entry.streamProperties && context.status === "streaming") return null;
 
-  // `children` is a reserved top-level key on the normalized element, not a
-  // prop, so it is not in `props`. Inject the framework props last so the model
-  // can never override them. `$action` is likewise reserved and stripped from
-  // the prop bag during normalization, so it is re-injected here for components
-  // that carry behavior (e.g. `Button`).
   const props: Record<string, unknown> = {
     ...withoutForeignValues(element.type, element.props, library),
     $status: context.status,
@@ -228,13 +202,44 @@ function renderElement(
   }
 
   return (
-    <GenerativeUIComponentRenderer
-      key={element.type}
-      render={entry.render}
-      props={props}
-    />
+    <ElementBoundary key={element.type}>
+      <GenerativeUIComponentRenderer render={entry.render} props={props} />
+    </ElementBoundary>
   );
 }
+
+type ElementBoundaryProps = { children: ReactNode };
+type ElementBoundaryState = { children: ReactNode; failed: boolean };
+
+const ElementBoundary =
+  typeof React.Component === "function"
+    ? class extends React.Component<
+        ElementBoundaryProps,
+        ElementBoundaryState
+      > {
+        override state: ElementBoundaryState = {
+          children: this.props.children,
+          failed: false,
+        };
+
+        static getDerivedStateFromError() {
+          return { failed: true };
+        }
+
+        static getDerivedStateFromProps(
+          props: ElementBoundaryProps,
+          state: ElementBoundaryState,
+        ): Partial<ElementBoundaryState> | null {
+          return props.children === state.children
+            ? null
+            : { children: props.children, failed: false };
+        }
+
+        override render() {
+          return this.state.failed ? null : this.props.children;
+        }
+      }
+    : ({ children }: ElementBoundaryProps) => children;
 
 const propOwnersByLibrary = new WeakMap<
   GenerativeUILibrary,
@@ -278,10 +283,6 @@ function withoutForeignValues(
   );
 }
 
-/**
- * Mounts a single node's `render` on its own fiber so the function may use
- * hooks and hold state independently of its siblings and parent.
- */
 function GenerativeUIComponentRenderer({
   render,
   props,
@@ -292,8 +293,6 @@ function GenerativeUIComponentRenderer({
   return render(props);
 }
 
-/** A coarse kind tag for a child, used in its list key so a node changing kind
- * at a given index forces a remount rather than a wrong-fiber reuse. */
 function nodeKind(node: NormalizedUINode): string {
   if (node == null || typeof node === "boolean") return "";
   if (typeof node === "string" || typeof node === "number") return "#text";
@@ -308,7 +307,6 @@ function modelKey(node: NormalizedUINode): string | undefined {
     : undefined;
 }
 
-// A model key keeps a child's identity when the model reorders a list. Without one, the index pairs with the node's kind, so a kind change at an index remounts instead of handing a streaming node's hook state to a different component.
 function nodeKey(node: NormalizedUINode, index: number): string {
   const model = modelKey(node);
   return model !== undefined ? `model:${model}` : `${index}:${nodeKind(node)}`;
@@ -316,9 +314,8 @@ function nodeKey(node: NormalizedUINode, index: number): string {
 
 function reportUnknownComponent(type: string, available: string[]): void {
   if (process.env["NODE_ENV"] !== "production") {
-    // eslint-disable-next-line no-console
     console.error(
-      `[@/leopard-ui/generative-ui] Unknown component "${type}". ` +
+      `[leopard-ui/generative-ui] Unknown component "${type}". ` +
         `Available components: ${available.join(", ") || "(none)"}.`,
     );
   }

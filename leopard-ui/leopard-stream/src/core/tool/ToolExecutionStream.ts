@@ -1,0 +1,417 @@
+import sjson from "secure-json-parse";
+import type { LeopardStreamChunk } from "../LeopardStreamChunk";
+import {
+  type LeopardMetaStreamChunk,
+  LeopardMetaTransformStream,
+} from "../utils/stream/LeopardMetaTransformStream";
+import { PipeableTransformStream } from "../utils/stream/PipeableTransformStream";
+import { enqueueIfOpen } from "../utils/stream/controller-guards";
+import type {
+  ReadonlyJSONObject,
+  ReadonlyJSONValue,
+} from "../../utils/json/json-value";
+import { ToolResponse } from "./ToolResponse";
+import { withPromiseOrValue } from "../utils/withPromiseOrValue";
+import { ToolCallReaderImpl } from "./ToolCallReader";
+import type { ToolCallReader } from "./tool-types";
+import type { InternalToolExecutionOptions } from "./internal-tool-execution-options";
+
+const TOOL_EXECUTION_ID = Symbol.for("leopard-stream.tool-execution-id");
+
+type ToolCallback = (toolCall: {
+  toolCallId: string;
+  toolName: string;
+  args: ReadonlyJSONObject;
+}) =>
+  | Promise<ToolResponse<ReadonlyJSONValue>>
+  | ToolResponse<ReadonlyJSONValue>
+  | undefined;
+
+type ToolStreamCallback = <
+  TArgs extends ReadonlyJSONObject = ReadonlyJSONObject,
+  TResult extends ReadonlyJSONValue = ReadonlyJSONValue,
+>(toolCall: {
+  reader: ToolCallReader<TArgs, TResult>;
+  toolCallId: string;
+  toolName: string;
+}) => void;
+
+type ToolExecutionOptions = {
+  execute: ToolCallback;
+  streamCall: ToolStreamCallback;
+  onExecutionStart?:
+    | ((toolCallId: string, toolName: string) => void)
+    | undefined;
+  onExecutionEnd?: ((toolCallId: string, toolName: string) => void) | undefined;
+};
+
+const invokeExecutionCallback = (
+  name: "onExecutionStart" | "onExecutionEnd",
+  callback:
+    | ((toolCallId: string, toolName: string, executionId: symbol) => void)
+    | undefined,
+  toolCallId: string,
+  toolName: string,
+  executionId: symbol,
+) => {
+  try {
+    const result = callback?.(toolCallId, toolName, executionId) as unknown;
+    void Promise.resolve(result).catch((error) => {
+      console.error(
+        `[leopard-stream] ${name} callback threw an error`,
+        error,
+      );
+    });
+  } catch (error) {
+    console.error(`[leopard-stream] ${name} callback threw an error`, error);
+  }
+};
+
+const pathKey = (path: readonly number[]) => path.join(",");
+
+const withExecutionId = <T extends object>(
+  chunk: T,
+  executionId: symbol,
+): T => {
+  const result = { ...chunk };
+  Object.defineProperty(result, TOOL_EXECUTION_ID, {
+    value: executionId,
+    enumerable: true,
+  });
+  return result;
+};
+
+export class ToolExecutionStream extends PipeableTransformStream<
+  LeopardStreamChunk,
+  LeopardStreamChunk
+> {
+  constructor(options: ToolExecutionOptions) {
+    const internalOptions: InternalToolExecutionOptions = options;
+    const toolCallPromises = new Map<symbol, PromiseLike<void>>();
+    const toolCallControllers = new Map<
+      symbol,
+      ToolCallReaderImpl<ReadonlyJSONObject, ReadonlyJSONValue>
+    >();
+    const toolCallIdsWithBackendResult = new Set<symbol>();
+    const toolCallIdsWithApproval = new Set<symbol>();
+    const providerExecutedIds = new Set<symbol>();
+    const executionIdsByPath = new Map<string, symbol>();
+    const pendingExecutions = new Map<symbol, () => void>();
+    const heldPartFinishes = new Map<
+      symbol,
+      LeopardMetaStreamChunk & { type: "part-finish" }
+    >();
+    let isStepOpen = false;
+    let nextPartIndex = 0;
+    const currentStepExecutions = new Map<symbol, string>();
+
+    const forgetExecution = (executionId: symbol, path: string) => {
+      toolCallPromises.delete(executionId);
+      toolCallControllers.delete(executionId);
+      toolCallIdsWithBackendResult.delete(executionId);
+      toolCallIdsWithApproval.delete(executionId);
+      providerExecutedIds.delete(executionId);
+      executionIdsByPath.delete(path);
+      currentStepExecutions.delete(executionId);
+    };
+
+    const finishPart = (
+      chunk: LeopardMetaStreamChunk & { type: "part-finish" },
+      executionId: symbol | undefined,
+      controller: TransformStreamDefaultController<LeopardStreamChunk>,
+    ) => {
+      const toolCallPromise = executionId
+        ? toolCallPromises.get(executionId)
+        : undefined;
+      const cleanup = () => {
+        if (executionId) forgetExecution(executionId, pathKey(chunk.path));
+      };
+      if (toolCallPromise) {
+        toolCallPromise.then(() => {
+          if (!toolCallControllers.has(executionId!)) return;
+          cleanup();
+          enqueueIfOpen(controller, chunk);
+        });
+      } else {
+        cleanup();
+        controller.enqueue(chunk);
+      }
+    };
+
+    const runPendingExecutions = (
+      controller: TransformStreamDefaultController<LeopardStreamChunk>,
+    ) => {
+      for (const [executionId, execute] of [...pendingExecutions]) {
+        pendingExecutions.delete(executionId);
+        if (
+          !toolCallIdsWithApproval.has(executionId) &&
+          !toolCallIdsWithBackendResult.has(executionId)
+        ) {
+          execute();
+        }
+        const partFinish = heldPartFinishes.get(executionId);
+        if (partFinish) {
+          heldPartFinishes.delete(executionId);
+          finishPart(partFinish, executionId, controller);
+        }
+      }
+    };
+
+    super((readable) => {
+      const transform = new TransformStream<
+        LeopardMetaStreamChunk,
+        LeopardStreamChunk
+      >({
+        async transform(chunk, controller) {
+          const executionId = executionIdsByPath.get(pathKey(chunk.path));
+
+          if (chunk.type === "step-start") {
+            isStepOpen = true;
+            currentStepExecutions.clear();
+          }
+          if (chunk.type === "step-finish" || chunk.type === "message-finish") {
+            isStepOpen = false;
+            runPendingExecutions(controller);
+          }
+
+          if (chunk.type !== "part-finish" || chunk.meta.type !== "tool-call") {
+            controller.enqueue(
+              executionId ? withExecutionId(chunk, executionId) : chunk,
+            );
+          }
+
+          const type = chunk.type;
+
+          switch (type) {
+            case "part-start": {
+              const partIndex = nextPartIndex;
+              nextPartIndex += 1;
+              if (chunk.part.type === "tool-call") {
+                const reader = new ToolCallReaderImpl<
+                  ReadonlyJSONObject,
+                  ReadonlyJSONValue
+                >();
+                const executionId = Symbol();
+                executionIdsByPath.set(String(partIndex), executionId);
+                currentStepExecutions.set(executionId, String(partIndex));
+                toolCallControllers.set(executionId, reader);
+                if (chunk.part.providerExecuted)
+                  providerExecutedIds.add(executionId);
+
+                const streamCallResult = internalOptions.streamCall({
+                  reader,
+                  toolCallId: chunk.part.toolCallId,
+                  toolName: chunk.part.toolName,
+                  executionId,
+                });
+                if (streamCallResult) {
+                  void Promise.resolve(streamCallResult).catch((error) => {
+                    console.error(
+                      "[leopard-stream] streamCall callback threw an error",
+                      error,
+                    );
+                  });
+                }
+              }
+              break;
+            }
+            case "text-delta": {
+              if (chunk.meta.type === "tool-call") {
+                const executionId = executionIdsByPath.get(pathKey(chunk.path));
+
+                const controller = executionId
+                  ? toolCallControllers.get(executionId)
+                  : undefined;
+                if (!controller)
+                  throw new Error("No controller found for tool call");
+                await controller.appendArgsTextDelta(chunk.textDelta);
+              }
+              break;
+            }
+            case "result": {
+              if (chunk.meta.type !== "tool-call") break;
+
+              const executionId = executionIdsByPath.get(pathKey(chunk.path));
+              const controller = executionId
+                ? toolCallControllers.get(executionId)
+                : undefined;
+              if (!controller)
+                throw new Error("No controller found for tool call");
+              toolCallIdsWithBackendResult.add(executionId!);
+              if (chunk.isPreliminary) break;
+              controller.setResponse(
+                new ToolResponse({
+                  result: chunk.result,
+                  artifact: chunk.artifact,
+                  isError: chunk.isError,
+                  modelContent: chunk.modelContent,
+                  messages: chunk.messages,
+                }),
+              );
+              break;
+            }
+            case "tool-call-args-text-finish": {
+              if (chunk.meta.type !== "tool-call") break;
+
+              const { toolCallId, toolName } = chunk.meta;
+              const executionId = executionIdsByPath.get(pathKey(chunk.path));
+              const streamController = executionId
+                ? toolCallControllers.get(executionId)
+                : undefined;
+              if (!streamController)
+                throw new Error("No controller found for tool call");
+
+              await streamController.finishArgsText();
+
+              if (toolCallIdsWithBackendResult.has(executionId!)) break;
+              if (toolCallIdsWithApproval.has(executionId!)) break;
+              if (providerExecutedIds.has(executionId!)) break;
+
+              const execute = () => {
+                let isExecuting = false;
+                const promise = withPromiseOrValue(
+                  () => {
+                    let args: ReadonlyJSONObject;
+                    try {
+                      args = sjson.parse(
+                        streamController.argsText,
+                      ) as ReadonlyJSONObject;
+                    } catch (e) {
+                      throw new Error(
+                        `Function parameter parsing failed. ${JSON.stringify((e as Error).message)}`,
+                      );
+                    }
+
+                    const executeResult = internalOptions.execute({
+                      toolCallId,
+                      toolName,
+                      args,
+                      executionId: executionId!,
+                    });
+
+                    if (executeResult !== undefined) {
+                      isExecuting = true;
+                      invokeExecutionCallback(
+                        "onExecutionStart",
+                        internalOptions.onExecutionStart,
+                        toolCallId,
+                        toolName,
+                        executionId!,
+                      );
+                    }
+
+                    return executeResult;
+                  },
+                  (c) => {
+                    if (isExecuting) {
+                      invokeExecutionCallback(
+                        "onExecutionEnd",
+                        internalOptions.onExecutionEnd,
+                        toolCallId,
+                        toolName,
+                        executionId!,
+                      );
+                    }
+
+                    if (!toolCallControllers.has(executionId!)) return;
+                    if (c === undefined) return;
+
+                    const result = new ToolResponse({
+                      artifact: c.artifact,
+                      result: c.result,
+                      isError: c.isError,
+                      messages: c.messages,
+                      modelContent: c.modelContent,
+                    });
+                    streamController.setResponse(result);
+                    enqueueIfOpen(
+                      controller,
+                      withExecutionId(
+                        {
+                          type: "result",
+                          path: chunk.path,
+                          ...result,
+                        },
+                        executionId!,
+                      ),
+                    );
+                  },
+                  (e) => {
+                    if (isExecuting) {
+                      invokeExecutionCallback(
+                        "onExecutionEnd",
+                        internalOptions.onExecutionEnd,
+                        toolCallId,
+                        toolName,
+                        executionId!,
+                      );
+                    }
+
+                    if (!toolCallControllers.has(executionId!)) return;
+
+                    const result = new ToolResponse({
+                      result: String(e),
+                      isError: true,
+                    });
+
+                    streamController.setResponse(result);
+                    enqueueIfOpen(
+                      controller,
+                      withExecutionId(
+                        {
+                          type: "result",
+                          path: chunk.path,
+                          ...result,
+                        },
+                        executionId!,
+                      ),
+                    );
+                  },
+                );
+                if (promise) {
+                  toolCallPromises.set(executionId!, promise);
+                }
+              };
+              if (isStepOpen) pendingExecutions.set(executionId!, execute);
+              else execute();
+              break;
+            }
+
+            case "tool-call-approval": {
+              if (chunk.meta.type !== "tool-call" || !executionId) break;
+              toolCallIdsWithApproval.add(executionId);
+              break;
+            }
+
+            case "step-reset": {
+              for (const [executionId, path] of currentStepExecutions) {
+                pendingExecutions.delete(executionId);
+                heldPartFinishes.delete(executionId);
+                forgetExecution(executionId, path);
+              }
+              break;
+            }
+
+            case "part-finish": {
+              if (chunk.meta.type !== "tool-call") break;
+
+              if (executionId && pendingExecutions.has(executionId)) {
+                heldPartFinishes.set(executionId, chunk);
+                break;
+              }
+              finishPart(chunk, executionId, controller);
+            }
+          }
+        },
+        async flush(controller) {
+          runPendingExecutions(controller);
+          await Promise.all(toolCallPromises.values());
+        },
+      });
+
+      return readable
+        .pipeThrough(new LeopardMetaTransformStream())
+        .pipeThrough(transform);
+    });
+  }
+}

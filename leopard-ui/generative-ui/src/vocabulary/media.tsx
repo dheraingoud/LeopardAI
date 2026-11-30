@@ -17,6 +17,7 @@ export const mediaVocabulary = {
           data-leopard-size={numericSize === undefined ? size : undefined}
           data-leopard-sized={numericSize !== undefined || undefined}
           data-leopard-round={round || undefined}
+          referrerPolicy="no-referrer"
           src={src}
           alt={alt}
           style={style}

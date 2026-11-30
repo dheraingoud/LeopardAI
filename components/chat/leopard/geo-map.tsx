@@ -8,7 +8,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { field, mono, paper } from "./surfaces";
 
-// Leopard fork of assistant-ui geo-map. Leaflet is already lazy-loaded at
+// Leopard geo map. Leaflet is already lazy-loaded at
 // runtime (import("leaflet")); the static CSS import is the only eager piece.
 // Requires the `leaflet` npm dep (not installed by Leopard yet).
 
