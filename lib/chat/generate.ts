@@ -21,6 +21,7 @@ import {
 } from "@/lib/chat/db";
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
+import { spentTools } from "./tool-parts";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
 import { getTextFromUIMessage } from "./title";
 import { approvalPolicy, guardStep, stopAfterMaxSteps, turnTools } from "./turn-tools";
@@ -113,9 +114,16 @@ export async function generateReply({
     writer.write({ type: "data-compaction", data: context.summary, transient: true });
   }
   const instructions = instructionsFor(context.summary);
-  const approve = approvalPolicy((toolName, decision, reason) => audit("approval", { toolName, decision, reason }));
   const sendReasoning = (await getCapabilities())[modelId]?.reasoning === true;
 
+  const spent = continuation ? spentTools(history.at(-1)?.parts ?? []) : [];
+  const activeTools = Object.keys(tools).filter((name) => !spent.includes(name));
+  const approve = approvalPolicy((toolName, decision, reason) => audit("approval", { toolName, decision, reason }), {
+    names: spent,
+    callIds: new Set(
+      ((continuation ? history.at(-1)?.parts : []) ?? []).map((p) => (p as { toolCallId?: string }).toolCallId ?? ""),
+    ),
+  });
   let answered = modelId;
   const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => () => {
     const config = getModelById(attemptId);
@@ -133,6 +141,7 @@ export async function generateReply({
       instructions,
       messages: stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
       tools,
+      activeTools,
       repairToolCall,
       prepareStep: guardStep as never,
       stopWhen: stopAfterMaxSteps,

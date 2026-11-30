@@ -64,13 +64,19 @@ export function turnTools({
   } as ToolSet;
 }
 
-export function approvalPolicy(onDecision: (toolName: string, decision: string, reason?: string) => void) {
+export function approvalPolicy(
+  onDecision: (toolName: string, decision: string, reason?: string) => void,
+  spent: { names: string[]; callIds: Set<string> },
+) {
   if (process.env.ENABLE_TOOL_APPROVAL !== "1") return undefined;
   const rules = parseApprovalRules(process.env.TOOL_APPROVAL_RULES);
   const policy = process.env.TOOL_APPROVAL_POLICY;
   if (policy === "allow" && rules.length === 0) return undefined;
-  return async ({ toolCall }: { toolCall?: { toolName?: string } }) => {
+  return async ({ toolCall }: { toolCall?: { toolName?: string; toolCallId?: string } }) => {
     const name = toolCall?.toolName ?? "";
+    if (spent.names.includes(name) && !spent.callIds.has(toolCall?.toolCallId ?? "")) {
+      return { type: "denied" as const, reason: "Already done earlier in this reply." };
+    }
     if (ALWAYS_ALLOWED.has(name)) return "not-applicable" as const;
     const result = resolveApproval(name, rules, policy === "deny" ? "deny" : policy === "allow" ? "allow" : "ask");
     const lowRisk =

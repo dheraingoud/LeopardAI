@@ -85,7 +85,7 @@ import { WidgetRenderer, specReady } from "./leopard/widget-renderer";
 import { LeopardGenerativeUI } from "./leopard/generative-ui/renderer";
 import { generativeUiNode } from "@/lib/ai/generative-ui-tree";
 import { getActiveModels } from "@/lib/ai/models";
-import { rendersAskUserChip, selectRenderableToolParts } from "@/lib/chat/tool-parts";
+import { documentCardStatus, rendersAskUserChip, selectRenderableToolParts } from "@/lib/chat/tool-parts";
 import { HUNG_APPROVAL_ERROR } from "@/lib/ai/tool-part-state";
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -311,13 +311,17 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
   // live (audit 2026-10-09: a reload/stop mid-document left the persisted
   // input-streaming part rendering "Writing…" forever). Settled + no output =
   // interrupted → neutral chip, same contract as the stale-pending tool path.
-  if (part.state !== "output-available" || !part.output) {
-    if (!live) {
+  const status = documentCardStatus(part.state, live);
+  if (status === "hidden") return null;
+  if (status !== "ready" || !part.output) {
+    if (status === "declined" || !live) {
       return (
         <div className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50">
-          <span className="font-mono text-[10px] uppercase tracking-wide">interrupted</span>
+          <span className="font-mono text-[10px] uppercase tracking-wide">
+            {status === "declined" ? "declined" : "interrupted"}
+          </span>
           <span className="font-medium">{part.input?.title ?? "document"}</span>
-          — the turn stopped before it finished
+          {status === "declined" ? "— you blocked this action" : "— the turn stopped before it finished"}
         </div>
       );
     }

@@ -74,3 +74,19 @@ export const selectRenderableToolParts = <T>(
     const t = (p as { type?: string }).type;
     return t === type && hasToolOutput(p);
   });
+
+export function documentCardStatus(state: string | undefined, live: boolean) {
+  if (state === "output-available") return "ready";
+  if (state === "approval-requested" || state === "approval-responded") return "hidden";
+  if (state === "output-denied") return "declined";
+  return live ? "writing" : "interrupted";
+}
+
+export function spentTools(parts: readonly unknown[]) {
+  const made = (parts as Array<{ type?: string; state?: string; approval?: { approved?: boolean } }>).some(
+    (p) =>
+      p.type === "tool-createDocument" &&
+      (p.state === "output-available" || (p.state === "approval-responded" && p.approval?.approved === true)),
+  );
+  return made ? ["createDocument"] : [];
+}
