@@ -265,7 +265,7 @@ export function ActiveChatProvider({
   const chatMeta = badId ? null : chatMetaRaw;
   const convexMessages = useQuery(
     api.messages.list,
-    isDraft || badId ? "skip" : { chatId: convexChatId },
+    isDraft || badId ? "skip" : { chatId: convexChatId, userId: uid },
   );
   const convexVotes = useQuery(
     api.votes.getByChat,

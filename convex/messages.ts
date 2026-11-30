@@ -6,28 +6,18 @@ import {
   findApprovalTarget,
   isPendingApprovalPart,
 } from "@/lib/approval-target";
+import { canReadChat } from "@/lib/chat/access";
 
 
 export const list = query({
-  args: { chatId: v.id("chats") },
+  args: { chatId: v.id("chats"), userId: v.optional(v.string()) },
   handler: async (ctx, args) => {
+    if (!canReadChat(await ctx.db.get(args.chatId), args.userId)) return [];
     return await ctx.db
       .query("messages")
       .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
       .order("asc")
       .collect();
-  },
-});
-
-// Φ3 NEW: fetch a single message by client UUID (UIMessage.id).
-export const getById = query({
-  args: { id: v.string() },
-  handler: async (ctx, args) => {
-    const msg = await ctx.db
-      .query("messages")
-      .withIndex("by_public_id", (q) => q.eq("id", args.id))
-      .first();
-    return msg ?? null;
   },
 });
 
@@ -224,6 +214,7 @@ export const respondToApproval = mutation({
   },
   returns: v.object({ responded: v.boolean() }),
   handler: async (ctx, args) => {
+    await requireChatOwner(ctx, args.chatId, args.userId);
     const rows = await ctx.db
       .query("messages")
       .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))

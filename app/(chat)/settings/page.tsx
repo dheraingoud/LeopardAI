@@ -204,7 +204,7 @@ export default function SettingsPage() {
       // per chat — 124 chats took ~minutes. allSettled so one dead row
       // doesn't kill the export; failures fold into the markdown as a note.
       const results = await Promise.allSettled(
-        chats.map((chat) => convex.query(api.messages.list, { chatId: chat._id })),
+        chats.map((chat) => convex.query(api.messages.list, { chatId: chat._id, userId: userId ?? undefined })),
       );
       let skipped = 0;
       chats.forEach((chat, i) => {

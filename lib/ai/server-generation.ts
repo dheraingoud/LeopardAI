@@ -257,6 +257,7 @@ export async function resolvePendingApprovalRowId(input: {
   try {
     const rows = (await c.query(api.messages.list as never, {
       chatId: input.chatId,
+      userId: input.userId,
     } as never)) as Array<{
       id: string;
       role: string;

@@ -92,7 +92,7 @@ function StaleGeneratingSweeper({
   userId: string | null;
 }) {
   const setGenerating = useMutation(api.chats.setGenerating);
-  const messages = useQuery(api.messages.list, { chatId });
+  const messages = useQuery(api.messages.list, { chatId, userId: userId ?? undefined });
   const clearedRef = useRef(false);
   useEffect(() => {
     if (!messages || !userId || clearedRef.current) return;
