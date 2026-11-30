@@ -1,6 +1,6 @@
 // The only retry in the chat pipeline: try the next model while nothing has reached the user.
 
-type Chunk = { type: string; errorText?: string };
+type Chunk = { type: string; errorText?: string; reason?: string };
 
 const CONTENT = /^(text-delta|reasoning-delta|tool-|source-|file$)/;
 
@@ -31,7 +31,8 @@ export function streamWithFallback<C extends Chunk>(
               controller.enqueue(value);
               continue;
             }
-            if (value.type === "error" && canRetry && isRetryable(value.errorText ?? "")) {
+            const failure = value.type === "error" ? value.errorText : value.type === "abort" ? value.reason : undefined;
+            if (failure !== undefined && canRetry && isRetryable(failure)) {
               retry = true;
               await active.cancel().catch(() => {});
               break;

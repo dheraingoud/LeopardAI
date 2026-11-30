@@ -1,0 +1,163 @@
+// Builds the model request for one turn and returns its UI stream, with one pre-content fallback.
+
+import { streamText, toUIMessageStream, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
+
+import { getCapabilities, getModelById, nimReasoningProviderOptions } from "@/lib/ai/models";
+import { resolveLevelFor } from "@/lib/ai/effort-tiers";
+import { systemPrompt } from "@/lib/ai/prompts";
+import { getLanguageModel } from "@/lib/ai/providers";
+import { repairToolCall } from "@/lib/ai/repair-tool-call";
+import { loadMcpTools } from "@/lib/ai/mcp";
+import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
+import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
+import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
+import { chatUsageTelemetry } from "@/lib/ai/telemetry";
+import {
+  getChatContext,
+  listUserMcpServers,
+  listUserMemories,
+  recordAudit,
+  semanticRankMemories,
+} from "@/lib/ai/server-generation";
+import { getHistoryBudget } from "@/lib/token-estimator";
+import { streamWithFallback } from "./fallback-stream";
+import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
+import { getTextFromUIMessage } from "./title";
+import { approvalPolicy, guardStep, stopAfterMaxSteps, turnTools } from "./turn-tools";
+
+const FIRST_CHUNK_MS = 60_000;
+const CHUNK_GAP_MS = 120_000;
+
+const RESPONSE_TOKEN_RESERVE: Record<string, number> = {
+  off: 4096,
+  on: 8192,
+  low: 6144,
+  medium: 8192,
+  high: 12288,
+  max: 16384,
+};
+
+export function userFacingError(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  console.error("[chat-core] stream error:", text.slice(0, 500));
+  if (/401|unauthorized|api key/i.test(text)) return "The selected model's API key is not configured on the server.";
+  return "Oops, an error occurred while generating the response.";
+}
+
+export async function generateReply({
+  writer,
+  history,
+  continuation,
+  chatId,
+  userId,
+  modelId,
+  assistantId,
+  signal,
+  stopped,
+  body,
+}: {
+  writer: UIMessageStreamWriter;
+  history: UIMessage[];
+  continuation: boolean;
+  chatId: string;
+  userId: string;
+  modelId: string;
+  assistantId: string;
+  signal: AbortSignal;
+  stopped: () => boolean;
+  body: { reasoning?: string; styleRequested?: string; skills?: string[]; webFetch?: boolean };
+}) {
+  const modelConfig = getModelById(modelId);
+  const audit = (event: string, fields: Record<string, string | undefined>) =>
+    void recordAudit({ assistantId, chatId, userId, event, ...fields } as never);
+
+  const mcp = await loadMcpTools(await listUserMcpServers(userId));
+  const tools = turnTools({
+    writer,
+    userId,
+    modelId,
+    signal,
+    webFetchEnabled: body.webFetch !== false,
+    mcpTools: mcp.tools as never,
+  });
+
+  const lastUser = history.findLast((m) => m.role === "user");
+  const query = lastUser ? getTextFromUIMessage(lastUser) : "";
+  const memories =
+    process.env.LEOPARD_MEMORY === "1"
+      ? process.env.LEOPARD_SEMANTIC_MEMORY === "1"
+        ? await semanticRankMemories({ userId, query })
+        : await listUserMemories(userId)
+      : undefined;
+  const chatContext = await getChatContext(chatId, userId);
+  const instructionsFor = (summary: string | undefined) =>
+    systemPrompt({
+      requestHints: {},
+      supportsTools: true,
+      availableTools: Object.keys(tools),
+      context: query,
+      memories,
+      skills: body.skills?.filter((s) => s.trim().length > 0).slice(0, 20),
+      styleDirective: resolveOutputStyleDirective({ style: body.styleRequested }),
+      chatContext: [notesBlock(chatContext?.notes), summaryBlock(summary)].filter(Boolean).join("\n\n"),
+    });
+
+  const outputReserve = RESPONSE_TOKEN_RESERVE[body.reasoning ?? "off"] ?? 8192;
+  const budget = getHistoryBudget(
+    modelConfig?.contextWindow ?? 128_000,
+    fixedOverheadTokens(instructionsFor(chatContext?.summary), tools),
+    outputReserve,
+  );
+  const context = await buildModelMessages({ history, budget, chatContext, chatId, userId });
+  if (context.folded && context.summary) {
+    writer.write({ type: "data-compaction", data: context.summary, transient: true });
+  }
+  const instructions = instructionsFor(context.summary);
+  const approve = approvalPolicy((toolName, decision, reason) => audit("approval", { toolName, decision, reason }));
+  const sendReasoning = (await getCapabilities())[modelId]?.reasoning === true;
+
+  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId) => () => {
+    const config = getModelById(attemptId);
+    const accepts = config?.supportsVision ? (config.visionModalities ?? ["image"]) : [];
+    const result = streamText({
+      model: getLanguageModel(attemptId),
+      instructions,
+      messages: stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
+      tools,
+      repairToolCall,
+      prepareStep: guardStep as never,
+      stopWhen: stopAfterMaxSteps,
+      maxOutputTokens: outputReserve,
+      abortSignal: signal,
+      timeout: { firstChunkMs: FIRST_CHUNK_MS, chunkMs: CHUNK_GAP_MS },
+      ...(approve ? { toolApproval: approve as never } : {}),
+      providerOptions: {
+        ...(config?.gatewayOrder ? { gateway: { order: config.gatewayOrder } } : {}),
+        ...nimReasoningProviderOptions(config, resolveLevelFor(config?.reasoningConfig, body.reasoning as never)),
+      },
+      telemetry: {
+        functionId: "chat-turn",
+        recordInputs: false,
+        recordOutputs: false,
+        integrations: [chatUsageTelemetry({ chatId, userId })],
+      },
+      onToolExecutionEnd: (event: { toolCall?: { toolName?: string } }) =>
+        audit("tool-execution", { toolName: String(event?.toolCall?.toolName ?? "") }),
+    });
+    return toUIMessageStream({
+      stream: result.stream,
+      tools,
+      sendReasoning,
+      onError: userFacingError,
+      originalMessages: continuation ? history : undefined,
+    }) as ReadableStream<UIMessageChunk>;
+  });
+
+  return {
+    stream: streamWithFallback(
+      attempts,
+      (errorText) => !stopped() && (/timeout|timed out|aborted/i.test(errorText) || isFallbackableErrorText(errorText)),
+    ),
+    close: () => mcp.close(),
+  };
+}

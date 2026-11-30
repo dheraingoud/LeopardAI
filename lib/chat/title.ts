@@ -1,0 +1,59 @@
+// Names a chat from its first user message.
+
+import { generateText, type UIMessage } from "ai";
+
+import { getTitleModelConfig, nimReasoningProviderOptions } from "@/lib/ai/models";
+import { getTitleModel } from "@/lib/ai/providers";
+import { withUpstreamSlot } from "@/lib/ai/upstream-slot";
+import { titlePrompt } from "@/lib/ai/prompts";
+import { cleanGeneratedTitle, needsTitle } from "@/lib/ai/chat-title";
+import { readChatTitle } from "@/lib/ai/server-generation";
+
+function getTextFromUIMessage(message: UIMessage): string {
+  return ((message.parts ?? []) as Array<{ type: string; text?: string }>)
+    .filter((p) => p.type === "text" && typeof p.text === "string")
+    .map((p) => p.text as string)
+    .join("\n")
+    .trim();
+}
+
+function isFirstExchange(messages: UIMessage[]): boolean {
+  const hasAssistant = messages.some((m) => m.role === "assistant");
+  const hasUser = messages.some((m) => m.role === "user");
+  return hasUser && !hasAssistant;
+}
+
+async function generateTitleFromUserMessage(message: UIMessage): Promise<string> {
+  const input = getTextFromUIMessage(message)
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 400);
+  const { text } = await withUpstreamSlot(() => generateText({
+    model: getTitleModel(),
+    instructions: titlePrompt,
+    prompt: input,
+    providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
+  }));
+  return cleanGeneratedTitle(text, input);
+}
+
+async function titleForTurn(input: {
+  chatId: string;
+  userId: string;
+  messages: UIMessage[];
+}): Promise<string | null> {
+  const firstUser = input.messages.find((m) => m.role === "user");
+  if (!firstUser) return null;
+  if (!isFirstExchange(input.messages)) {
+    const persisted = await readChatTitle({
+      chatId: input.chatId,
+      userId: input.userId,
+    });
+    if (persisted === null) return null;
+    if (!needsTitle(persisted)) return null;
+  }
+  return generateTitleFromUserMessage(firstUser);
+}
+
+export { getTextFromUIMessage, titleForTurn };
