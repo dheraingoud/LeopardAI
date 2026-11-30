@@ -6,11 +6,11 @@ import { useActiveChat } from "@/hooks/use-active-chat";
 import { PreviewMessage, ThinkingMessage, getMessageText } from "./message";
 import { MessageRenderBoundary } from "./message-error-boundary";
 import { TurnRail } from "./leopard/turn-rail";
-import { EmptyState, EmptyStateGreeting } from "./leopard/empty-state";
+import { Empty } from "@/components/ui/empty";
 import { ErrorState } from "./leopard/error-state";
 import { Composer } from "./leopard/composer";
 import { ScrollAnchorPill } from "./leopard/scroll-anchor";
-import { DaySeparator } from "./leopard/day-separator";
+import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessagePair } from "./leopard/message-pair";
 import { StoppedRun } from "./leopard/stopped-run";
 import { Kbd } from "@/components/ui/kbd";
@@ -113,11 +113,15 @@ function renderTranscript(
     if (day !== lastDay) {
       flush();
       rows.push(
-        <DaySeparator
+        <Marker
           key={`day-${day}`}
-          label={day}
-          className="mt-2 mb-4 first:mt-0"
-        />,
+          variant="separator"
+          className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 dark:before:bg-white/[0.07] dark:after:bg-white/[0.07] light:before:bg-black/[0.07] light:after:bg-black/[0.07]"
+        >
+          <MarkerContent className="font-mono text-[11px] tracking-tight dark:text-[#737373] light:text-[#8a8a8a]">
+            {day}
+          </MarkerContent>
+        </Marker>,
       );
       lastDay = day;
     }
@@ -644,13 +648,13 @@ function Greeting() {
         animate={{ opacity: 1, y: 0 }}
         className="relative w-full max-w-3xl text-center"
       >
-        <EmptyState className="max-w-3xl">
-          <EmptyStateGreeting className="font-greeting mb-2 text-[34px] font-medium leading-[42px] tracking-[-0.02em] dark:text-[#ececec] light:text-[#171717]">
+        <Empty className="mx-auto max-w-3xl flex-none gap-7 p-0 text-wrap">
+          <h1 className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both font-greeting mb-2 text-center text-[34px] font-medium leading-[42px] tracking-[-0.02em] duration-500 motion-reduce:animate-none dark:text-[#ececec] light:text-[#171717]">
             {line}
             {!/[?!.]$/.test(line) && (
               <span className="dark:text-[#ffb400] light:text-[#d49600]">.</span>
             )}
-          </EmptyStateGreeting>
+          </h1>
           {/* Clone-style: composer wide + centered in the empty state; no
               suggestion rows (2026-08-31 operator). The bottom bar only
               exists once the thread has messages. */}
@@ -665,7 +669,7 @@ function Greeting() {
             skills · <Kbd>@</Kbd>{" "}
             recent chats
           </p>
-        </EmptyState>
+        </Empty>
       </motion.div>
     </div>
   );

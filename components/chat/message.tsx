@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Brain,
@@ -1471,18 +1472,22 @@ export const PreviewMessage = memo(function PreviewMessage({
                 const quote = quoteLines.join("\n").trim();
                 const rest = lines.slice(i).join("\n");
                 return (
-                  <div className="flex max-w-[70%] flex-col items-end gap-1.5">
+                  <Bubble
+                    align="end"
+                    variant="muted"
+                    className="max-w-[70%] items-end gap-1.5 dark:*:data-[slot=bubble-content]:bg-white/[0.07] light:*:data-[slot=bubble-content]:bg-black/[0.05]"
+                  >
                     {quote && (
                       <blockquote className="max-w-full rounded-[14px] border-l-2 dark:border-[#ffb400]/40 light:border-[#d49600]/50 dark:bg-[#ffb400]/[0.06] light:bg-black/[0.04] px-3 py-1.5 text-[13.5px] leading-[1.55] dark:text-[#a3a3a3] light:text-[#525252]">
                         {quote}
                       </blockquote>
                     )}
                     {rest.trim() && (
-                      <div className="rounded-[20px] dark:bg-white/[0.07] light:bg-black/[0.05] px-4 py-2.5">
+                      <BubbleContent className="rounded-[20px] border-0 px-4 py-2.5">
                         <p className="text-[15px] leading-[1.65] whitespace-pre-wrap break-words dark:text-[#e8e8e8] light:text-[#262626]"><UserText text={rest} /></p>
-                      </div>
+                      </BubbleContent>
                     )}
-                  </div>
+                  </Bubble>
                 );
               })()}
             </>
