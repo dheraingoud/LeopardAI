@@ -198,7 +198,7 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
   const transport = useMemo(
     () =>
       new DefaultChatTransport<ChatMessage>({
-        api: "/api/chat-core",
+        api: "/api/chat",
         prepareSendMessagesRequest: ({ id, messages, trigger }) => {
           const model = currentModelIdRef.current;
           return {

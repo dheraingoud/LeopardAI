@@ -3,7 +3,7 @@
 import type { UIMessage } from "ai";
 
 import { api } from "@/convex/_generated/api";
-import { convexClient, persistAssistantRow } from "@/lib/ai/server-generation";
+import { convexClient, persistAssistantRow } from "@/lib/chat/db";
 import { rowsToUIMessages, type MessageRow } from "./history";
 import type { SaveStatus } from "./persist";
 

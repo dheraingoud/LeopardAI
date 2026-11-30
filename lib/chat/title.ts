@@ -7,7 +7,7 @@ import { getTitleModel } from "@/lib/ai/providers";
 import { withUpstreamSlot } from "@/lib/ai/upstream-slot";
 import { titlePrompt } from "@/lib/ai/prompts";
 import { cleanGeneratedTitle, needsTitle } from "@/lib/ai/chat-title";
-import { readChatTitle } from "@/lib/ai/server-generation";
+import { readChatTitle } from "@/lib/chat/db";
 
 function getTextFromUIMessage(message: UIMessage): string {
   return ((message.parts ?? []) as Array<{ type: string; text?: string }>)

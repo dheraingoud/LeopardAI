@@ -20,7 +20,7 @@ import {
   type ContextMessage,
 } from "@/lib/ai/chat-context";
 import { hoistFilePartsToLastUser, labelFileAttachments } from "@/lib/ai/attachments";
-import { saveChatSummary, type ChatContextRow } from "@/lib/ai/server-generation";
+import { saveChatSummary, type ChatContextRow } from "@/lib/chat/db";
 import { estimateConversationTokens, estimateJsonTokens, estimateTokens, type TokenMessage } from "@/lib/token-estimator";
 
 const CONTEXT_SUMMARY_PROMPT = `You maintain a rolling summary of a long chat so the conversation keeps its memory after older turns are dropped from the model's window.

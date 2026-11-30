@@ -1,11 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation, internalMutation } from "./_generated/server";
 import { requireChatOwner } from "./_auth";
-import {
-  applyApprovalDecision,
-  findApprovalTarget,
-  isPendingApprovalPart,
-} from "@/lib/approval-target";
+import { isPendingApprovalPart } from "@/lib/approval-target";
 import { canReadChat } from "@/lib/chat/access";
 
 
@@ -189,69 +185,6 @@ export const settleStreaming = mutation({
     await ctx.db.patch(args.messageId, { status: "completed", parts });
     await ctx.db.patch(msg.chatId, { generating: false });
     return { settled: true };
-  },
-});
-
-// Orphan-approval hygiene sweep (2026-10-10): rows that settled BEFORE the
-// settleStreaming burial existed carry approval-requested parts on completed
-// turns (the Instagram-CDN zombie). One-off/insurance sweep — flips any
-// approval-requested part on a NON-streaming row to "interrupted" so the
-// client renders it as nothing (never a resurrected Allow/Deny card).
-// Approval decision write (2026-10-15): the Allow/Deny card can render from a
-// MIRRORED row (the SDK stream already ended on the gate, so the SDK holds no
-// tool part to answer). In that case the client's addToolApprovalResponse
-// no-ops and the resume POST goes out with no decision — the server logs
-// "[approval-resume] detected: false", treats it as a plain message, and the
-// turn dies with the tool never running. Write the decision to the ROW first so
-// the row is the source of truth the resume can anchor to.
-export const respondToApproval = mutation({
-  args: {
-    chatId: v.id("chats"),
-    userId: v.string(),
-    approvalId: v.string(),
-    approved: v.boolean(),
-    reason: v.optional(v.string()),
-  },
-  returns: v.object({ responded: v.boolean() }),
-  handler: async (ctx, args) => {
-    await requireChatOwner(ctx, args.chatId, args.userId);
-    const rows = await ctx.db
-      .query("messages")
-      .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
-      .collect();
-    const target = findApprovalTarget(rows, args.approvalId);
-    if (!target) return { responded: false };
-    const row = rows[target.rowIndex];
-    const next = applyApprovalDecision(row.parts ?? [], target.partIndex, {
-      approvalId: args.approvalId,
-      approved: args.approved,
-      reason: args.reason,
-    });
-    await ctx.db.patch(row._id, { parts: next });
-    return { responded: true };
-  },
-});
-export const buryOrphanApprovals = internalMutation({
-  args: { chatId: v.id("chats") },
-  returns: v.object({ swept: v.number() }),
-  handler: async (ctx, args) => {
-    const rows = await ctx.db
-      .query("messages")
-      .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
-      .collect();
-    let swept = 0;
-    for (const row of rows) {
-      if (row.status === "streaming") continue; // live decision — hands off
-      const parts = row.parts ?? [];
-      if (!parts.some((p) => isPendingApprovalPart(p))) continue;
-      await ctx.db.patch(row._id, {
-        parts: parts.map((p) =>
-          isPendingApprovalPart(p) ? { ...(p as object), state: "interrupted" } : p,
-        ),
-      });
-      swept += 1;
-    }
-    return { swept };
   },
 });
 

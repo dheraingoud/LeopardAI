@@ -10,7 +10,7 @@ import {
   reportNimKeyFailure,
   usableNimKeyCount,
 } from "@/lib/ai/nim-keys";
-import { convexClient } from "@/lib/ai/server-generation";
+import { convexClient } from "@/lib/chat/db";
 import { api } from "@/convex/_generated/api";
 
 const CACHE_FRESH_MS = 35 * 60_000;

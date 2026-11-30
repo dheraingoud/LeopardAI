@@ -19,7 +19,7 @@ import {
   listUserMemories,
   rememberUserMemory,
   forgetUserMemory,
-} from "@/lib/ai/server-generation";
+} from "@/lib/chat/db";
 
 export type MemoryToolContext = { userId: string };
 

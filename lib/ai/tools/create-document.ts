@@ -4,7 +4,7 @@ import {
   artifactKinds,
   documentHandlersByArtifactKind,
 } from "@/lib/artifacts/server";
-import { convexClient } from "@/lib/ai/server-generation";
+import { convexClient } from "@/lib/chat/db";
 import { api } from "@/convex/_generated/api";
 import type { ChatMessage } from "@/lib/types";
 

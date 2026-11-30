@@ -10,7 +10,7 @@
 // internal service token. Scoped to the CALLER's own rows (server queries by
 // userId = the authed user), so a user can only read their own usage.
 import { requireGenAccess } from "@/lib/api/guard";
-import { listChatUsage } from "@/lib/ai/server-generation";
+import { listChatUsage } from "@/lib/chat/db";
 
 export const runtime = "nodejs";
 

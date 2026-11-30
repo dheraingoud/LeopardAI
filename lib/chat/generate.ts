@@ -18,7 +18,7 @@ import {
   listUserMemories,
   recordAudit,
   semanticRankMemories,
-} from "@/lib/ai/server-generation";
+} from "@/lib/chat/db";
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
@@ -39,7 +39,7 @@ const RESPONSE_TOKEN_RESERVE: Record<string, number> = {
 
 export function userFacingError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
-  console.error("[chat-core] stream error:", text.slice(0, 500));
+  console.error("[chat] stream error:", text.slice(0, 500));
   if (/401|unauthorized|api key/i.test(text)) return "The selected model's API key is not configured on the server.";
   return "Oops, an error occurred while generating the response.";
 }

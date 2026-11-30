@@ -169,6 +169,7 @@ export default function Sidebar({
   // unread on the next navigation.
   const activeChatId = pathname.startsWith("/chat/") ? pathname.split("/chat/")[1] : null;
   const activeUpdatedAt = chats?.find((c) => c._id === activeChatId)?.updatedAt;
+  const requestAbort = useMutation(api.chats.requestAbort);
   const markRead = useMutation(api.chats.markRead);
   useEffect(() => {
     if (!activeChatId || !userId) return;
@@ -231,18 +232,7 @@ export default function Sidebar({
 
   const handleDelete = async (chatId: string) => {
     if (!userId) return;
-    // Abort any detached server generation for this chat FIRST — else the
-    // route keeps streaming/writing into a deleted conversation (operator
-    // 2026-09-04: "deleted the chat but generation continued").
-    try {
-      await fetch("/api/chat/stop", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId }),
-      });
-    } catch {
-      /* generation may not exist — delete proceeds regardless */
-    }
+    await requestAbort({ chatId: chatId as Id<"chats">, userId }).catch(() => {});
     // The abort's finalize-partial write lands just after /stop responds —
     // give it a beat so the row delete below isn't followed by a zombie upsert.
     await new Promise((r) => setTimeout(r, 300));
