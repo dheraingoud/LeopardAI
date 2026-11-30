@@ -20,6 +20,7 @@ import { isPendingApprovalPart } from "@/lib/approval-target";
 import { getInvokedSkillBodies } from "@/lib/skill-store";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { useSkillLibrary } from "@/hooks/use-skill-library";
+import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { useUserPrefs } from "@/hooks/use-user-prefs";
 import { getPrefsSnapshot } from "@/lib/prefs-cache";
 import { stashPendingMessage, takePendingMessage, hasPendingMessage, type PendingPart } from "@/lib/draft-chat";
@@ -199,8 +200,8 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
     () =>
       new DefaultChatTransport<ChatMessage>({
         api: "/api/chat",
-        prepareSendMessagesRequest: ({ id, messages, trigger }) => {
-          const model = currentModelIdRef.current;
+        prepareSendMessagesRequest: ({ id, messages, trigger, body }) => {
+          const model = typeof body?.model === "string" ? body.model : currentModelIdRef.current;
           return {
             body: {
               id,
@@ -250,6 +251,9 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
     onData: (part) => {
       const draft = draftArtifact.current;
       switch (part.type) {
+        case "data-fallback":
+          useModelFallbackNotice.getState().show(part.data);
+          return;
         case "data-compaction":
           setCompactionNotice(true);
           return;

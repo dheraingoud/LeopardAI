@@ -116,8 +116,17 @@ export async function generateReply({
   const approve = approvalPolicy((toolName, decision, reason) => audit("approval", { toolName, decision, reason }));
   const sendReasoning = (await getCapabilities())[modelId]?.reasoning === true;
 
-  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId) => () => {
+  let answered = modelId;
+  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => () => {
     const config = getModelById(attemptId);
+    answered = attemptId;
+    if (attempt > 0) {
+      writer.write({
+        type: "data-fallback",
+        data: { from: modelConfig?.name ?? modelId, to: config?.name ?? attemptId },
+        transient: true,
+      });
+    }
     const accepts = config?.supportsVision ? (config.visionModalities ?? ["image"]) : [];
     const result = streamText({
       model: getLanguageModel(attemptId),
@@ -159,5 +168,6 @@ export async function generateReply({
       (errorText) => !stopped() && (/timeout|timed out|aborted/i.test(errorText) || isFallbackableErrorText(errorText)),
     ),
     close: () => mcp.close(),
+    answeredBy: () => answered,
   };
 }

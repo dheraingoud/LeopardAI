@@ -98,6 +98,7 @@ export async function POST(request: Request) {
     });
 
   let closeTools = async () => {};
+  let answeredBy = () => modelId;
 
   const stream = createUIMessageStream({
     originalMessages: history,
@@ -117,6 +118,7 @@ export async function POST(request: Request) {
         body,
       });
       closeTools = reply.close;
+      answeredBy = reply.answeredBy;
       writer.merge(reply.stream);
       const title = await titleSaved;
       if (title) writer.write({ type: "data-chat-title", data: title, transient: true });
@@ -125,31 +127,30 @@ export async function POST(request: Request) {
 
   const [toClient, toStore] = stream.tee();
 
-  after(async () => {
-    try {
-      await persistUIStream({
-        stream: toStore,
-        messageId: assistantId,
-        initial: continuation,
-        save: (reply, status) =>
-          saveAssistantMessage(
-            chatId,
-            userId,
-            status === "completed" && signal.aborted ? { ...reply, parts: supersedePending(reply.parts) } : reply,
-            status,
-            modelId,
-          ),
-      });
-    } finally {
-      stopWatching();
-      await clearReplyStream(chatId, streamId);
-      await closeTools().catch(() => {});
-      await titleSaved;
-    }
+  const persisted = persistUIStream({
+    stream: toStore,
+    messageId: assistantId,
+    initial: continuation,
+    save: (reply, status) =>
+      saveAssistantMessage(
+        chatId,
+        userId,
+        status === "completed" && signal.aborted ? { ...reply, parts: supersedePending(reply.parts) } : reply,
+        status,
+        answeredBy(),
+      ),
+  }).catch((error) => console.warn("[persist] failed:", String(error).slice(0, 200)));
+
+  const cleanup = persisted.then(async () => {
+    stopWatching();
+    await clearReplyStream(chatId, streamId);
+    await closeTools().catch(() => {});
+    await titleSaved;
   });
+  after(cleanup);
 
   return createUIMessageStreamResponse({
-    stream: toClient,
+    stream: toClient.pipeThrough(new TransformStream({ flush: () => persisted })),
     consumeSseStream: ({ stream: sse }) => publishReplyStream(chatId, streamId, sse, after),
   });
 }
