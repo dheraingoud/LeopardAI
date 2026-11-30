@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import TextareaAutosize from "react-textarea-autosize";
-import { ArrowUpIcon, FileIcon, GlobeIcon, ImageIcon, MicIcon, PlugIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
+import { ArrowUpIcon, FileIcon, FileTextIcon, XIcon, GlobeIcon, ImageIcon, MicIcon, PlugIcon, PlusIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { useActiveChat } from "@/hooks/use-active-chat";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { ModelPicker } from "./model-picker";
@@ -23,7 +23,16 @@ import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { getSkillsSnapshot, subscribeSkills } from "@/lib/skill-store";
 import { getSlashMatches, SlashMenu, type SlashMatch } from "../slash-menu";
 import { MentionMenu, useRecentChatTitles } from "../mention-menu";
-import { MessageAttachmentChip, type PendingAttachment } from "./message-attachment";
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
+import { Spinner } from "@/components/ui/spinner";
 import { useMessageQueue } from "./message-queue";
 import { useDraftRestore } from "./draft-restore";
 import { useInputHistory } from "@/hooks/use-input-history";
@@ -34,6 +43,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ghostButton, inkButton, mono, paper } from "./surfaces";
+
+type PendingAttachment = { url: string; name: string; mediaType: string };
 
 // Leopard fork of the elements-kit composer: ComposerBar/paper shell, floating
 // popovers, icon-swap send, with Leopard wiring (useActiveChat, uploads,
@@ -724,39 +735,65 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
         )}
         {(attachments.length > 0 || uploading || failedUploads.length > 0) && (
           <div data-slot="composer-attachments" className="mb-3 flex flex-wrap items-center gap-2">
-            {attachments.map((a, i) => (
-              <MessageAttachmentChip
-                key={`${a.url}-${i}`}
-                attachment={a}
-                onRemove={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
-              />
-            ))}
-            {failedUploads.map((name) => (
-              <span
-                key={`failed-${name}`}
-                className="flex items-center gap-1.5 rounded-lg border py-1 px-2 dark:border-red-500/40 light:border-red-500/40 dark:bg-red-500/[0.06] light:bg-red-500/[0.05]"
-              >
-                <span className="max-w-32 truncate text-[11px] dark:text-red-300/90 light:text-red-700">
-                  {name}
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-tight dark:text-red-400/80 light:text-red-600/90">
-                  failed
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Dismiss failed upload ${name}`}
-                  className="ml-0.5 rounded p-0.5 text-[11px] leading-none dark:text-red-300/60 dark:hover:text-red-200 light:text-red-700/60 light:hover:text-red-800"
-                  onClick={() =>
-                    setFailedUploads((prev) => prev.filter((n) => n !== name))
-                  }
+            {attachments.map((a, i) => {
+              const isImage = a.mediaType.startsWith("image/");
+              return (
+                <Attachment
+                  key={`${a.url}-${i}`}
+                  size="xs"
+                  className="min-w-0 dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.03]"
                 >
-                  ×
-                </button>
-              </span>
+                  <AttachmentMedia
+                    variant={isImage ? "image" : "icon"}
+                    className="dark:bg-white/[0.06] light:bg-black/[0.04] dark:text-[#a3a3a3] light:text-[#525252]"
+                  >
+                    {isImage ? <img src={a.url} alt={a.name} /> : <FileTextIcon />}
+                  </AttachmentMedia>
+                  <AttachmentContent className="max-w-[9rem] flex-none text-left">
+                    <AttachmentTitle className="text-[11px] dark:text-[#d9d9d9] light:text-[#262626]">
+                      {a.name}
+                    </AttachmentTitle>
+                    <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight dark:text-[#606060] light:text-[#8a8a8a]">
+                      {isImage ? "image" : a.mediaType.split("/").pop() || "file"}
+                    </AttachmentDescription>
+                  </AttachmentContent>
+                  <AttachmentActions>
+                    <AttachmentAction
+                      aria-label={`Remove ${a.name}`}
+                      onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
+                      className="size-5 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                    >
+                      <XIcon />
+                    </AttachmentAction>
+                  </AttachmentActions>
+                </Attachment>
+              );
+            })}
+            {failedUploads.map((name) => (
+              <Attachment
+                key={`failed-${name}`}
+                size="xs"
+                state="error"
+                className="min-w-0 dark:border-red-500/40 light:border-red-500/40 dark:bg-red-500/[0.06] light:bg-red-500/[0.05]"
+              >
+                <AttachmentContent className="max-w-32 flex-none text-left">
+                  <AttachmentTitle className="text-[11px] dark:text-red-300/90 light:text-red-700">{name}</AttachmentTitle>
+                  <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight">failed</AttachmentDescription>
+                </AttachmentContent>
+                <AttachmentActions>
+                  <AttachmentAction
+                    aria-label={`Dismiss failed upload ${name}`}
+                    onClick={() => setFailedUploads((prev) => prev.filter((n) => n !== name))}
+                    className="size-5 dark:text-red-300/60 light:text-red-700/60"
+                  >
+                    <XIcon />
+                  </AttachmentAction>
+                </AttachmentActions>
+              </Attachment>
             ))}
             {uploading && (
               <span className="flex items-center gap-1.5 self-center font-mono text-[10px] dark:text-[#ffb400]/80 light:text-[#d49600]">
-                <span className="size-2 animate-spin rounded-full border border-current border-t-transparent" aria-hidden />
+                <Spinner className="size-2.5" />
                 uploading…
               </span>
             )}
