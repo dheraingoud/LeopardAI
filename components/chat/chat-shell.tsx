@@ -35,7 +35,7 @@ import { HeaderQuotaBanner } from "./leopard/quota-banner";
  * createDocument tool call streams in — see use-active-chat.onData).
  */
 export function ChatShell() {
-  const { chatMeta, isLoading, isDraft, messages, currentModelId, status, serverStreaming, pendingServerApprovals } = useActiveChat();
+  const { chatMeta, isLoading, isDraft, messages, currentModelId, status, serverStreaming } = useActiveChat();
   const { user } = useUser();
   const router = useRouter();
   // Clerk id, or DEV_USER_ID under BYPASS_CLERK (matches chat route + sidebar).
@@ -112,33 +112,11 @@ export function ChatShell() {
       [pairIndex]?.scrollIntoView({ block: "center", behavior: "smooth" });
   };
 
-  // Pending tool-approval → the composer zone swaps the input for the
-  // ApprovalDock (user directive: the permission card replaces the input
-  // box). Scans the trailing assistant message for tool parts in state
-  // "approval-requested" (live SDK parts are `tool-<name>` typed). A turn can
-  // gate SEVERAL calls at once — every gate gets its own card, otherwise the
-  // unlisted ones could never be answered and the turn never finished
-  // (2026-10-28 live repro).
   const pendingApprovals = useMemo(() => {
-    const generating = status === "submitted" || status === "streaming" || serverStreaming;
-    if (generating) {
-      for (let i = messages.length - 1; i >= 0; i--) {
-        const m = messages[i];
-        if (m.role !== "assistant") break;
-        // A settled turn can't have a live prompt (audit 2026-10-09: a completed
-        // row with a leftover approval-requested part — pre-burial data, or a
-        // stop mid-prompt — resurrected the dock on every reload). The dock
-        // only renders while the chat is actively generating (incl. a reopened
-        // serverStreaming turn).
-        const gates = approvalGatesFromParts(m.parts);
-        if (gates.length > 0) return gates;
-      }
-    }
-    // Fallback: the SDK ends its stream on an unresolved gate (status flips
-    // ready while the server holds the turn) — the trailing bubble may settle
-    // before the mirror lands, so read the pending approvals off the server row.
-    return pendingServerApprovals;
-  }, [messages, status, serverStreaming, pendingServerApprovals]);
+    if (status === "submitted" || status === "streaming" || serverStreaming) return [];
+    const last = messages.at(-1);
+    return last?.role === "assistant" ? approvalGatesFromParts(last.parts) : [];
+  }, [messages, status, serverStreaming]);
 
   // QA loop-10: exporting right as a turn settles could capture the Convex
   // placeholder (empty assistant row) — the detached route finalizes the row a

@@ -31,8 +31,9 @@ export const approvalGateFromPart = (part: unknown): PendingApprovalGate | null 
   };
   const t = typeof p?.type === "string" ? p.type : "";
   if (!isToolPartType(t)) return null;
-  if (p.state !== "approval-requested") return null;
-  const approvalId = p.approval?.id;
+  const isQuestion = t === "tool-askUser" && p.state === "input-available";
+  if (!isQuestion && p.state !== "approval-requested") return null;
+  const approvalId = isQuestion ? p.toolCallId : p.approval?.id;
   if (!approvalId) return null;
   const toolName =
     p.toolName ??

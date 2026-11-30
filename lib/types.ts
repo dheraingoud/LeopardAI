@@ -53,6 +53,7 @@ export type CustomUIDataTypes = {
   finish: null;
   // Streaming content deltas — one per artifact kind.
   textDelta: string;
+  compaction: string;
   codeDelta: string;
   sheetDelta: unknown;
   imageDelta: unknown;
