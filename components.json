@@ -22,7 +22,7 @@
   "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {
-    "lore-glass": {
+    "@lore-glass": {
       "url": "https://loreglasses.com/r/{name}.json"
     }
   }
