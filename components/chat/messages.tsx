@@ -116,7 +116,7 @@ function renderTranscript(
         <Marker
           key={`day-${day}`}
           variant="separator"
-          className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 dark:before:bg-white/[0.07] dark:after:bg-white/[0.07] light:before:bg-black/[0.07] light:after:bg-black/[0.07]"
+          className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 dark:before:bg-[rgba(255,255,255,0.07)] dark:after:bg-[rgba(255,255,255,0.07)] light:before:bg-black/[0.04] light:after:bg-black/[0.04]"
         >
           <MarkerContent className="font-mono text-[11px] tracking-tight dark:text-[#737373] light:text-[#8a8a8a]">
             {day}
