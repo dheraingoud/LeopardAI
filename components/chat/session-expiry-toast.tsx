@@ -14,6 +14,7 @@
 import { useClerk, useSession, useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { LogOut, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function SessionExpiryToast() {
   const { isSignedIn, isLoaded: userLoaded } = useUser();
@@ -46,21 +47,23 @@ export function SessionExpiryToast() {
         <span className="text-[12px] dark:text-[#ece6d8] light:text-[#262626]">
           Your session expired. Generation is paused until you reconnect.
         </span>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={() => void signOut({ redirectUrl: "/sign-in" })}
-          className="rounded-full dark:bg-amber-300/15 light:bg-[#d49600]/15 px-2.5 py-1 text-[11px] font-medium dark:text-amber-200 light:text-[#8a5c00] transition hover:dark:bg-amber-300/25 hover:light:bg-[#d49600]/22"
+          className="h-auto rounded-full dark:bg-amber-300/15 light:bg-[#d49600]/15 px-2.5 py-1 text-[11px] font-medium dark:text-amber-200 light:text-[#8a5c00] transition hover:dark:bg-amber-300/25 hover:light:bg-[#d49600]/22"
         >
           Reconnect
-        </button>
-        <button
-          type="button"
-          aria-label="Dismiss"
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Dismiss session notice"
           onClick={() => setDismissed(true)}
-          className="dark:text-[#9a958a] light:text-[#8a8a8a] transition dark:hover:text-white light:hover:text-black"
+          className="size-auto hover:bg-transparent dark:hover:bg-transparent dark:text-[#9a958a] light:text-[#8a8a8a] transition dark:hover:text-white light:hover:text-black"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import { ScrollAnchorPill } from "./leopard/scroll-anchor";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessagePair } from "./leopard/message-pair";
 import { StoppedRun } from "./leopard/stopped-run";
+import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import type { ChatMessage } from "@/lib/types";
 
@@ -498,14 +499,15 @@ export function Messages() {
         {chat.compactionNotice && (
           <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-foreground/[0.1] bg-foreground/[0.04] px-3 py-1.5 text-[12px] text-foreground/60">
             <span>Earlier messages were summarized to fit the context window.</span>
-            <button
-              type="button"
-              className="rounded-md px-1.5 py-0.5 font-medium hover:bg-foreground/[0.08]"
+            <Button
+              variant="ghost"
+              size="xs"
+              className="h-auto rounded-md px-1.5 py-0.5 text-[12px] font-medium text-inherit hover:bg-foreground/[0.08] hover:text-inherit dark:hover:bg-foreground/[0.08]"
               onClick={() => chat.dismissCompactionNotice()}
               aria-label="Dismiss compaction notice"
             >
               ×
-            </button>
+            </Button>
           </div>
         )}
         {/* Truncation banner (audit 2026-10-09): the route stamps
@@ -522,13 +524,14 @@ export function Messages() {
           return (
             <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.08] px-3 py-1.5 text-[12px] text-amber-600 dark:text-amber-400">
               <span>The reply hit the length limit and was cut off.</span>
-              <button
-                type="button"
-                className="rounded-md border border-amber-500/30 px-2 py-0.5 font-medium hover:bg-amber-500/10"
+              <Button
+                variant="ghost"
+                size="xs"
+                className="h-auto rounded-md border border-amber-500/30 px-2 py-0.5 text-[12px] font-medium text-inherit hover:bg-amber-500/10 hover:text-inherit dark:hover:bg-amber-500/10"
                 onClick={() => chat.regenerateMessage(last.id)}
               >
                 Continue
-              </button>
+              </Button>
             </div>
           );
         })()}
