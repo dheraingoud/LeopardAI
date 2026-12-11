@@ -1,14 +1,19 @@
 "use client";
+// Sources chip on the shadcn Trace parts, mounted under assistant messages that used webSearch or webFetch.
 
-import { useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ArrowUpRightIcon, GlobeIcon, LinkIcon } from "lucide-react";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace";
 import { cn } from "@/lib/utils";
-import { collapsePanel, fieldInteractive, mono, paper } from "./surfaces";
+import { mono } from "./surfaces";
 
 export interface SourceItem {
   domain: string;
@@ -16,8 +21,32 @@ export interface SourceItem {
   url?: string;
 }
 
-// Leopard fork of the kit Sources row: collapsible pill + domain cards.
-// Mounted under assistant messages that used webSearch/webFetch.
+function SourceLine({ source }: { source: SourceItem }) {
+  const line = (
+    <TraceLine className="text-[13px]">
+      <TraceIcon>
+        <GlobeIcon />
+      </TraceIcon>
+      <TraceTitle>
+        {source.title}
+        {source.url && <span className="sr-only"> (opens in a new tab)</span>}
+      </TraceTitle>
+      <TraceDescription className={mono}>{source.domain}</TraceDescription>
+      {source.url && (
+        <TraceIcon>
+          <ArrowUpRightIcon />
+        </TraceIcon>
+      )}
+    </TraceLine>
+  );
+  if (!source.url) return <div>{line}</div>;
+  return (
+    <a href={source.url} target="_blank" rel="nofollow noopener noreferrer">
+      {line}
+    </a>
+  );
+}
+
 export function Sources({
   sources,
   className,
@@ -25,55 +54,24 @@ export function Sources({
   sources: readonly SourceItem[];
   className?: string;
 }) {
-  const [open, setOpen] = useState(false);
   if (sources.length === 0) return null;
   return (
-    <Collapsible
-      data-slot="sources"
-      open={open}
-      onOpenChange={setOpen}
-      className={cn("w-full max-w-sm", className)}
-    >
-      <CollapsibleTrigger
-        className={cn(
-          fieldInteractive,
-          "group/trigger text-foreground/60 hover:text-foreground/90 inline-flex w-fit items-center gap-1.5 rounded-full px-3.5 py-2 text-xs outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40 focus-visible:text-foreground/90",
-        )}
-      >
-        <span>Sources</span>
-        <span className={cn(mono, "text-foreground/35 tabular-nums")}>
-          {sources.length}
-        </span>
-        <ChevronDownIcon className="size-3 opacity-60 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-open/trigger:rotate-180 group-data-panel-open/trigger:rotate-180 motion-reduce:transition-none" />
-      </CollapsibleTrigger>
-      <CollapsibleContent className={cn(collapsePanel, "outline-none")}>
-        <div className="grid grid-cols-2 gap-2 pt-2.5">
+    <TraceCollapsible data-slot="sources" className={cn("w-full max-w-sm", className)}>
+      <TraceCollapsibleTrigger>
+        <TraceLine className="text-[13px]">
+          <TraceIcon>
+            <LinkIcon />
+          </TraceIcon>
+          <TraceTitle>{`Used ${sources.length} source${sources.length === 1 ? "" : "s"}`}</TraceTitle>
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <Trace>
           {sources.map((source) => (
-            <a
-              key={source.url ?? source.domain}
-              href={source.url}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              className={cn(
-                paper,
-                "flex flex-col gap-1.5 rounded-2xl p-3 transition-transform hover:-translate-y-px",
-              )}
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="bg-foreground/[0.06] text-foreground/45 flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-medium">
-                  {source.domain.charAt(0).toUpperCase()}
-                </span>
-                <span className={cn(mono, "text-foreground/40 truncate")}>
-                  {source.domain}
-                </span>
-              </div>
-              <span className="text-foreground/90 line-clamp-2 text-[13px] leading-snug font-medium">
-                {source.title}
-              </span>
-            </a>
+            <SourceLine key={source.url ?? source.domain} source={source} />
           ))}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+        </Trace>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
   );
 }
