@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2Icon, PlayIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { codeScroll, codeSurface, ghostButton, mono } from "./surfaces";
 import type { RunCodeState } from "@/hooks/use-run-code";
@@ -31,14 +32,16 @@ export function CodeRunOutput({
           output{state.durationMs !== null ? ` · ${state.durationMs}ms` : ""}
         </span>
         {!state.running && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             aria-label="Dismiss output"
             onClick={onDismiss}
             className={cn(ghostButton, "size-5")}
           >
             <XIcon className="size-3" />
-          </button>
+          </Button>
         )}
       </span>
       <div className={codeScroll}>

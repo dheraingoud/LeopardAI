@@ -14,6 +14,7 @@ import {
   type ComponentProps,
 } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, ghostButton, mono } from "./surfaces";
 
@@ -216,9 +217,11 @@ export function ImageGallery({
                   )}
                 </div>
                 <div className="flex min-w-0 items-center gap-2">
-                  <button
+                  <Button
                     ref={previousRef}
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Previous image"
                     disabled={index === 0}
                     onClick={() => show(index - 1)}
@@ -228,7 +231,7 @@ export function ImageGallery({
                     )}
                   >
                     <ChevronLeftIcon aria-hidden className="size-4" />
-                  </button>
+                  </Button>
                   <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                     {activeImage.caption ? (
                       <p className="text-foreground/75 truncate">
@@ -262,9 +265,11 @@ export function ImageGallery({
                   <span className={cn(mono, "text-muted-foreground shrink-0")}>
                     {index + 1} / {images.length}
                   </span>
-                  <button
+                  <Button
                     ref={nextRef}
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Next image"
                     disabled={index === images.length - 1}
                     onClick={() => show(index + 1)}
@@ -274,7 +279,7 @@ export function ImageGallery({
                     )}
                   >
                     <ChevronRightIcon aria-hidden className="size-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </DialogPrimitive.Popup>

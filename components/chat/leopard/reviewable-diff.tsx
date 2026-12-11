@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { codeScroll, codeSurface, inkButton, mono, paper } from "./surfaces";
 import type { DiffLine } from "./code-diff";
@@ -65,24 +66,28 @@ export function ReviewableDiff({
               <span className="ms-auto flex items-center gap-1">
                 {hunk.decision === "pending" ? (
                   <>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="xs"
                       aria-label={`Discard hunk ${hunk.range}`}
                       onClick={() => onDiscard?.(hunk.id)}
-                      className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]"
+                      className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]"
                     >
                       <XIcon className="size-3" />
                       Discard
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="xs"
                       aria-label={`Keep hunk ${hunk.range}`}
                       onClick={() => onKeep?.(hunk.id)}
-                      className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-[background-color,scale] duration-150 active:scale-[0.96] dark:bg-[#ffb400]/12 dark:text-[#ffb400] dark:hover:bg-[#ffb400]/20 light:bg-[#d49600]/12 light:text-[#8a6500] light:hover:bg-[#d49600]/20"
+                      className="flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-[background-color,scale] duration-150 active:scale-[0.96] dark:bg-[#ffb400]/12 dark:text-[#ffb400] dark:hover:bg-[#ffb400]/20 dark:hover:text-[#ffb400] light:bg-[#d49600]/12 light:text-[#8a6500] light:hover:bg-[#d49600]/20 light:hover:text-[#8a6500]"
                     >
                       <CheckIcon className="size-3" />
                       Keep
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   <span
@@ -127,7 +132,7 @@ export function ReviewableDiff({
         <span className={cn(mono, "text-foreground/35")}>
           {pending > 0 ? `${pending} left to review` : "All reviewed"}
         </span>
-        <button
+        <Button
           type="button"
           disabled={pending > 0}
           onClick={onApply}
@@ -137,7 +142,7 @@ export function ReviewableDiff({
           )}
         >
           Apply {kept}
-        </button>
+        </Button>
       </div>
     </div>
   );

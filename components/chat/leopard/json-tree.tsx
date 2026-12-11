@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 
@@ -89,12 +90,14 @@ function CopyJsonButton({
 }) {
   const { isCopied, copy } = useCopyToClipboard();
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-xs"
       aria-label="Copy JSON"
       onClick={() => copy(copyText())}
       className={cn(
-        "text-muted-foreground hover:text-foreground cursor-pointer rounded-sm transition-colors",
+        "text-muted-foreground hover:text-foreground size-auto cursor-pointer rounded-sm transition-colors hover:bg-transparent dark:hover:bg-transparent",
         compact ? "p-0.5" : "p-1",
         className,
       )}
@@ -104,7 +107,7 @@ function CopyJsonButton({
       ) : (
         <CopyIcon className={compact ? "size-3" : "size-3.5"} />
       )}
-    </button>
+    </Button>
   );
 }
 

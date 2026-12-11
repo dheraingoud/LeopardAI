@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { ExternalLinkIcon, RotateCwIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, ghostButton, mono, paper } from "./surfaces";
 
@@ -40,8 +41,10 @@ export function WebPreview({
       {...props}
     >
       <div className="flex items-center gap-1.5 px-2.5 py-2">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label="Reload the preview"
           onClick={onReload}
           className={cn(ghostButton, "size-7 shrink-0")}
@@ -52,7 +55,7 @@ export function WebPreview({
               loading && "animate-spin motion-reduce:animate-none",
             )}
           />
-        </button>
+        </Button>
 
         <span
           className={cn(
@@ -65,14 +68,16 @@ export function WebPreview({
           </span>
         </span>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label="Open the preview in a new tab"
           onClick={onOpenExternal}
           className={cn(ghostButton, "size-7 shrink-0")}
         >
           <ExternalLinkIcon className="size-3.5" />
-        </button>
+        </Button>
       </div>
 
       <div className="border-foreground/[0.07] relative min-h-[9rem] border-t">

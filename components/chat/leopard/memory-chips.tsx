@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "convex/react";
 import { BrainIcon, XIcon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, ghostButton, mono, paper } from "./surfaces";
 
@@ -70,14 +71,16 @@ export function MemoryChips() {
               <span className="text-[10px] font-medium uppercase tracking-[0.18em] dark:text-[#ffb400]/70 light:text-[#d49600]">
                 Memory
               </span>
-              <button
+              <Button
                 type="button"
-                aria-label="Close"
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Close memories"
                 onClick={() => setOpen(false)}
                 className={cn(ghostButton, "size-5")}
               >
                 <XIcon className="size-3.5" strokeWidth={1.5} />
-              </button>
+              </Button>
             </div>
             <div data-slot="memory-chips" className="flex max-h-72 flex-wrap gap-1.5 overflow-y-auto p-3">
               {memories?.map((m) => (
@@ -95,15 +98,17 @@ export function MemoryChips() {
                     </span>
                   )}
                   {m.text}
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label={`Forget "${m.text}"`}
                     title="Forget this"
                     onClick={() => onForget(m._id)}
                     className={cn(ghostButton, "size-4 hover:dark:text-red-300 hover:light:text-red-500")}
                   >
                     <XIcon className="size-2.5" />
-                  </button>
+                  </Button>
                 </span>
               ))}
               {(!memories || memories.length === 0) && (
