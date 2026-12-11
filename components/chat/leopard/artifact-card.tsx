@@ -1,12 +1,19 @@
 "use client";
+// Artifact card on the shadcn Item: a compact document row that opens the side panel.
 
 import type { ComponentProps } from "react";
 import { ArrowUpRightIcon, FileTextIcon } from "lucide-react";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { cn } from "@/lib/utils";
-import { mono, paper, ShimmerLabel } from "./surfaces";
+import { mono, paper } from "./surfaces";
 
-// Leopard fork of the kit ArtifactCard: compact clickable doc row used in the
-// transcript for createDocument parts (opens the side panel).
 export function ArtifactCard({
   title,
   meta,
@@ -24,10 +31,7 @@ export function ArtifactCard({
   words?: number;
 }) {
   return (
-    <div
-      data-slot="artifact-card"
-      // a11y: the card's primary action is opening the side panel — it's a
-      // button (role + tabIndex + Enter/Space), not a bare clickable div.
+    <Item
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -38,45 +42,37 @@ export function ArtifactCard({
       }}
       className={cn(
         paper,
-        "group flex w-full max-w-xs cursor-pointer items-center gap-3 rounded-[20px] p-3.5 transition-transform duration-150 hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60",
+        "group w-full max-w-xs cursor-pointer flex-nowrap gap-3 rounded-[20px] p-3.5 transition-transform duration-150 hover:-translate-y-px active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#ffb400]/60",
         className,
       )}
       {...props}
     >
-      <span className="bg-foreground/[0.05] text-foreground/45 flex size-9 shrink-0 items-center justify-center rounded-xl">
+      <ItemMedia className="bg-foreground/[0.05] text-foreground/45 size-9 rounded-xl">
         <FileTextIcon
-          className={cn(
-            "size-4",
-            generating && "animate-pulse motion-reduce:animate-none",
-          )}
+          className={cn("size-4", generating && "animate-pulse motion-reduce:animate-none")}
         />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13.5px] font-medium">{title}</p>
+      </ItemMedia>
+      <ItemContent className="min-w-0 gap-0">
+        <ItemTitle className="block w-full truncate text-[13.5px]">{title}</ItemTitle>
         {generating ? (
-          <p className={cn(mono, "text-foreground/40 flex items-center gap-1")}>
-            <ShimmerLabel className="relative inline-block leading-none">
-              Writing
-            </ShimmerLabel>
-            {words > 0 && (
-              <>
-                <span>·</span>
-                <span className="tabular-nums">{words} words</span>
-              </>
-            )}
-          </p>
+          <ItemDescription className={cn(mono, "text-foreground/40 flex items-center gap-1")}>
+            <span className="shimmer motion-reduce:shimmer-none leading-none">Writing</span>
+            {words > 0 && <span className="tabular-nums">{`· ${words} words`}</span>}
+          </ItemDescription>
         ) : (
-          <p
+          <ItemDescription
             className={cn(
               mono,
               "fade-in blur-in-[2px] animate-in text-foreground/40 duration-300 motion-reduce:animate-none",
             )}
           >
             {meta}
-          </p>
+          </ItemDescription>
         )}
-      </div>
-      <ArrowUpRightIcon className="text-foreground/35 size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-    </div>
+      </ItemContent>
+      <ItemActions>
+        <ArrowUpRightIcon className="text-foreground/35 size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+      </ItemActions>
+    </Item>
   );
 }
