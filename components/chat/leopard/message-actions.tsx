@@ -9,6 +9,7 @@ import {
   ThumbsDownIcon,
   ThumbsUpIcon,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ghostButton, iconSwap, iconSwapIn, iconSwapOut } from "./surfaces";
 
@@ -56,8 +57,10 @@ export function MessageActions({
 
       {...props}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         aria-label={copied ? "Copied response" : "Copy response"}
         onClick={onCopy}
         className={cn(
@@ -80,9 +83,11 @@ export function MessageActions({
             copied ? iconSwapIn : iconSwapOut,
           )}
         />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         aria-label="Mark response helpful"
         aria-pressed={reaction === "up"}
         onClick={() => onReactionChange(reaction === "up" ? null : "up")}
@@ -93,9 +98,11 @@ export function MessageActions({
         )}
       >
         <ThumbsUpIcon className="size-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         aria-label="Mark response unhelpful"
         aria-pressed={reaction === "down"}
         onClick={() => onReactionChange(reaction === "down" ? null : "down")}
@@ -106,10 +113,12 @@ export function MessageActions({
         )}
       >
         <ThumbsDownIcon className="size-3.5" />
-      </button>
+      </Button>
       {regenerateMenu ?? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label="Regenerate response"
           onClick={onRegenerate}
           className={buttonClassName}
@@ -120,18 +129,20 @@ export function MessageActions({
               regenerating && "animate-spin motion-reduce:animate-none",
             )}
           />
-        </button>
+        </Button>
       )}
       {moreMenu ??
         (onMore && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             aria-label="More response actions"
             onClick={onMore}
             className={buttonClassName}
           >
             <EllipsisIcon className="size-3.5" />
-          </button>
+          </Button>
         ))}
     </div>
   );
