@@ -1393,7 +1393,7 @@ export const PreviewMessage = memo(function PreviewMessage({
         aria-label="You"
         className="group flex justify-end py-3 outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/25 rounded-lg"
       >
-        <div className="max-w-[68ch] ml-auto flex flex-col items-end">
+        <div className="w-full max-w-[68ch] ml-auto flex flex-col items-end">
           {/* Flat message pair: the user's turn is plain right-aligned text;
               in edit mode the forked EditMessage card replaces the bubble. */}
           {editing ? (
