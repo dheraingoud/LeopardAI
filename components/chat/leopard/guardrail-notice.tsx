@@ -2,6 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { ShieldIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { mono, paper } from "./surfaces";
 
@@ -24,52 +26,40 @@ export function GuardrailNotice({
   onPick?: (alternative: string) => void;
 }) {
   return (
-    <div
-      data-slot="guardrail-notice"
-          // Guardrail notices are blocking — role=alert so screen readers
-      // policy interventions — role=alert so ATs announce them.
-      role="alert"
+    <Alert
       className={cn(
         paper,
-        // Vercel black like the error card (operator 2026-09-04).
         "dark:bg-black dark:bg-none light:bg-white light:bg-none",
-        "flex w-full max-w-sm flex-col gap-3 rounded-[20px] p-4",
+        "max-w-sm gap-y-3 rounded-[20px] p-4 has-[>svg]:gap-x-2.5",
         className,
       )}
-
       {...props}
     >
-      <div className="flex items-center gap-2.5">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400">
-          <ShieldIcon className="size-3.5" />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
-          {title}
-        </span>
-        <span className={cn(mono, "text-foreground/30 shrink-0")}>
-          {policy}
-        </span>
-      </div>
-
-      <p className="text-foreground/60 text-xs leading-relaxed">
+      <ShieldIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
+      <AlertTitle className="flex min-w-0 items-center gap-2.5 text-[13.5px]">
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <span className={cn(mono, "text-foreground/30 shrink-0 font-normal")}>{policy}</span>
+      </AlertTitle>
+      <AlertDescription className="text-foreground/60 col-span-2 col-start-1 text-xs leading-relaxed">
         {explanation}
-      </p>
-
-      {alternatives.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <span className={cn(mono, "text-foreground/30")}>try instead</span>
-          {alternatives.map((alternative) => (
-            <button
-              key={alternative}
-              type="button"
-              onClick={() => onPick?.(alternative)}
-              className="hover:bg-foreground/[0.04] text-foreground/70 hover:text-foreground/95 -mx-1.5 rounded-lg px-1.5 py-1 text-start text-[13px] transition-colors"
-            >
-              {alternative}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+        {alternatives.length > 0 && (
+          <div className="mt-3 flex flex-col gap-1.5">
+            <span className={cn(mono, "text-foreground/30")}>try instead</span>
+            {alternatives.map((alternative) => (
+              <Button
+                key={alternative}
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onPick?.(alternative)}
+                className="text-foreground/70 hover:text-foreground/95 hover:bg-foreground/[0.04] -mx-1.5 h-auto justify-start rounded-lg px-1.5 py-1 text-start text-[13px] font-normal whitespace-normal"
+              >
+                {alternative}
+              </Button>
+            ))}
+          </div>
+        )}
+      </AlertDescription>
+    </Alert>
   );
 }
