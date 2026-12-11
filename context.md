@@ -236,7 +236,7 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 141 passed across 55 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 142 passed across 56 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

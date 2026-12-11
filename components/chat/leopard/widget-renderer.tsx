@@ -14,7 +14,7 @@ import { chartHasData } from "./charts/registry";
 import { normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
 
 const GeoMapLazy = dynamic(
-  () => import("./geo-map.js").then((m) => m.GeoMap),
+  () => import("./geo-map.tsx").then((m) => m.GeoMap),
   { ssr: false, loading: () => <div className={cn(paper, "my-2 h-64 animate-pulse rounded-xl")} /> },
 ) as React.ComponentType<{
   places: { id: string; label: string; lat: number; lng: number; description?: string | undefined }[];
