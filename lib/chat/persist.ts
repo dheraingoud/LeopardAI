@@ -17,8 +17,9 @@ export async function persistUIStream({
   save: (message: UIMessage, status: SaveStatus) => Promise<void>;
   intervalMs?: number;
 }): Promise<void> {
-  let latest: UIMessage | undefined;
+  let latest: UIMessage | undefined = initial;
   let lastSaved = 0;
+  const hasContent = (message: UIMessage | undefined) => !!message?.parts.some((part) => part.type !== "step-start");
   let writing: Promise<void> = Promise.resolve();
   const write = (message: UIMessage, status: SaveStatus) => {
     const snapshot = structuredClone({ ...message, id: messageId });
@@ -35,13 +36,13 @@ export async function persistUIStream({
     });
     for await (const message of snapshots) {
       latest = message;
-      if (Date.now() - lastSaved >= intervalMs) {
+      if (hasContent(message) && Date.now() - lastSaved >= intervalMs) {
         lastSaved = Date.now();
         write(message, "streaming");
       }
     }
   } finally {
-    if (latest?.parts.some((part) => part.type !== "step-start")) write(latest, "completed");
+    if (latest && hasContent(latest)) write(latest, "completed");
     await writing;
   }
 }
