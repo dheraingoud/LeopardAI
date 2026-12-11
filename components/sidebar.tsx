@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { ThreadList } from "./chat/leopard/thread-list";
 import { ThreadSearch } from "./chat/leopard/thread-search";
 import { useLeopardTheme } from "@/components/theme-provider";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Separator } from "@/components/ui/separator";
@@ -256,20 +257,24 @@ export default function Sidebar({
     return (
       <div className="flex flex-col items-center justify-between py-4 w-[60px] h-full border-r dark:border-white/[0.08] light:border-black/[0.08] bg-background">
         <div className="flex flex-col items-center gap-3">
-          <button
-            className="h-10 w-10 flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#737373] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 rounded-full dark:text-[#737373] light:text-[#737373] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
             onClick={onToggle}
             title="Expand sidebar"
           >
             <PanelLeft className="h-4 w-4" />
-          </button>
-          <button
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
             onClick={handleNewChat}
             aria-label="New chat" title="New chat"
           >
             <Plus className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
         <div className="flex flex-col items-center gap-2">
           <Link
@@ -280,14 +285,16 @@ export default function Sidebar({
           >
             <Settings className="h-4 w-4" />
           </Link>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+          className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
           onClick={toggleTheme}
           title={theme === "dark" ? "Light" : "Dark"}
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </button>
+        </Button>
           <Link
             href="/settings"
             aria-label="Profile"
@@ -315,31 +322,37 @@ export default function Sidebar({
           </span>
         </Link>
         <div className="flex items-center gap-0.5">
-          <button
-            className="h-8 w-8 flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
             onClick={handleNewChat}
             aria-label="New chat" title="New chat"
           >
             <Plus className="h-4 w-4" />
-          </button>
+          </Button>
           {!isMobile && (
-            <button
-              className="h-8 w-8 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
               onClick={onToggle}
               aria-label="Collapse sidebar" title="Collapse sidebar"
             >
               <PanelLeftClose className="h-4 w-4" />
-            </button>
+            </Button>
           )}
           {isMobile && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Close sidebar"
               title="Close"
-              className="h-8 w-8 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+              className="size-8 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
               onClick={onClose}
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -487,17 +500,17 @@ export default function Sidebar({
                   (search filters the loaded page) or when the page is full. */}
               {(chatsHasMore || chatsLoadingMore) && !searchQuery.trim() && (
                 <div className="px-1 pb-2 pt-1">
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     onClick={() => loadMoreChats(40)}
                     // a11y (audit 2026-10-10): the button's busy state had no
                     // AT signal — a click that pends invisibly reads as dead.
                     aria-busy={chatsLoadingMore}
                     disabled={chatsLoadingMore}
-                    className="w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors disabled:opacity-50"
+                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors disabled:opacity-50"
                   >
                     {chatsLoadingMore ? "Loading…" : "Load more"}
-                  </button>
+                  </Button>
                 </div>
               )}
               {/* Archived toggle (audit 2026-10-10): archive hides rows with
@@ -506,14 +519,14 @@ export default function Sidebar({
                   there via the same button, now relabeled). */}
               {archivedCount > 0 && (
                 <div className="px-1 pb-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     aria-pressed={showArchived}
                     onClick={() => setShowArchived((s) => !s)}
-                    className="w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors"
+                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors"
                   >
                     {showArchived ? "Hide" : "Show"} {archivedCount} archived
-                  </button>
+                  </Button>
                 </div>
               )}
             </>
@@ -543,21 +556,25 @@ export default function Sidebar({
           >
             <Settings className="h-4 w-4" />
           </Link>
-      <button
-        className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
         onClick={toggleTheme}
         title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       >
         {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
-          <button
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-red-400 hover:bg-red-500/5 transition-colors"
+      </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-red-400 hover:bg-red-500/5 transition-colors"
             onClick={() => signOut()}
             aria-label="Sign out" title="Sign out"
           >
             <LogOut className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </div>
     </nav>
