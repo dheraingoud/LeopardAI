@@ -46,6 +46,10 @@ export function supersedePending<T>(parts: T[]): T[] {
     if (part.state === "approval-requested" && part.approval) {
       return { ...part, state: "output-denied", approval: { ...part.approval, approved: false } };
     }
+    if (part.state === "approval-responded" && part.output === undefined && part.errorText === undefined) {
+      if (part.approval?.approved === false) return { ...part, state: "output-denied" };
+      return { ...part, state: "output-error", errorText: "Not completed.", approval: undefined };
+    }
     if (part.state === "input-available" || part.state === "input-streaming") {
       return { ...part, state: "output-error", errorText: "Not completed." };
     }
