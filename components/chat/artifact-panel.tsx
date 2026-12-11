@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Loader2, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useQuery } from "convex/react";
@@ -214,13 +215,16 @@ function PanelHeader({
         anchors={[]}
         activePage={-1}
       />
-      <button
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         onClick={onClose}
         aria-label="Close panel"
         className="h-8 w-8 flex items-center justify-center rounded-lg dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#262626] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
       >
         <X className="h-4 w-4" />
-      </button>
+      </Button>
     </div>
   );
 }

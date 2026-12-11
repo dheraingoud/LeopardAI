@@ -279,16 +279,18 @@ export function ChatShell() {
           </span>
           <ConnectionDot />
           <HeaderQuotaBanner />
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setFindOpen((o) => !o)}
-            className="h-7 w-7 flex items-center justify-center rounded-full text-[#737373] hover:text-[#ffb400] hover:bg-[#ffb400]/[0.06] transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-full text-[#737373] hover:text-[#ffb400] hover:bg-[#ffb400]/[0.06] dark:hover:bg-[#ffb400]/[0.06] aria-expanded:bg-[#ffb400]/[0.06] aria-expanded:text-[#ffb400] transition-colors"
             title="Find in conversation"
             aria-label="Find in conversation"
             aria-expanded={findOpen}
           >
             <Search className="h-3.5 w-3.5" />
-          </button>
+          </Button>
           <UsageReadout chatId={chatMeta._id ?? undefined} />
           <TooltipIconButton
             tooltip="Export as Markdown"

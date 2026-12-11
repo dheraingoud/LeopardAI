@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 /**
  * Last-resort route boundary for the chat surface (audit 2026-10-09: nothing
@@ -27,13 +28,13 @@ export default function ChatError({
         Try reloading the view.
       </p>
       <div className="flex gap-3">
-        <button
+        <Button
           type="button"
           onClick={reset}
-          className="rounded-lg bg-[#ffb400] px-4 py-2 text-sm font-medium text-black hover:bg-[#ffb400]/90"
+          className="h-auto rounded-lg bg-[#ffb400] px-4 py-2 text-sm font-medium text-black hover:bg-[#ffb400]/90"
         >
           Try again
-        </button>
+        </Button>
         <a
           href="/chat"
           className="rounded-lg border border-foreground/[0.12] px-4 py-2 text-sm hover:bg-foreground/[0.05]"

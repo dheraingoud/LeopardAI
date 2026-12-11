@@ -7,6 +7,7 @@ import { CommandPaletteHost } from "@/components/chat/leopard/command-palette-ho
 import { ShortcutsOverlay } from "@/components/chat/leopard/shortcuts-overlay";
 import { SidebarProvider } from "@/hooks/sidebar-context";
 import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * Chat shell — flat layout (replaces the old workspace-branched app/app/layout.tsx).
@@ -81,15 +82,17 @@ export default function ChatLayout({
           {/* Mobile header (hamburger) */}
           {isMobile && (
             <div className="flex items-center px-4 h-12 border-b dark:border-white/[0.04] light:border-black/[0.05] shrink-0">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-lg"
                 onClick={() => setCollapsed(false)}
                 aria-label="Open chat history"
                 title="Open chat history"
-                className="h-10 w-10 flex items-center justify-center rounded-lg dark:text-[#737373] light:text-[#737373] hover:dark:text-white light:text-[#171717]"
+                className="h-10 w-10 flex items-center justify-center rounded-lg dark:text-[#737373] light:text-[#737373] hover:dark:text-white light:text-[#171717] hover:bg-transparent dark:hover:bg-transparent"
               >
                 <Menu className="h-4.5 w-4.5" />
-              </button>
+              </Button>
             </div>
           )}
 

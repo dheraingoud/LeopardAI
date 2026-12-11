@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PreferencesPanel } from "@/components/chat/leopard/settings-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useUserPrefs } from "@/hooks/use-user-prefs";
@@ -74,20 +76,21 @@ function ActionButton({ danger, onClick, disabled, children }: {
   danger?: boolean; onClick: () => void; disabled?: boolean; children: ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={cn(
         pressable,
-        "flex h-8 items-center gap-1.5 rounded-md px-3 text-xs outline-none disabled:opacity-40",
+        "flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-normal outline-none disabled:opacity-40",
         danger
-          ? "border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10"
+          ? "border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10 dark:hover:bg-red-500/10 hover:text-red-400"
           : cn(fieldInteractive, hairline, "border dark:text-[#d4d4d4] light:text-[#404040]"),
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -110,26 +113,32 @@ function ThemeControl() {
     { id: "light", icon: Sun, label: "Light" },
   ] as const;
   return (
-    <div className={cn(fieldInteractive, hairline, "flex items-center gap-0.5 rounded-md border p-0.5")}>
+    <ToggleGroup
+      aria-label="Theme"
+      value={[current]}
+      onValueChange={(value) => {
+        if (value[0] === "dark" || value[0] === "light") setTheme(value[0]);
+      }}
+      spacing={1}
+      className={cn(fieldInteractive, hairline, "flex items-center gap-0.5 rounded-md border p-0.5")}
+    >
       {opts.map((o) => (
-        <button
+        <ToggleGroupItem
           key={o.id}
-          type="button"
-          onClick={() => setTheme(o.id)}
-          aria-pressed={current === o.id}
+          value={o.id}
           className={cn(
             pressable,
-            "flex h-7 items-center gap-1.5 rounded px-2.5 text-xs outline-none transition-colors",
+            "flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-normal outline-none transition-colors hover:bg-transparent aria-pressed:bg-transparent",
             current === o.id
-              ? "dark:bg-[#ffb400]/10 light:bg-[#d49600]/10 dark:text-[#ffb400] light:text-[#d49600]"
+              ? "dark:bg-[#ffb400]/10 light:bg-[#d49600]/10 dark:aria-pressed:bg-[#ffb400]/10 light:aria-pressed:bg-[#d49600]/10 dark:text-[#ffb400] light:text-[#d49600] dark:hover:text-[#ffb400] light:hover:text-[#d49600]"
               : cn(muted, "hover:dark:text-white hover:light:text-black"),
           )}
         >
           <o.icon className="size-3.5" />
           {o.label}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 
