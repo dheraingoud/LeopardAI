@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { SquareIcon, Volume2Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ghostButton } from "./surfaces";
 
@@ -44,8 +45,10 @@ export function ReadAloudButton({
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
       aria-label={speaking ? "Stop reading" : "Read aloud"}
       aria-pressed={speaking}
       title={speaking ? "Stop" : "Read aloud"}
@@ -63,6 +66,6 @@ export function ReadAloudButton({
       ) : (
         <Volume2Icon className="size-3.5" />
       )}
-    </button>
+    </Button>
   );
 }

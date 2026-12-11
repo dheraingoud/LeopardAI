@@ -5,6 +5,7 @@
 import type { ComponentProps } from "react";
 import { useCallback, useRef, useState } from "react";
 import { ForwardIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, ghostButton, mono, paper } from "./surfaces";
 
@@ -108,8 +109,10 @@ export function MessageQueue({
               {message.text}
             </span>
             {onSteer && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 aria-label={`Stop the current reply and send "${message.text}" now`}
                 title="Run now"
                 onClick={() => onSteer(message.id)}
@@ -120,16 +123,18 @@ export function MessageQueue({
                 )}
               >
                 <ForwardIcon className="size-3.5" />
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               aria-label={`Remove "${message.text}" from the queue`}
               onClick={() => onCancel?.(message.id)}
               className={cn(ghostButton, "size-6 shrink-0")}
             >
               <XIcon className="size-3.5" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

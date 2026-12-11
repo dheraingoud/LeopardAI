@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { ArrowDownIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { floating } from "./surfaces";
 
@@ -19,9 +20,9 @@ export function ScrollAnchorPill({
 }) {
   if (count <= 0) return null;
   return (
-    <button
+    <Button
       type="button"
-      data-slot="scroll-anchor"
+      variant="ghost"
       onClick={onJump}
       // a11y (audit 2026-10-10): pill was unlabeled (only icon + count text).
       aria-label={`Jump to ${count} new ${count === 1 ? "message" : "messages"}`}
@@ -34,6 +35,6 @@ export function ScrollAnchorPill({
     >
       <ArrowDownIcon className="size-3 opacity-60" />
       {count} new {count === 1 ? "message" : "messages"}
-    </button>
+    </Button>
   );
 }
