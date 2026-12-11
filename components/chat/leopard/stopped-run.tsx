@@ -2,6 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { ArrowRightIcon, SquareIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, mono } from "./surfaces";
 
@@ -29,34 +31,39 @@ export function StoppedRun({
       className={cn("flex items-center gap-2", className)}
       {...props}
     >
-      <span
+      <Badge
+        variant="secondary"
         className={cn(
           field,
           mono,
-          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 dark:text-[#a3a3a3] light:text-[#6b6b6b]",
+          "h-auto gap-1.5 rounded-full px-2.5 py-1 font-normal dark:text-[#a3a3a3] light:text-[#6b6b6b] [&>svg]:size-2.5!",
         )}
       >
-        <SquareIcon className="size-2.5 fill-current dark:text-[#ffb400] light:text-[#d49600]" />
+        <SquareIcon className="fill-current dark:text-[#ffb400] light:text-[#d49600]" />
         {reason}
-      </span>
+      </Badge>
       {onContinue && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onContinue}
           className="flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium dark:text-[#a3a3a3] light:text-[#6b6b6b] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] motion-reduce:transition-none"
         >
           Continue
           <ArrowRightIcon className="size-3" />
-        </button>
+        </Button>
       )}
       {onDiscard && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onDiscard}
           className="flex h-7 items-center rounded-full px-2.5 text-xs font-medium dark:text-[#737373] light:text-[#8a8a8a] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] motion-reduce:transition-none"
         >
           Dismiss
-        </button>
+        </Button>
       )}
     </div>
   );
