@@ -18,7 +18,7 @@ import { generateReply, userFacingError } from "@/lib/chat/generate";
 import { openTurn } from "@/lib/chat/open-turn";
 import { persistUIStream } from "@/lib/chat/persist";
 import { clearReplyStream, publishReplyStream } from "@/lib/chat/resume";
-import { titleForTurn } from "@/lib/chat/title";
+import { titleForTurn, titleOrNull } from "@/lib/chat/title";
 import { streamImageGeneration } from "@/lib/chat/image-turn";
 import { saveAssistantMessage, watchStopRequest } from "@/lib/chat/store";
 import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       closeTools = reply.close;
       answeredBy = reply.answeredBy;
       writer.merge(reply.stream);
-      const title = await titled;
+      const title = await titleOrNull(titled, signal);
       if (title) writer.write({ type: "data-chat-title", data: title, transient: true });
     },
   });

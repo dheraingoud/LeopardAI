@@ -9,6 +9,8 @@ import { titlePrompt } from "@/lib/ai/prompts";
 import { cleanGeneratedTitle, needsTitle } from "@/lib/ai/chat-title";
 import { readChatTitle } from "@/lib/chat/db";
 
+const TITLE_TIMEOUT_MS = 10_000;
+
 function getTextFromUIMessage(message: UIMessage): string {
   return ((message.parts ?? []) as Array<{ type: string; text?: string }>)
     .filter((p) => p.type === "text" && typeof p.text === "string")
@@ -34,6 +36,7 @@ async function generateTitleFromUserMessage(message: UIMessage): Promise<string>
     instructions: titlePrompt,
     prompt: input,
     providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
+    abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
   }));
   return cleanGeneratedTitle(text, input);
 }
@@ -56,4 +59,12 @@ async function titleForTurn(input: {
   return generateTitleFromUserMessage(firstUser);
 }
 
-export { getTextFromUIMessage, titleForTurn };
+function titleOrNull(title: Promise<string | null>, signal: AbortSignal): Promise<string | null> {
+  if (signal.aborted) return Promise.resolve(null);
+  return Promise.race([
+    title,
+    new Promise<null>((resolve) => signal.addEventListener("abort", () => resolve(null), { once: true })),
+  ]);
+}
+
+export { getTextFromUIMessage, titleForTurn, titleOrNull };
