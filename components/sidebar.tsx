@@ -569,7 +569,7 @@ export default function Sidebar({
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-red-400 hover:bg-red-500/5 transition-colors"
+            className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-red-400 hover:bg-red-500/5 dark:hover:bg-red-500/5 transition-colors"
             onClick={() => signOut()}
             aria-label="Sign out" title="Sign out"
           >

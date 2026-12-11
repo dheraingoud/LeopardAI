@@ -89,7 +89,7 @@ export function ApprovalCard({
         <Button
           variant="ghost"
           onClick={onDeny}
-          className="h-8 rounded-full px-3.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-400 light:text-red-600"
+          className="h-8 rounded-full px-3.5 text-xs text-red-400 hover:bg-red-500/10 dark:hover:bg-red-500/10 hover:text-red-400 light:text-red-600"
         >
           Deny
         </Button>

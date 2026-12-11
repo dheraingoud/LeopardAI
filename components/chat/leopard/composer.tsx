@@ -721,7 +721,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   size="icon-xs"
                   aria-label={`Stop the current reply and send "${q.text}" now`}
                   title="Run now"
-                  className="size-auto rounded p-0.5 hover:bg-transparent text-[11px] leading-none dark:text-[#ffb400]/80 light:text-[#d49600]/90 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none dark:text-[#ffb400]/80 light:text-[#d49600]/90 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
                   onClick={() => steerQueued(q.id)}
                 >
                   ↗

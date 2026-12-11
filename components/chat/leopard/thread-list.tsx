@@ -165,7 +165,7 @@ export const ThreadList = memo(function ThreadList({
                   aria-label={thread.pinned ? "Unpin chat" : "Pin chat"}
                   title={thread.pinned ? "Unpin" : "Pin"}
                   className={cn(
-                    "size-auto rounded-full p-1 hover:bg-foreground/[0.08]",
+                    "size-auto rounded-full p-1 hover:bg-foreground/[0.08] dark:hover:bg-foreground/[0.08]",
                     thread.pinned
                       ? "text-[#ffb400] dark:text-[#ffb400] light:text-[#d49600]"
                       : "text-foreground/45 hover:text-foreground/90",
@@ -182,7 +182,7 @@ export const ThreadList = memo(function ThreadList({
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Rename chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRename?.(thread.id);
@@ -196,7 +196,7 @@ export const ThreadList = memo(function ThreadList({
                   size="icon-xs"
                   aria-label={thread.archived ? "Unarchive chat" : "Archive chat"}
                   title={thread.archived ? "Unarchive" : "Archive"}
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onArchive?.(thread.id);
@@ -209,7 +209,7 @@ export const ThreadList = memo(function ThreadList({
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Delete chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-red-400 size-auto rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-red-400 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete?.(thread.id);

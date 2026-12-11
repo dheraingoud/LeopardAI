@@ -323,7 +323,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                           {MCP_PRESETS.map((p) => (
                             <Button
                               key={p.name}
-                              variant="outline"
+                              variant="ghost"
                               size="xs"
                               onClick={() => addPreset(p)}
                               disabled={servers.some((s) => s.name === p.server.name)}
@@ -507,13 +507,13 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                   variant="ghost"
                   size="xs"
                   onClick={exportJson}
-                  className="h-auto px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
                 >
                   export json
                 </Button>
               </div>
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={() => setFormOpen((o) => !o)}
                 className="h-8 gap-1.5 rounded-lg border px-3.5 text-[11px] font-mono uppercase tracking-tight transition-colors dark:border-white/10 light:border-black/10 dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4]"
               >

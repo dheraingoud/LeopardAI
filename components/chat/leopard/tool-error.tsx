@@ -70,7 +70,7 @@ export function ToolError({
           size="sm"
           onClick={onSkip}
           disabled={!onSkip}
-          className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 rounded-full text-xs disabled:opacity-30"
+          className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 rounded-full text-xs disabled:opacity-30"
         >
           Skip
         </Button>
@@ -80,7 +80,7 @@ export function ToolError({
           size="sm"
           onClick={onRetry}
           disabled={retrying}
-          className="text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 gap-1.5 rounded-full text-xs disabled:opacity-100"
+          className="text-foreground/70 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/95 gap-1.5 rounded-full text-xs disabled:opacity-100"
         >
           {retrying ? (
             <Spinner role="presentation" aria-hidden className="size-3 motion-reduce:animate-none" />

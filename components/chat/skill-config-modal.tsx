@@ -224,7 +224,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                 {skills.filter((s) => s.enabled).length} enabled
               </p>
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={() => setFormOpen((o) => !o)}
                 className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
               >
