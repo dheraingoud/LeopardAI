@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { DatabaseIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { field, mono, paper, ShimmerLabel } from "./surfaces";
+import { field, mono, paper } from "./surfaces";
 import { pct, take } from "./range";
 
 export interface RetrievalChunk {
@@ -53,9 +53,9 @@ export function RetrievalChunks({
 
       <div className="text-foreground/45 text-xs">
         {searching ? (
-          <ShimmerLabel className="relative inline-block leading-none">
+          <span className="shimmer motion-reduce:shimmer-none relative inline-block leading-none">
             Retrieving
-          </ShimmerLabel>
+          </span>
         ) : (
           <span className="fade-in animate-in duration-300">
             {chunks.length} passages above threshold

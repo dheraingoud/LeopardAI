@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { ExternalLinkIcon, RotateCwIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { field, ghostButton, mono, paper, ShimmerLabel } from "./surfaces";
+import { field, ghostButton, mono, paper } from "./surfaces";
 
 /**
  * Chrome around a preview: a URL bar, reload, and open-in-new. It renders
@@ -87,9 +87,9 @@ export function WebPreview({
         </div>
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <ShimmerLabel className="text-foreground/40 relative inline-block text-xs leading-none">
+            <span className="text-foreground/40 shimmer motion-reduce:shimmer-none relative inline-block text-xs leading-none">
               Loading preview
-            </ShimmerLabel>
+            </span>
           </div>
         )}
       </div>
