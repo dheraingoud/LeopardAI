@@ -4,6 +4,9 @@ import type { ComponentProps } from "react";
 import { useMutation } from "convex/react";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 import { field, mono, paper } from "./surfaces";
@@ -68,24 +71,30 @@ export function SettingsPanel({
           <span className={cn(mono, "dark:text-[#525252] light:text-[#a3a3a3]")}>
             model
           </span>
-          <div className={cn(field, "flex flex-wrap gap-1 rounded-xl p-1")}>
+          <ToggleGroup
+            aria-label="Default model"
+            value={model ? [model] : []}
+            onValueChange={(value) => {
+              if (value[0]) onModelChange?.(value[0]);
+            }}
+            spacing={1}
+            className={cn(field, "flex w-full flex-wrap gap-1 rounded-xl p-1")}
+          >
             {models.map((option) => (
-              <button
+              <ToggleGroupItem
                 key={option}
-                type="button"
-                aria-pressed={option === model}
-                onClick={() => onModelChange?.(option)}
+                value={option}
                 className={cn(
-                  "flex-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97]",
+                  "h-auto flex-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97] hover:bg-transparent aria-pressed:bg-transparent",
                   option === model
-                    ? "bg-[#ffb400] light:bg-[#d49600] text-black"
+                    ? "bg-[#ffb400] light:bg-[#d49600] text-black hover:bg-[#ffb400] aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:text-black"
                     : "dark:text-[#737373] light:text-[#8c8c8c] dark:hover:text-[#d4d4d4] light:hover:text-[#404040]",
                 )}
               >
                 {option}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </div>
       )}
 
@@ -94,7 +103,7 @@ export function SettingsPanel({
           <span className={cn(mono, "dark:text-[#525252] light:text-[#a3a3a3]")}>
             system prompt
           </span>
-          <textarea
+          <Textarea
             value={systemPrompt}
             onChange={(event) => onSystemPromptChange?.(event.target.value)}
             rows={3}
@@ -144,27 +153,12 @@ export function SettingsPanel({
                   {toggle.detail}
                 </span>
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={toggle.on}
+              <Switch
+                checked={toggle.on}
                 aria-label={toggle.label}
-                onClick={() => onToggle?.(toggle.key)}
-                className={cn(
-                  "flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
-                  toggle.on
-                    ? "bg-[#ffb400] light:bg-[#d49600]"
-                    : "dark:bg-white/[0.12] light:bg-black/[0.12]",
-                )}
-              >
-                <span
-                  className={cn(
-                    "size-4 rounded-full bg-black transition-transform duration-200 motion-reduce:transition-none",
-                    !toggle.on && "dark:bg-[#d4d4d4] light:bg-white",
-                    toggle.on && "translate-x-4",
-                  )}
-                />
-              </button>
+                onCheckedChange={() => onToggle?.(toggle.key)}
+                className="data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.12] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white"
+              />
             </div>
           ))}
         </div>
