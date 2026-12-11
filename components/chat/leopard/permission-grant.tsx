@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, XIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { field, mono } from "./surfaces";
 
@@ -26,19 +27,20 @@ export function PermissionGrant({
       )}
       {...props}
     >
-      <span
+      <Badge
+        variant="secondary"
         className={cn(
           field,
           mono,
-          "flex items-center gap-2 rounded-full px-3 py-1.5",
+          "h-auto gap-2 rounded-full px-3 py-1.5 font-normal [&>svg]:size-3.5!",
           granted
             ? "dark:text-[#ffb400] light:text-[#d49600]"
             : "text-red-400 light:text-red-600",
         )}
       >
-        {granted ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
+        {granted ? <CheckIcon /> : <XIcon />}
         {granted ? `granted · ${toolName}` : `denied · ${toolName}`}
-      </span>
+      </Badge>
     </div>
   );
 }
