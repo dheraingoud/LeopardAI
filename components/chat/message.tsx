@@ -80,6 +80,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ghostButton } from "./leopard/surfaces";
 import { ImageLightbox } from "./leopard/image-lightbox";
 import { WidgetRenderer, specReady } from "./leopard/widget-renderer";
@@ -364,40 +366,32 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
         />
 
         <div className="flex items-center gap-1 border-t px-2.5 py-1.5 dark:border-white/[0.05] light:border-black/[0.06]">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setPreviewOpen(true)}
             disabled={!content}
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#1d1d1f] hover:dark:bg-white/[0.05] hover:light:bg-black/[0.03] disabled:opacity-40 transition-colors"
+            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#1d1d1f] hover:dark:bg-white/[0.05] hover:light:bg-black/[0.03] disabled:opacity-40 transition-colors"
           >
             <Eye className="h-3 w-3" /> Preview
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => downloadFile(title || "file", content)}
             disabled={!content}
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] disabled:opacity-40 transition-colors"
+            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] disabled:opacity-40 transition-colors"
           >
             <Download className="h-3 w-3" /> Download
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Preview modal — themed overlay showing the raw file text in mono. */}
-      {previewOpen && content && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={title || "Preview"}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
-          onClick={() => setPreviewOpen(false)}
-          onKeyDown={(e) => e.key === "Escape" && setPreviewOpen(false)}
-          ref={(el) => el?.focus()}
-          tabIndex={-1}
-        >
-          <div
-            className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border dark:border-white/15 light:border-black/10 dark:bg-[#0a0a0a] light:bg-[#faf8f1] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      <Dialog open={previewOpen && !!content} onOpenChange={setPreviewOpen}>
+          <DialogContent
+            showCloseButton={false}
+            className="flex max-h-[80vh] w-full max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border p-0 text-foreground ring-0 dark:border-white/15 light:border-black/10 dark:bg-[#0a0a0a] light:bg-[#faf8f1] shadow-2xl sm:max-w-2xl"
           >
             <div className="flex items-center justify-between gap-3 border-b px-4 py-3 dark:border-white/[0.08] light:border-black/[0.08]">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -405,29 +399,32 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
                   <Icon className="h-3.5 w-3.5 text-[#ffb400]" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-body font-medium dark:text-[#e5e5e5] light:text-[#262626]">
+                  <DialogTitle className="truncate text-sm font-body font-medium dark:text-[#e5e5e5] light:text-[#262626]">
                     {title || "Untitled"}
-                  </h3>
+                  </DialogTitle>
                   <span className="text-[10px] font-mono uppercase tracking-tighter dark:text-[#606060] light:text-[#8a8a8a]">
                     {extLabel} · {content.length.toLocaleString()} chars
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                aria-label="Close preview"
-                onClick={() => setPreviewOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#262626] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
+              <DialogClose
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close preview"
+                    className="shrink-0 rounded-lg dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#262626] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
+                  />
+                }
               >
                 <XIcon className="h-4 w-4" />
-              </button>
+              </DialogClose>
             </div>
             <pre className="flex-1 overflow-auto whitespace-pre-wrap break-words px-5 py-4 text-[13px] leading-[1.6] font-mono dark:text-[#cfcfcf] light:text-[#262626]">
               {content}
             </pre>
-          </div>
-        </div>
-      )}
+          </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -1493,11 +1490,12 @@ export const PreviewMessage = memo(function PreviewMessage({
             </>
           )}
           <div className="flex items-center justify-end gap-1 mt-2 action-reveal">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={handleCopyUser}
               aria-label="Copy message"
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#e5e5e5] hover:light:text-[#1f1607] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#e5e5e5] hover:light:text-[#1f1607] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
             >
               {copiedUser ? (
                 <>
@@ -1508,15 +1506,16 @@ export const PreviewMessage = memo(function PreviewMessage({
                   <Copy className="h-3 w-3" /> Copy
                 </>
               )}
-           </button>
-            <button
-              type="button"
+           </Button>
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={startEdit}
               aria-label="Edit message"
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
             >
               <PencilLine className="h-3 w-3" /> Edit
-           </button>
+           </Button>
          </div>
        </div>
      </motion.div>
@@ -1907,8 +1906,9 @@ export const PreviewMessage = memo(function PreviewMessage({
                     <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
                       <DropdownMenuTrigger
                         render={
-                          <button
-                            type="button"
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
                             aria-label="More response actions"
                             className={cn(
                               ghostButton,
