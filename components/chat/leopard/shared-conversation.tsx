@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { LinkIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { inkButton, mono, paper } from "./surfaces";
 
@@ -68,7 +69,7 @@ export function SharedConversation({
 
       <div className="border-foreground/[0.07] flex items-center gap-2 border-t px-4 py-3">
         <span className={cn(mono, "text-foreground/30")}>read only</span>
-        <button
+        <Button
           type="button"
           onClick={onContinue}
           className={cn(
@@ -77,7 +78,7 @@ export function SharedConversation({
           )}
         >
           Continue in your own chat
-        </button>
+        </Button>
       </div>
     </div>
   );
