@@ -3,6 +3,8 @@
 import type { ComponentProps } from "react";
 import { memo } from "react";
 import { ArchiveIcon, EllipsisIcon, PencilIcon, PinIcon, Trash2Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { mono } from "./surfaces";
 import {
@@ -79,7 +81,7 @@ export const ThreadList = memo(function ThreadList({
         if (editingId === thread.id) {
           return (
             <div key={thread.id} className="px-2 py-1.5">
-              <input
+              <Input
                 autoFocus
                 value={editValue ?? ""}
                 onChange={(e) => onEditChange?.(e.target.value)}
@@ -88,7 +90,7 @@ export const ThreadList = memo(function ThreadList({
                   if (e.key === "Enter") onEditSubmit?.();
                   if (e.key === "Escape") onEditCancel?.();
                 }}
-                className="h-9 w-full rounded-xl bg-transparent px-2 text-sm outline-none ring-1 dark:ring-[#ffb400]/40 light:ring-[#d49600]/40"
+                className="h-9 w-full rounded-xl border-0 bg-transparent px-2 text-sm outline-none ring-1 focus-visible:ring-1 dark:bg-transparent dark:ring-[#ffb400]/40 light:ring-[#d49600]/40"
               />
             </div>
           );
@@ -156,12 +158,14 @@ export const ThreadList = memo(function ThreadList({
                 hover, so they get a persistent overflow trigger instead. */}
             <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
               <span className="pointer-events-none hidden items-center gap-0.5 rounded-lg pl-6 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:hover)]:flex dark:bg-[linear-gradient(to_right,transparent,black_30%)] light:bg-[linear-gradient(to_right,transparent,white_30%)]">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label={thread.pinned ? "Unpin chat" : "Pin chat"}
                   title={thread.pinned ? "Unpin" : "Pin"}
                   className={cn(
-                    "rounded-full p-1 hover:bg-foreground/[0.08]",
+                    "size-auto rounded-full p-1 hover:bg-foreground/[0.08]",
                     thread.pinned
                       ? "text-[#ffb400] dark:text-[#ffb400] light:text-[#d49600]"
                       : "text-foreground/45 hover:text-foreground/90",
@@ -172,47 +176,55 @@ export const ThreadList = memo(function ThreadList({
                   }}
                 >
                   <PinIcon className={cn("size-3", thread.pinned && "fill-current")} />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label="Rename chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRename?.(thread.id);
                   }}
                 >
                   <PencilIcon className="size-3" />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label={thread.archived ? "Unarchive chat" : "Archive chat"}
                   title={thread.archived ? "Unarchive" : "Archive"}
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onArchive?.(thread.id);
                   }}
                 >
                   <ArchiveIcon className="size-3" />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label="Delete chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-red-400 rounded-full p-1"
+                  className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-red-400 size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete?.(thread.id);
                   }}
                 >
                   <Trash2Icon className="size-3" />
-                </button>
+                </Button>
               </span>
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label="Chat actions"
                       onClick={(e: React.MouseEvent) => e.stopPropagation()}
                       className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 hidden size-8 shrink-0 items-center justify-center rounded-full [@media(hover:none)]:flex"
