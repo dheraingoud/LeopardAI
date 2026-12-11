@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, type ComponentProps } from "react";
 import { CheckIcon, ThumbsDownIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { field, inkButton, mono, paper } from "./surfaces";
 
@@ -15,19 +17,7 @@ export function FeedbackDialog({
   onSubmit,
   onCancel,
   className,
-  ...props
-}: Omit<
-  ComponentProps<"div">,
-  | "children"
-  | "reasons"
-  | "selected"
-  | "note"
-  | "sent"
-  | "onToggleReason"
-  | "onNoteChange"
-  | "onSubmit"
-  | "onCancel"
-> & {
+}: {
   reasons: readonly string[];
   selected: readonly string[];
   note: string;
@@ -36,35 +26,21 @@ export function FeedbackDialog({
   onNoteChange?: (note: string) => void;
   onSubmit?: () => void;
   onCancel?: () => void;
+  className?: string;
 }) {
-  // a11y (audit 2026-10-10): Escape on the dialog used to do nothing — the
-  // Cancel button was the only close path. Modal dialogs dismiss on Esc.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onCancel?.();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onCancel]);
-
   return (
-    <div
-      data-slot="feedback-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Response feedback"
-      className={cn(
-        paper,
-        "flex w-full max-w-sm rounded-[20px] p-4",
-        sent ? "items-center gap-2.5 text-[13.5px]" : "flex-col gap-3",
-        className,
-      )}
-
-      {...props}
-    >
+    <Dialog open onOpenChange={(open) => !open && onCancel?.()}>
+      <DialogContent
+        data-slot="feedback-dialog"
+        aria-label="Response feedback"
+        showCloseButton={false}
+        className={cn(
+          paper,
+          "flex w-full max-w-sm rounded-[20px] p-4 text-foreground ring-0",
+          sent ? "items-center gap-2.5 text-[13.5px]" : "flex-col gap-3",
+          className,
+        )}
+      >
       {/*
         Mounted whether or not the feedback has been sent, because a live region
         only announces a change that happens after it is already in the tree; a
@@ -92,7 +68,9 @@ export function FeedbackDialog({
             <span className="bg-foreground/[0.05] text-foreground/45 flex size-7 shrink-0 items-center justify-center rounded-lg">
               <ThumbsDownIcon className="size-3.5" />
             </span>
-            <span className="text-[13.5px] font-medium">What went wrong?</span>
+            <DialogTitle className="text-[13.5px] leading-normal font-medium">
+              What went wrong?
+            </DialogTitle>
             <span className={cn(mono, "text-foreground/30 ms-auto")}>
               optional
             </span>
@@ -102,13 +80,15 @@ export function FeedbackDialog({
             {reasons.map((reason) => {
               const active = selected.includes(reason);
               return (
-                <button
+                <Button
                   key={reason}
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   aria-pressed={active}
                   onClick={() => onToggleReason?.(reason)}
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-xs transition-[background-color,color,scale] duration-150 active:scale-[0.96]",
+                    "h-auto rounded-full px-2.5 py-1 text-xs font-normal transition-[background-color,color,scale] duration-150 active:scale-[0.96]",
                     active
                       ? "bg-foreground text-background"
                       : cn(
@@ -118,12 +98,12 @@ export function FeedbackDialog({
                   )}
                 >
                   {reason}
-                </button>
+                </Button>
               );
             })}
           </div>
 
-          <textarea
+          <Textarea
             value={note}
             onChange={(event) => onNoteChange?.(event.target.value)}
             rows={2}
@@ -137,15 +117,16 @@ export function FeedbackDialog({
 
           <div className="flex items-center justify-end gap-2">
             {onCancel && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={onCancel}
                 className="text-foreground/55 hover:bg-foreground/[0.06] hover:text-foreground/90 h-8 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]"
               >
                 Cancel
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
               onClick={onSubmit}
               className={cn(
@@ -154,10 +135,11 @@ export function FeedbackDialog({
               )}
             >
               Send feedback
-            </button>
+            </Button>
           </div>
         </>
       )}
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

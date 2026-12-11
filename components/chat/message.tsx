@@ -1948,11 +1948,6 @@ export const PreviewMessage = memo(function PreviewMessage({
                 />
               )}
               {feedbackOpen && (
-                <div
-                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-                  onClick={() => setFeedbackOpen(false)}
-                >
-                  <div onClick={(e) => e.stopPropagation()}>
                     <FeedbackDialog
                   reasons={["Inaccurate", "Unhelpful", "Too long", "Wrong tone"]}
                   selected={feedbackReasons}
@@ -1980,8 +1975,6 @@ export const PreviewMessage = memo(function PreviewMessage({
                     setTimeout(() => setFeedbackOpen(false), 1400);
                   }}
                     />
-                  </div>
-                </div>
               )}
             </div>
           )}
