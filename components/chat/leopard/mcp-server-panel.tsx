@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRightIcon, Eye, EyeOff, PlugIcon, PlusIcon, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,6 +16,8 @@ import {
 } from "@/lib/mcp-config";
 import { field, mono, paper } from "./surfaces";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 // Forked server-panel rows inside the Leopard modal shell. Fail-closed probe:
 // without NEXT_PUBLIC_ENABLE_MCP_PROBE every dot is neutral "unprobed" — we
@@ -142,15 +143,6 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
     if (open) setServers(loadMcpConfig());
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
   const setType = (t: McpTransport) => setDraft((d) => ({ ...d, type: t }));
 
   const canSave =
@@ -246,52 +238,36 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
   const inputCls =
     "w-full h-9 px-3 rounded-lg text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]";
 
-  // Portal to <body>: rendered inside the composer's motion tree, a
-  // `fixed` overlay resolves against the nearest transformed ancestor and the
-  //  modal squashed into the composer zone (operator 2026-09-04 screenshot).
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-        >
-          <div className="absolute inset-0 backdrop-blur-[6px] dark:bg-black/60 light:bg-black/30" onClick={onClose} />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="MCP servers"
-            className={cn(
-              paper,
-              "relative flex max-h-[85dvh] w-[calc(100vw-2rem)] sm:max-h-[70vh] sm:w-[70vw] max-w-[960px] flex-col overflow-hidden rounded-2xl",
-              "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
-            )}
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 380, damping: 34 }}
-          >
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className={cn(
+          paper,
+          "top-[12vh] flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-[960px] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 text-foreground ring-0 sm:max-h-[70vh] sm:w-[70vw] sm:max-w-[960px]",
+          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
+        )}
+      >
             <div className="flex h-14 shrink-0 items-center justify-between border-b px-5 dark:border-white/[0.07] light:border-black/[0.07]">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-7 items-center justify-center rounded-lg dark:bg-[#ffb400]/[0.12] light:bg-[#d49600]/[0.14]">
                   <PlugIcon className="size-3.5 dark:text-[#ffb400] light:text-[#d49600]" />
                 </div>
                 <div className="leading-tight">
-                  <p className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">MCP Servers</p>
+                  <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">MCP Servers</DialogTitle>
                   <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#8a8a8a]")}>tool integrations</p>
                 </div>
               </div>
-              <button
-                onClick={onClose}
-                className="flex size-8 items-center justify-center rounded-lg transition-colors dark:text-[#737373] light:text-[#8a8a8a] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black"
-                title="Close"
+              <DialogClose
+                render={<Button variant="ghost" size="icon-sm" aria-label="Close MCP servers" title="Close" />}
               >
                 <X className="size-4" />
-              </button>
+              </DialogClose>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
@@ -520,10 +496,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                 {formOpen ? "close form" : "add server"}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }
