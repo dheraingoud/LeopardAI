@@ -17,6 +17,8 @@ import { Search, X, Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { retryingFetch } from "@/lib/client/retrying-fetch";
 import { BackgroundInbox } from "./leopard/background-inbox";
 import { JobProgress } from "./leopard/job-progress";
@@ -210,14 +212,14 @@ export function ResearchPanel() {
 
   return (
     <div className="min-w-0">
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         aria-expanded={open}
         aria-label="Deep research panel"
         onClick={() => setOpen((o) => !o)}
         title="Deep research panel"
         className={cn(
-          "relative grid h-6 items-center rounded-full px-1.5",
+          "relative grid h-6 items-center rounded-full px-1.5 hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-white/[0.03]",
           "dark:bg-white/[0.03] light:bg-black/[0.03] ring-1 transition",
           open
             ? "ring-[#ffb400]/40 dark:text-[#ffb400] light:text-[#d49600]"
@@ -230,7 +232,7 @@ export function ResearchPanel() {
             {active}
           </span>
         )}
-      </button>
+      </Button>
 
       {open && (
         <div
@@ -245,32 +247,33 @@ export function ResearchPanel() {
               <span className="text-[10px] font-medium uppercase tracking-[0.18em] dark:text-[#ffb400]/70 light:text-[#d49600]/80">
                 Deep Research
               </span>
-              <button
-                type="button"
-                aria-label="Close"
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Close deep research"
                 onClick={() => setOpen(false)}
-                className="dark:text-[#8a8a8a] light:text-[#737373] transition dark:hover:text-white light:hover:text-black"
+                className="size-auto hover:bg-transparent dark:hover:bg-transparent dark:text-[#8a8a8a] light:text-[#737373] transition dark:hover:text-white light:hover:text-black"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </button>
+              </Button>
             </div>
 
             <div className="flex gap-2 border-b dark:border-white/[0.06] light:border-black/[0.06] p-2">
-              <input
+              <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && run()}
                 placeholder="Investigate something across multiple sources…"
-                className="min-w-0 flex-1 rounded-lg dark:border-white/[0.08] light:border-black/[0.1] dark:bg-white/[0.02] light:bg-black/[0.02] px-2.5 py-1.5 text-[12px] dark:text-[#ececec] light:text-[#262626] placeholder:dark:text-[#6a6a6a] placeholder:light:text-[#8a8a8a] outline-none focus:dark:border-[#ffb400]/40 focus:light:border-[#d49600]/40"
+                className="h-auto min-w-0 flex-1 rounded-lg md:text-[12px] dark:border-white/[0.08] light:border-black/[0.1] dark:bg-white/[0.02] light:bg-black/[0.02] px-2.5 py-1.5 text-[12px] dark:text-[#ececec] light:text-[#262626] placeholder:dark:text-[#6a6a6a] placeholder:light:text-[#8a8a8a] outline-none focus:dark:border-[#ffb400]/40 focus:light:border-[#d49600]/40"
               />
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 onClick={run}
                 disabled={!query.trim() || spawning}
-                className="shrink-0 rounded-lg dark:bg-[#ffb400]/15 light:bg-[#d49600]/15 px-3 py-1.5 text-[12px] font-medium dark:text-[#ffb400] light:text-[#8a5c00] transition hover:dark:bg-[#ffb400]/25 hover:light:bg-[#d49600]/22 disabled:opacity-40"
+                className="h-auto shrink-0 rounded-lg dark:bg-[#ffb400]/15 light:bg-[#d49600]/15 px-3 py-1.5 text-[12px] font-medium dark:text-[#ffb400] light:text-[#8a5c00] transition hover:dark:bg-[#ffb400]/25 hover:light:bg-[#d49600]/22 disabled:opacity-40"
               >
                 {spawning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Run"}
-              </button>
+              </Button>
             </div>
 
             <div className="max-h-[24rem] overflow-y-auto p-2">
