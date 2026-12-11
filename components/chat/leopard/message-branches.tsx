@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ghostButton, mono } from "./surfaces";
 
@@ -47,29 +48,33 @@ export function MessageBranches({
         {message}
       </p>
       <div className="flex items-center gap-1">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           aria-label="Show previous response"
           disabled={!hasNavigation}
           onClick={goPrevious}
           className={cn(ghostButton, "size-6")}
         >
           <ChevronLeftIcon className="size-3.5" />
-        </button>
+        </Button>
         <span className={cn(mono, "text-foreground/35 tabular-nums")}>
           {variants.length === 0
             ? "0 / 0"
             : `${index + 1} / ${variants.length}`}
         </span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           aria-label="Show next response"
           disabled={!hasNavigation}
           onClick={goNext}
           className={cn(ghostButton, "size-6")}
         >
           <ChevronRightIcon className="size-3.5" />
-        </button>
+        </Button>
       </div>
     </div>
   );
