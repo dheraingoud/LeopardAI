@@ -32,6 +32,7 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { InputGroup, InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
 import { useMessageQueue } from "./message-queue";
@@ -193,18 +194,18 @@ function ComposerAttachMenu({
     disabled = false,
     hint?: string,
   ) => (
-    <button
+    <Button
       key={label}
-      type="button"
+      variant="ghost"
       disabled={disabled}
       onClick={() => {
         setOpen(false);
         onClick();
       }}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] transition-colors",
+        "h-auto w-full justify-start gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] font-normal transition-colors",
         disabled
-          ? "cursor-not-allowed dark:text-[#404040] light:text-[#b8b8b8]"
+          ? "cursor-not-allowed dark:text-[#404040] light:text-[#b8b8b8] disabled:opacity-100"
           : "dark:text-[#c9c9c9] light:text-[#404040] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black",
       )}
     >
@@ -215,7 +216,7 @@ function ComposerAttachMenu({
           {hint}
         </span>
       )}
-    </button>
+    </Button>
   );
 
   return (
@@ -223,14 +224,15 @@ function ComposerAttachMenu({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               title="Add attachment"
               aria-label="Add attachment"
-              className={cn(ghostButton, "size-9 max-sm:size-11 dark:border dark:border-white/10 light:border-black/10 dark:bg-white/[0.05] light:bg-black/[0.04] hover:dark:bg-white/[0.1] hover:light:bg-black/[0.08] data-[popup-open]:dark:bg-white/[0.1] data-[popup-open]:light:bg-black/[0.08] data-[popup-open]:dark:text-white data-[popup-open]:light:text-black")}
+              className={cn(ghostButton, "size-9 max-sm:size-11 dark:border dark:border-white/10 light:border-black/10 dark:bg-white/[0.05] light:bg-black/[0.04] hover:dark:bg-white/[0.1] hover:light:bg-black/[0.08] data-[popup-open]:dark:bg-white/[0.1] data-[popup-open]:light:bg-black/[0.08] data-[popup-open]:dark:text-white data-[popup-open]:light:text-black light:border-transparent")}
             >
               <PlusIcon className="size-4" />
-            </button>
+            </Button>
           }
         />
         <PopoverContent side="top" align="start" sideOffset={8} tint={0.62}>
@@ -240,12 +242,12 @@ function ComposerAttachMenu({
             <div className="mx-2 my-1 h-px dark:bg-white/[0.06] light:bg-black/[0.06]" />
             {/* Web fetch master toggle — user-controlled; rides the request
                 body as `webFetch` (route hardcodes availability, this opts out). */}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               role="switch"
               aria-checked={webFetchEnabled}
               onClick={() => setWebFetchEnabled(!webFetchEnabled)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] transition-colors dark:text-[#c9c9c9] light:text-[#404040] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black"
+              className="h-auto w-full justify-start gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] font-normal transition-colors dark:text-[#c9c9c9] light:text-[#404040] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black"
             >
               <span className="flex size-4 shrink-0 items-center justify-center opacity-70 [&_svg]:size-4"><GlobeIcon /></span>
               <span className="min-w-0 flex-1 truncate">Web fetch</span>
@@ -262,7 +264,7 @@ function ComposerAttachMenu({
                   )}
                 />
               </span>
-            </button>
+            </Button>
             <div className="mx-2 my-1 h-px dark:bg-white/[0.06] light:bg-black/[0.06]" />
             {item("Skills", <SparklesIcon />, () => setSkillsOpen(true))}
             {item("MCP servers", <PlugIcon />, () => setMcpOpen(true))}
@@ -714,23 +716,25 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                 </span>
                 {/* Steer: stop the current run and
                     send this item now. */}
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label={`Stop the current reply and send "${q.text}" now`}
                   title="Run now"
-                  className="rounded p-0.5 text-[11px] leading-none dark:text-[#ffb400]/80 light:text-[#d49600]/90 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="size-auto rounded p-0.5 hover:bg-transparent text-[11px] leading-none dark:text-[#ffb400]/80 light:text-[#d49600]/90 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
                   onClick={() => steerQueued(q.id)}
                 >
                   ↗
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label="Remove from queue"
-                  className="ml-0.5 rounded p-0.5 text-[11px] leading-none dark:text-[#a3a3a3]/60 dark:hover:text-[#e5e5e5] light:text-[#525252]/60 light:hover:text-[#262626]"
+                  className="ml-0.5 size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none dark:text-[#a3a3a3]/60 dark:hover:text-[#e5e5e5] light:text-[#525252]/60 light:hover:text-[#262626]"
                   onClick={() => removeQueued(q.id)}
                 >
                   ×
-                </button>
+                </Button>
               </span>
             ))}
           </div>
@@ -907,8 +911,9 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                       (not unmounted) mid-stream — hiding it shifted the action
                       row every run (2026-10-12 audit). */}
                   {dictation.supported && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       disabled={isStreaming}
                       title={dictation.listening ? "Stop dictation" : isStreaming ? "Dictation unavailable while generating" : "Dictate"}
                       aria-label={dictation.listening ? "Stop dictation" : "Dictate"}
@@ -927,7 +932,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                           dictation.listening && "animate-pulse motion-reduce:animate-none",
                         )}
                       />
-                    </button>
+                    </Button>
                   )}
                   {isStreaming ? (
                     <ComposerSend
