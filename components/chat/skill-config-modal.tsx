@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
 import { X, Plus, Trash2, Sparkles, Upload } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { nextSkillId, type SkillConfig } from "@/lib/skill-config";
 import {
   subscribeSkills,
@@ -37,15 +40,6 @@ export function SkillConfigModal({ open, onClose }: Props) {
   const [filename, setFilename] = useState<string | undefined>(undefined);
   const [formOpen, setFormOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
 
   const canSave = name.trim().length > 0 && body.trim().length > 0;
 
@@ -100,36 +94,22 @@ export function SkillConfigModal({ open, onClose }: Props) {
     reader.readAsText(f, "utf-8");
   };
 
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-        >
-          <div
-            className="absolute inset-0 dark:bg-black/60 light:bg-black/30 backdrop-blur-[6px]"
-            onClick={onClose}
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Skills"
-            className={cn(
-              "relative w-[calc(100vw-2rem)] sm:w-[70vw] max-w-[960px] max-h-[85dvh] sm:max-h-[70vh] flex flex-col overflow-hidden rounded-2xl",
-              "border dark:border-white/10 light:border-black/10",
-              "dark:bg-[linear-gradient(160deg,#151311_0%,#0c0a08_100%)] light:bg-[linear-gradient(160deg,#ffffff_0%,#f6f3eb_100%)]",
-              "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.8)]",
-            )}
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 380, damping: 34 }}
-          >
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className={cn(
+          "top-[12vh] w-[calc(100vw-2rem)] sm:w-[70vw] max-w-[960px] sm:max-w-[960px] max-h-[85dvh] sm:max-h-[70vh] flex flex-col gap-0 overflow-hidden rounded-2xl p-0 translate-y-0 text-foreground ring-0",
+          "border dark:border-white/10 light:border-black/10",
+          "dark:bg-[linear-gradient(160deg,#151311_0%,#0c0a08_100%)] light:bg-[linear-gradient(160deg,#ffffff_0%,#f6f3eb_100%)]",
+          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.8)]",
+        )}
+      >
             {/* Header */}
             <div className="flex items-center justify-between px-5 h-14 border-b dark:border-white/[0.07] light:border-black/[0.07] shrink-0">
               <div className="flex items-center gap-2.5">
@@ -137,21 +117,19 @@ export function SkillConfigModal({ open, onClose }: Props) {
                   <Sparkles className="h-3.5 w-3.5 dark:text-[#ffb400] light:text-[#d49600]" />
                 </div>
                 <div className="leading-tight">
-                  <p className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">
+                  <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">
                     Skills
-                  </p>
+                  </DialogTitle>
                   <p className="text-[10px] font-mono dark:text-[#6a6a6a] light:text-[#8a8a8a]">
                     reusable instructions
                   </p>
                 </div>
               </div>
-              <button
-                onClick={onClose}
-                className="h-8 w-8 flex items-center justify-center rounded-lg dark:text-[#737373] light:text-[#8a8a8a] hover:dark:text-white hover:light:text-black hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] transition-colors"
-                title="Close"
+              <DialogClose
+                render={<Button variant="ghost" size="icon-sm" aria-label="Close skills" title="Close" />}
               >
                 <X className="h-4 w-4" />
-              </button>
+              </DialogClose>
             </div>
 
             {/* Body */}
@@ -187,30 +165,32 @@ export function SkillConfigModal({ open, onClose }: Props) {
                     className="overflow-hidden"
                   >
                     <div className="mt-3 p-4 rounded-xl border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.02]">
-                      <input
+                      <Input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="skill name"
-                        className="w-full h-9 px-3 rounded-lg text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]"
+                        className="w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]"
                       />
-                      <textarea
+                      <Textarea
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
                         rows={5}
                         placeholder="Instructions the model should follow…"
                         className="mt-2 w-full px-3 py-2 rounded-lg text-[12px] font-mono leading-relaxed outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5] resize-none"
                       />
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="xs"
                         onClick={() => fileRef.current?.click()}
-                        className="mt-2 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-tight dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600] transition-colors"
+                        className="mt-2 h-auto gap-1.5 px-0 hover:bg-transparent text-[10px] font-mono uppercase tracking-tight dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600] transition-colors"
                       >
                         <Upload className="h-3 w-3" />
                         {filename ? `loaded ${filename}` : "load from file"}
-                      </button>
+                      </Button>
 
                       <div className="mt-3 flex items-center justify-end gap-2">
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => {
                             setFormOpen(false);
                             resetForm();
@@ -218,8 +198,8 @@ export function SkillConfigModal({ open, onClose }: Props) {
                           className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black transition-colors"
                         >
                           Cancel
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           onClick={addSkill}
                           disabled={!canSave}
                           className={cn(
@@ -230,7 +210,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                           )}
                         >
                           Add skill
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </motion.div>
@@ -243,15 +223,15 @@ export function SkillConfigModal({ open, onClose }: Props) {
               <p className="text-[10px] font-mono dark:text-[#505050] light:text-[#a0a0a0]">
                 {skills.filter((s) => s.enabled).length} enabled
               </p>
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setFormOpen((o) => !o)}
-                className="flex items-center gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
+                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {formOpen ? "close form" : "add skill"}
-              </button>
+              </Button>
             </div>
-          </motion.div>
           <input
             ref={fileRef}
             type="file"
@@ -259,10 +239,8 @@ export function SkillConfigModal({ open, onClose }: Props) {
             hidden
             onChange={(e) => onPickFile(e.target.files)}
           />
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -340,21 +318,27 @@ function SkillRow({
             {skill.filename ?? `/${skill.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
           </p>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => (editing ? undefined : setViewing((v) => !v))}
           title={viewing ? "Hide body" : "View body"}
           className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black"
         >
           {viewing ? "hide" : "view"}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={startEdit}
           title="Edit body"
           className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
         >
           edit
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => onToggle(skill.id)}
           title={skill.enabled ? "Disable" : "Enable"}
           className={cn(
@@ -365,15 +349,18 @@ function SkillRow({
           )}
         >
           {skill.enabled ? "on" : "off"}
-        </button>
+        </Button>
         {!skill.permanent && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={() => onRemove(skill.id)}
+            aria-label="Remove skill"
             title="Remove"
-            className="h-7 w-7 flex items-center justify-center rounded-md dark:text-[#5a5a5a] light:text-[#a0a0a0] opacity-0 group-hover:opacity-100 transition-opacity hover:dark:text-red-400 hover:light:text-red-500 hover:dark:bg-red-500/10 hover:light:bg-red-500/10"
+            className="rounded-md dark:text-[#5a5a5a] light:text-[#a0a0a0] opacity-0 group-hover:opacity-100 transition-opacity hover:dark:text-red-400 hover:light:text-red-500 hover:dark:bg-red-500/10 hover:light:bg-red-500/10"
           >
             <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -387,7 +374,7 @@ function SkillRow({
 
       {editing && (
         <div className="px-3.5 pb-3">
-          <textarea
+          <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={10}
@@ -395,7 +382,8 @@ function SkillRow({
           />
           <div className="mt-2 flex items-center justify-end gap-2">
             {skill.overridden && (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => {
                   resetSkillOverride(skill.id);
                   setEditing(false);
@@ -403,20 +391,21 @@ function SkillRow({
                 className="mr-auto px-3 h-8 rounded-lg text-[10px] font-mono uppercase tracking-tight dark:text-[#7ecbff] light:text-[#0070f3] hover:dark:bg-[#7ecbff]/[0.08] transition-colors"
               >
                 reset to default
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setEditing(false)}
               className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={saveEdit}
               className="px-4 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight transition-colors dark:bg-[#ffb400] light:bg-[#d49600] dark:text-black light:text-black hover:brightness-110"
             >
               Save
-            </button>
+            </Button>
           </div>
         </div>
       )}
