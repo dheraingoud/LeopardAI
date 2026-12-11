@@ -1,7 +1,10 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { AlertCircleIcon, Loader2Icon, RotateCwIcon } from "lucide-react";
+import { AlertCircleIcon, RotateCwIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { field, mono, paper } from "./surfaces";
 
@@ -38,62 +41,55 @@ export function ToolError({
   onSkip?: () => void;
 }) {
   return (
-    <div
-      data-slot="tool-error"
-      // role=alert so screen readers
-      // announce the failure; a plain div rendered silent.
-      role="alert"
+    <Alert
       className={cn(
         paper,
-        "flex w-full max-w-sm flex-col gap-3 rounded-2xl p-3.5",
+        "max-w-sm gap-y-3 rounded-2xl p-3.5 has-[>svg]:gap-x-2.5",
         className,
       )}
-
       {...props}
     >
-      <div className="flex items-center gap-2.5">
-        <AlertCircleIcon className="size-3.5 shrink-0 text-red-500" />
+      <AlertCircleIcon className="size-3.5 text-red-500" />
+      <AlertTitle className="flex min-w-0 items-center gap-2.5 font-normal">
         <span className={cn(mono, "text-foreground/55 shrink-0")}>{name}</span>
-        <span className="text-foreground/80 min-w-0 flex-1 truncate text-[13px]">
-          {target}
-        </span>
-        <span className={cn(mono, "text-foreground/30 shrink-0 tabular-nums")}>
-          {attempt}/{maxAttempts}
-        </span>
-      </div>
-
-      <div
+        <span className="text-foreground/80 min-w-0 flex-1 truncate text-[13px]">{target}</span>
+        <span className={cn(mono, "text-foreground/30 shrink-0 tabular-nums")}>{`${attempt}/${maxAttempts}`}</span>
+      </AlertTitle>
+      <AlertDescription
         className={cn(
           field,
-          "rounded-xl px-3 py-2 font-mono text-[11px] leading-relaxed text-red-700 dark:text-red-300",
+          "col-span-2 col-start-1 rounded-xl px-3 py-2 font-mono text-[11px] leading-relaxed text-red-700 dark:text-red-300",
         )}
       >
         {message}
-      </div>
-
-      <div className="flex items-center justify-end gap-2">
-        <button
+      </AlertDescription>
+      <div className="col-span-2 flex items-center justify-end gap-2">
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onSkip}
           disabled={!onSkip}
-          className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 h-7 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-30"
+          className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 rounded-full text-xs disabled:opacity-30"
         >
           Skip
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onRetry}
           disabled={retrying}
-          className="text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96] disabled:pointer-events-none"
+          className="text-foreground/70 hover:bg-foreground/[0.06] hover:text-foreground/95 gap-1.5 rounded-full text-xs disabled:opacity-100"
         >
           {retrying ? (
-            <Loader2Icon className="size-3 animate-spin motion-reduce:animate-none" />
+            <Spinner role="presentation" aria-hidden className="size-3 motion-reduce:animate-none" />
           ) : (
             <RotateCwIcon className="size-3" />
           )}
           {retrying ? "Retrying" : "Retry"}
-        </button>
+        </Button>
       </div>
-    </div>
+    </Alert>
   );
 }
