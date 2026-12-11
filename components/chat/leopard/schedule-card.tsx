@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, ClockIcon, XIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { field, mono, paper } from "./surfaces";
 
@@ -57,24 +58,12 @@ export function ScheduleCard({
           <span className={cn(mono, "text-foreground/30")}>{cadence}</span>
         </div>
         {onToggle && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
+          <Switch
+            checked={enabled}
             aria-label={`${enabled ? "Pause" : "Resume"} ${name}`}
-            onClick={onToggle}
-            className={cn(
-              "flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
-              enabled ? "bg-foreground/80" : "bg-foreground/15",
-            )}
-          >
-            <span
-              className={cn(
-                "bg-background size-4 rounded-full transition-transform duration-200 motion-reduce:transition-none",
-                enabled && "translate-x-4",
-              )}
-            />
-          </button>
+            onCheckedChange={() => onToggle()}
+            className="px-0.5 transition-colors duration-200 data-[size=default]:h-5 data-[size=default]:w-9 data-checked:bg-foreground/80 data-unchecked:bg-foreground/15 dark:data-unchecked:bg-foreground/15 [&_[data-slot=switch-thumb]]:bg-background"
+          />
         )}
       </div>
 

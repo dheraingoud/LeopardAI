@@ -6,6 +6,7 @@
 import { useMemo, useState } from "react";
 import { CheckIcon } from "lucide-react";
 import { useActiveChat } from "@/hooks/use-active-chat";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { field, inkButton, paper } from "./surfaces";
 import { Label } from "@/components/ui/label";
@@ -118,7 +119,7 @@ export function FormWidget({
             Sent
           </span>
         ) : (
-          <button
+          <Button
             type="button"
             onClick={submit}
             disabled={normalized.length === 0}
@@ -128,7 +129,7 @@ export function FormWidget({
             )}
           >
             {submitLabel ?? "Submit"}
-          </button>
+          </Button>
         )}
       </div>
     </div>

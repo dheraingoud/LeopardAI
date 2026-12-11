@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, PauseIcon, RotateCcwIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ghostButton, mono, paper } from "./surfaces";
 
@@ -58,8 +59,10 @@ export function AgentStatus({
           {elapsed}
         </span>
       )}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-xs"
         aria-label={state === "done" ? "Run again" : "Pause agent"}
         className={cn(ghostButton, "size-6")}
       >
@@ -68,7 +71,7 @@ export function AgentStatus({
         ) : (
           <PauseIcon className="size-3" />
         )}
-      </button>
+      </Button>
     </div>
   );
 }

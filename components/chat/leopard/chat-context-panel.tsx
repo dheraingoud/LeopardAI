@@ -9,6 +9,7 @@ import { NotebookPenIcon, Trash2Icon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useActiveChat } from "@/hooks/use-active-chat";
 import { estimateTokens } from "@/lib/token-estimator";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -159,8 +160,10 @@ export function ChatContextPanel() {
                 {notes.length}/{NOTES_MAX_CHARS} chars
               </span>
               {hasNotes && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="xs"
                   onClick={clear}
                   className={cn(
                     ghostButton,
@@ -169,7 +172,7 @@ export function ChatContextPanel() {
                 >
                   <Trash2Icon className="size-3" strokeWidth={1.5} />
                   Clear notes
-                </button>
+                </Button>
               )}
             </div>
           </div>
