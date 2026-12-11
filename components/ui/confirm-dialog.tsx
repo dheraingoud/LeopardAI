@@ -6,8 +6,15 @@
  * and Esc both cancel. DESIGN.md: ink/amber palette, radius-md card, stacked
  * elevation, mono technical labels, sans body, weight ceiling 600.
  */
-import { useEffect, useRef, useState } from "react";
-import { TriangleAlert, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 export interface ConfirmDialogProps {
@@ -33,28 +40,13 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    setBusy(false);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Nested inside panels that ALSO close on Escape (MCP/skills) — swallow
-        // the event so one press closes the dialog only, not both layers.
-        e.stopImmediatePropagation();
-        onCancel();
-      }
-    };
-    // Capture phase so this runs before any ancestor panel's bubble listener.
-    window.addEventListener("keydown", onKey, true);
-    // Initial focus lands on confirm so Enter works immediately, but nothing
-    // fires without an explicit activation.
-    confirmRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onCancel]);
-
-  if (!open) return null;
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setBusy(false);
+  }
 
   const run = async () => {
     if (busy) return;
@@ -67,47 +59,37 @@ export function ConfirmDialog({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
     >
-      {/* backdrop — click cancels */}
-      <button
-        aria-label={cancelLabel}
-        className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
-        onClick={onCancel}
-      />
-      <div
+      <DialogContent
+        // Initial focus lands on confirm so Enter works immediately, but nothing
+        // fires without an explicit activation.
+        initialFocus={confirmRef}
         className={cn(
-          "relative w-full max-w-[400px] rounded-xl p-5 elev-5 animate-in zoom-in-95 duration-150",
+          "w-full max-w-[400px] gap-0 rounded-xl p-5 elev-5 ring-0 sm:max-w-[400px] [&>[data-slot=dialog-close]]:top-3 [&>[data-slot=dialog-close]]:right-3",
           "dark:bg-[#14110d] dark:text-[#f5f5f5] dark:border dark:border-white/[0.1]",
           "light:bg-[#f7f1e3] light:text-[#171717] light:border light:border-black/[0.1]",
         )}
       >
-        <button
-          onClick={onCancel}
-          aria-label="Close"
-          className="absolute right-3 top-3 rounded-md p-1 dark:text-[#737373] light:text-[#737373] hover:dark:text-white hover:light:text-[#171717] transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg dark:bg-[#ef4444]/[0.12] light:bg-[#ef4444]/[0.1]">
             <TriangleAlert className="h-4 w-4 text-[#ef4444]" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold leading-5">{title}</h2>
-            <p className="mt-1 text-[13px] leading-5 dark:text-[#a3a3a3] light:text-[#525252]">
+            <DialogTitle className="text-[15px] font-semibold leading-5">{title}</DialogTitle>
+            <DialogDescription className="mt-1 text-[13px] leading-5 dark:text-[#a3a3a3] light:text-[#525252]">
               {description}
-            </p>
+            </DialogDescription>
           </div>
         </div>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button
+          <Button
+            variant="ghost"
             onClick={onCancel}
             className={cn(
               "h-8 rounded-lg px-3.5 text-[12px] font-medium transition-colors",
@@ -116,21 +98,21 @@ export function ConfirmDialog({
             )}
           >
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             ref={confirmRef}
+            variant="destructive"
             onClick={run}
             disabled={busy}
             className={cn(
               "h-8 rounded-lg px-3.5 text-[12px] font-semibold transition-colors",
-              "bg-[#ef4444] text-white hover:bg-[#dc2626]",
-              "disabled:opacity-50 disabled:pointer-events-none",
+              "bg-[#ef4444] text-white hover:bg-[#dc2626] dark:bg-[#ef4444] dark:hover:bg-[#dc2626]",
             )}
           >
             {busy ? "Working…" : confirmLabel}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
