@@ -2,6 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { CheckIcon, Loader2Icon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { ghostButton, mono, paper } from "./surfaces";
 import { clamp, pct, progressOf, take } from "./range";
@@ -79,26 +81,29 @@ export function JobProgress({
           {finished ? "done" : eta}
         </span>
         {!finished && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             aria-label="Cancel the job"
             onClick={onCancel}
             className={cn(ghostButton, "size-6 shrink-0")}
           >
             <XIcon className="size-3.5" />
-          </button>
+          </Button>
         )}
       </div>
 
-      <span className="bg-foreground/[0.06] h-1 w-full overflow-hidden rounded-full">
-        <span
-          className={cn(
-            "block h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none",
-            finished ? "bg-emerald-500" : "dark:bg-[#ffb400] light:bg-[#d49600]",
-          )}
-          style={{ width: `${overall}%` }}
-        />
-      </span>
+      <Progress
+        value={overall}
+        aria-label={title}
+        className={cn(
+          "gap-0 [&_[data-slot=progress-track]]:bg-foreground/[0.06] [&_[data-slot=progress-indicator]]:rounded-full [&_[data-slot=progress-indicator]]:transition-[width] [&_[data-slot=progress-indicator]]:duration-500 [&_[data-slot=progress-indicator]]:ease-out motion-reduce:[&_[data-slot=progress-indicator]]:transition-none",
+          finished
+            ? "[&_[data-slot=progress-indicator]]:bg-emerald-500"
+            : "dark:[&_[data-slot=progress-indicator]]:bg-[#ffb400] light:[&_[data-slot=progress-indicator]]:bg-[#d49600]",
+        )}
+      />
 
       <div className="flex flex-wrap gap-x-3 gap-y-1">
         {stages.map((item, i) => (
