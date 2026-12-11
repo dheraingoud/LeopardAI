@@ -2,7 +2,9 @@
 
 import { AlertTriangleIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { Textarea } from "@/components/ui/textarea";
 import { field, inkButton, mono, paper } from "./surfaces";
 
 // Inline editor that REPLACES a user bubble while editing (message.tsx mounts
@@ -43,7 +45,7 @@ export function EditMessage({
         className,
       )}
     >
-      <textarea
+      <Textarea
         autoFocus
         value={value}
         onChange={(event) => onValueChange?.(event.target.value)}
@@ -106,14 +108,15 @@ export function EditMessage({
             ))}
           </select>
         )}
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={onCancel}
           className="h-8 rounded-full px-3.5 text-xs font-medium dark:text-[#a3a3a3] light:text-[#525252] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black active:scale-[0.96]"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={onSave}
           className={cn(
@@ -122,7 +125,7 @@ export function EditMessage({
           )}
         >
           Put in composer
-        </button>
+        </Button>
       </div>
     </div>
   );
