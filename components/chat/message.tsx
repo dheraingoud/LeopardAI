@@ -1227,7 +1227,7 @@ export const PreviewMessage = memo(function PreviewMessage({
     const out: SourceItem[] = [];
     const seen = new Set<string>();
     for (const s of segments) {
-      const tools = s.kind === "tool" ? [s] : [];
+      const tools = s.kind === "tool" && s.state === "complete" ? [s] : [];
       for (const t of tools) {
         const o = t.output as
           | { results?: Array<{ url?: string; title?: string }>; url?: string }
