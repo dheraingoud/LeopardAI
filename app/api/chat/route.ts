@@ -28,6 +28,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const TURN_BUDGET_MS = 270_000;
+const FINAL_SAVE_WAIT_MS = 5_000;
 
 const fail = (status: number, error: string, message?: string) => Response.json({ error, message }, { status });
 
@@ -87,15 +88,15 @@ export async function POST(request: Request) {
   const stopWatching = watchStopRequest(chatId, () => stop.abort("stopped by user"));
   const streamId = generateId();
 
-  const titleSaved = titleForTurn({ chatId, userId, messages: history })
+  const titled = titleForTurn({ chatId, userId, messages: history }).catch((error) => {
+    console.warn("[title] failed:", String(error).slice(0, 300));
+    return null;
+  });
+  const titleSaved = titled
     .then(async (title) => {
       if (title) await persistChatTitle({ chatId, userId, title });
-      return title;
     })
-    .catch((error) => {
-      console.warn("[title] failed:", String(error).slice(0, 300));
-      return null;
-    });
+    .catch((error) => console.warn("[title] save failed:", String(error).slice(0, 300)));
 
   let closeTools = async () => {};
   let answeredBy = () => modelId;
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
       closeTools = reply.close;
       answeredBy = reply.answeredBy;
       writer.merge(reply.stream);
-      const title = await titleSaved;
+      const title = await titled;
       if (title) writer.write({ type: "data-chat-title", data: title, transient: true });
     },
   });
@@ -150,7 +151,11 @@ export async function POST(request: Request) {
   after(cleanup);
 
   return createUIMessageStreamResponse({
-    stream: toClient.pipeThrough(new TransformStream({ flush: () => persisted })),
+    stream: toClient.pipeThrough(
+      new TransformStream({
+        flush: () => Promise.race([persisted, new Promise<void>((resolve) => setTimeout(resolve, FINAL_SAVE_WAIT_MS))]),
+      }),
+    ),
     consumeSseStream: ({ stream: sse }) => publishReplyStream(chatId, streamId, sse, after),
   });
 }
