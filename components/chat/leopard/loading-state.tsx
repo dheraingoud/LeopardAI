@@ -1,8 +1,8 @@
 "use client";
+// Chat loader: a 3x3 pixel grid that steps with the tick, over a label with the shadcn shimmer.
 
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { ShimmerLabel } from "./surfaces";
 
 export type GenerationLoaderVariant = "dots" | "squares" | "rounded";
 
@@ -53,9 +53,9 @@ export function GenerationLoader({
           );
         })}
       </div>
-      <ShimmerLabel className="text-foreground/55 relative inline-block text-sm">
+      <span className="text-foreground/55 shimmer motion-reduce:shimmer-none relative inline-block text-sm">
         {label}
-      </ShimmerLabel>
+      </span>
     </div>
   );
 }
