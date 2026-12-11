@@ -180,18 +180,25 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 ## 6. UI layers
 
 ### shadcn components in use
-- `marker`: day separator (`components/chat/messages.tsx`)
-- `bubble`: user message (`components/chat/message.tsx`)
-- `empty`: greeting / empty state (`messages.tsx`)
-- `attachment` and `spinner`: composer chips (`components/chat/leopard/composer.tsx`)
-- `trace`: single tool row (`leopard/tool-call.tsx`) and grouped tool row (`leopard/tool-run-group.tsx`)
-- `hover-card`: link preview (`leopard/inline-citation.tsx`)
+- Every action button outside `components/ui/` is the shadcn `Button`, apart from the list under "Still Leopard's own".
+- `dialog`: confirm dialog, feedback, shortcuts, image lightbox, document preview, MCP servers, skills, diagram zoom.
+- `input`, `textarea`, `input-group`: settings, MCP and skill forms, research query, thread search, thread rename.
+- `switch`, `toggle-group`: settings panel toggles, schedule pause, MCP mode and transport, model and theme pickers.
+- `item`, `alert`, `badge`, `progress`, `kbd`, `spinner`, `skeleton`: approval and ask-user cards, notices, job progress, shortcuts, loading.
+- `marker` (day separator), `bubble` (user message), `empty` (greeting), `attachment` (composer chips), `trace` (tool rows), `hover-card` (link preview).
 
 ### Deliberately not used
-shadcn `code-block`, `input-group`, `message-scroller`, `message`, `questionnaire`. Each would replace behaviour the current code already handles (code run and highlight settle, composer layout, scroll pinning, one-click answers).
+- `code-block`, `message-scroller`, `message`, `questionnaire`: each would replace behaviour the current code already handles (code run and highlight settle, scroll pinning, one-click answers).
+- `command` (cmdk): the command palette and model picker would need the new `cmdk` dependency.
+- `tabs`: the settings tablist already has roving focus and arrow keys; moving it means restyling every state and it hasn't been checked visually.
 
 ### Still Leopard's own
-94 files in `components/chat/leopard/`: reasoning panel, sources, approval card, ask-user card, loading, error and artifact cards, composer, code blocks and more. Moving them to shadcn is planned (section 9, step 4).
+- Code-block buttons (`cb-*` CSS shared with shiki output) and the code runner's run button.
+- The quote-reply pill: it is placed at the text selection, and the Button press offset would make it jump.
+- Multi-line rows that act as buttons: thread-search results, background inbox, document anchors, geo-map places, agent-run expander, context breakdown, MCP row expander, JSON tree toggles, table sort headers, image thumbnails, the memory chip.
+- Menus: command palette, model picker, slash and mention menus, turn rail (already Base UI), research popover (the Leopard `Popover` is Menu-based and can't hold a text input).
+- `tooltip-icon-button` renders a native button on purpose so the header can pass its own classes.
+- Unused paths left alone: `quota-banner`, `connection-state`.
 
 ### Generative UI fork
 `leopard-ui/` is forked from the latest assistant-ui `main` and fully renamed. The upstream name appears only in `leopard-ui/LICENSE` (MIT notice). Check with:
@@ -205,6 +212,8 @@ That should print nothing.
 - `dark:` and `light:` are custom variants (`&:is(.dark *)`, `&:is(.light *)`). Give explicit values for both themes.
 - The `shimmer` utility comes only from `shadcn/tailwind.css`.
 - Check both themes with `getComputedStyle` (toggle the `dark`/`light` class on `<html>`), not only a dark screenshot.
+- A ghost `Button` with a plain `hover:bg-X` also needs `dark:hover:bg-X`, or the variant's `dark:hover:bg-muted/50` wins in dark mode. `tests/unit/ghost-dark-hover.test.ts` checks this.
+- The outline `Button` adds `bg-background` and `dark:bg-input/30`; use ghost for bordered chips that keep their own fill.
 
 ---
 
@@ -227,7 +236,7 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 945 passed across 36 files. Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 141 passed across 55 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:
@@ -241,6 +250,8 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 ## 9. Plan from here
 
 Each step: one slice, then typecheck, tests, probes or screenshots as relevant, commit, outer pointer bump.
+
+Status on the `redesign` branch: steps 1 to 6 are done, and step 4 went past its list to the rest of the Leopard UI (section 6). Step 7 waits on the owner. Nothing on `redesign` has been checked visually yet.
 
 **Step 1. Next.js security upgrade** (needs the owner's yes). Pick the latest 16.x patch above 16.4.4, read its upgrade notes in `node_modules/next/dist/docs/`, `npm i next@<version>`, then confirm the build passes on the first run, tests and probes pass, and a browser smoke test works.
 
@@ -287,7 +298,7 @@ If `main` is pushed before Convex prod is deployed, production chat breaks until
 | Client hook rewritten in place, no feature flag | No quick switch back to the old core |
 | Extra fork wave skipped: nothing missing | Re-open if a needed piece turns up |
 | Five shadcn components deleted, not wired | Re-add and port behaviour later |
-| 94 Leopard element files kept for now | shadcn adoption incomplete until step 4 |
+| Leopard elements moved to shadcn where a part fits; the rest kept with reasons (section 6) | Kept parts drift from shadcn styling |
 | Review so far was self-review of the server path | A fresh reviewer may still find bugs |
 
 ## 12. Not yet tested
@@ -296,3 +307,5 @@ If `main` is pushed before Convex prod is deployed, production chat breaks until
 - Image generation (dormant; NIM has no image models).
 - Production auth (Clerk is bypassed locally).
 - A floating chat title that overlaps content (looks older than this work).
+- The shadcn moves on `redesign` in a browser, in both themes.
+- Resume with a real Redis (mocked locally).
