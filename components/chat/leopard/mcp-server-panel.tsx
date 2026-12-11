@@ -18,6 +18,9 @@ import { field, mono, paper } from "./surfaces";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // Forked server-panel rows inside the Leopard modal shell. Fail-closed probe:
 // without NEXT_PUBLIC_ENABLE_MCP_PROBE every dot is neutral "unprobed" — we
@@ -92,8 +95,9 @@ function ServerRow({
             </span>
           )}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onToggle(server.id)}
               className={cn(
                 "h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors",
@@ -103,15 +107,17 @@ function ServerRow({
               )}
             >
               {server.enabled ? "on" : "off"}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={() => onRemove(server.id)}
+              aria-label="Remove server"
               title="Remove"
-              className="flex size-7 items-center justify-center rounded-md transition-colors dark:text-[#5a5a5a] light:text-[#a0a0a0] hover:dark:bg-red-500/10 hover:light:bg-red-500/10 hover:dark:text-red-400 hover:light:text-red-500"
+              className="rounded-md transition-colors dark:text-[#5a5a5a] light:text-[#a0a0a0] hover:dark:bg-red-500/10 hover:light:bg-red-500/10 hover:dark:text-red-400 hover:light:text-red-500"
             >
               <Trash2 className="size-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -236,7 +242,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
 
   const enabled = servers.filter((s) => s.enabled).length;
   const inputCls =
-    "w-full h-9 px-3 rounded-lg text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]";
+    "w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]";
 
   return (
     <Dialog
@@ -315,9 +321,10 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className={cn(mono, "uppercase dark:text-[#6a6a6a] light:text-[#909090]")}>quick add</span>
                           {MCP_PRESETS.map((p) => (
-                            <button
+                            <Button
                               key={p.name}
-                              type="button"
+                              variant="outline"
+                              size="xs"
                               onClick={() => addPreset(p)}
                               disabled={servers.some((s) => s.name === p.server.name)}
                               className={cn(
@@ -328,35 +335,41 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               )}
                             >
                               {p.name}
-                            </button>
+                            </Button>
                           ))}
                         </div>
                       )}
 
-                      <div className="mt-3 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40">
+                      <ToggleGroup
+                        aria-label="Add mode"
+                        value={[mode]}
+                        onValueChange={(value) => {
+                          if (value[0] !== "manual" && value[0] !== "json") return;
+                          setMode(value[0]);
+                          setJsonError(null);
+                        }}
+                        spacing={1}
+                        className="mt-3 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40"
+                      >
                         {(["manual", "json"] as const).map((val) => (
-                          <button
+                          <ToggleGroupItem
                             key={val}
-                            type="button"
-                            onClick={() => {
-                              setMode(val);
-                              setJsonError(null);
-                            }}
+                            value={val}
                             className={cn(
                               "h-7 rounded-md px-3 text-[10px] font-mono uppercase tracking-tight transition-colors",
                               mode === val
-                                ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white"
-                                : "dark:text-[#808080] light:text-[#808080] hover:dark:text-white hover:light:text-black",
+                                ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:bg-[#ffb400] hover:text-black"
+                                : "dark:text-[#808080] light:text-[#808080] hover:bg-transparent hover:dark:text-white hover:light:text-black",
                             )}
                           >
                             {val === "json" ? "import json" : val}
-                          </button>
+                          </ToggleGroupItem>
                         ))}
-                      </div>
+                      </ToggleGroup>
 
                       {mode === "json" ? (
                         <div className="mt-2">
-                          <textarea
+                          <Textarea
                             value={jsonDraft}
                             onChange={(e) => {
                               setJsonDraft(e.target.value);
@@ -370,7 +383,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                             <p className="mt-1.5 text-[10px] font-mono dark:text-red-400 light:text-red-500">{jsonError}</p>
                           )}
                           <div className="mt-2 flex justify-end">
-                            <button
+                            <Button
                               onClick={importJson}
                               disabled={!jsonDraft.trim()}
                               className={cn(
@@ -381,43 +394,50 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               )}
                             >
                               Import
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ) : (
                         <>
-                          <input
+                          <Input
                             value={draft.name}
                             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                             placeholder="server name"
                             className={cn(inputCls, "mt-2")}
                           />
-                          <div className="mt-2 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40">
+                          <ToggleGroup
+                            aria-label="Transport"
+                            value={[draft.type]}
+                            onValueChange={(value) => {
+                              if (value[0] === "http" || value[0] === "stdio") setType(value[0]);
+                            }}
+                            spacing={1}
+                            className="mt-2 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40"
+                          >
                             {(["http", "stdio"] as McpTransport[]).map((val) => (
-                              <button
+                              <ToggleGroupItem
                                 key={val}
-                                type="button"
-                                onClick={() => setType(val)}
+                                value={val}
                                 className={cn(
                                   "h-7 rounded-md px-3 text-[10px] font-mono uppercase tracking-tight transition-colors",
                                   draft.type === val
-                                    ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white"
-                                    : "dark:text-[#808080] light:text-[#808080] hover:dark:text-white hover:light:text-black",
+                                    ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:bg-[#ffb400] hover:text-black"
+                                    : "dark:text-[#808080] light:text-[#808080] hover:bg-transparent hover:dark:text-white hover:light:text-black",
                                 )}
                               >
                                 {val}
-                              </button>
+                              </ToggleGroupItem>
                             ))}
-                          </div>
+                          </ToggleGroup>
                           {draft.type === "http" ? (
-                            <input
+                            <Input
                               value={draft.url}
                               onChange={(e) => setDraft((d) => ({ ...d, url: e.target.value }))}
                               placeholder="https://host.example/mcp"
                               className={cn(inputCls, "mt-2")}
                             />
                           ) : (
-                            <input
+                            <Input
                               value={draft.command}
                               onChange={(e) => setDraft((d) => ({ ...d, command: e.target.value }))}
                               placeholder="npx -y @modelcontextprotocol/server-filesystem ./"
@@ -426,16 +446,17 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                           )}
                           {draft.type === "http" && (
                             <div className="mt-2">
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="xs"
                                 onClick={() => setShowHeaders((s) => !s)}
-                                className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-white hover:light:text-black"
+                                className="h-auto gap-1 px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-white hover:light:text-black"
                               >
                                 {showHeaders ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
                                 headers
-                              </button>
+                              </Button>
                               {showHeaders && (
-                                <textarea
+                                <Textarea
                                   value={headerText()}
                                   onChange={(e) => setHeaderText(e.target.value)}
                                   rows={2}
@@ -446,7 +467,8 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                             </div>
                           )}
                           <div className="mt-3 flex items-center justify-end gap-2">
-                            <button
+                            <Button
+                              variant="ghost"
                               onClick={() => {
                                 setFormOpen(false);
                                 resetDraft();
@@ -454,8 +476,8 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               className="h-8 rounded-lg px-3 text-[11px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black"
                             >
                               Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               onClick={addServer}
                               disabled={!canSave}
                               className={cn(
@@ -466,7 +488,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               )}
                             >
                               Add server
-                            </button>
+                            </Button>
                           </div>
                         </>
                       )}
@@ -481,20 +503,23 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                 <p className={cn(mono, "dark:text-[#505050] light:text-[#a0a0a0]")}>
                   {enabled} of {servers.length} enabled
                 </p>
-                <button
+                <Button
+                  variant="ghost"
+                  size="xs"
                   onClick={exportJson}
-                  className="text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="h-auto px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
                 >
                   export json
-                </button>
+                </Button>
               </div>
-              <button
+              <Button
+                variant="outline"
                 onClick={() => setFormOpen((o) => !o)}
-                className="flex h-8 items-center gap-1.5 rounded-lg border px-3.5 text-[11px] font-mono uppercase tracking-tight transition-colors dark:border-white/10 light:border-black/10 dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4]"
+                className="h-8 gap-1.5 rounded-lg border px-3.5 text-[11px] font-mono uppercase tracking-tight transition-colors dark:border-white/10 light:border-black/10 dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4]"
               >
                 <PlusIcon className="size-3.5" />
                 {formOpen ? "close form" : "add server"}
-              </button>
+              </Button>
             </div>
       </DialogContent>
     </Dialog>
