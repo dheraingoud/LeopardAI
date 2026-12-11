@@ -1,9 +1,12 @@
 "use client";
+// Error card on the shadcn Alert with a Retry button, and a Spinner status line while retrying.
 
 import type { ComponentProps } from "react";
 import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { ShimmerLabel } from "./surfaces";
 
 export interface ErrorStateProps extends Omit<
   ComponentProps<"div">,
@@ -30,50 +33,37 @@ export function ErrorState({
         key="retrying"
         role="status"
         className={cn(
-          "fade-in animate-in flex w-full max-w-sm items-center gap-2.5 text-sm duration-300 motion-reduce:animate-none",
+          "fade-in animate-in flex w-full max-w-sm items-center gap-2.5 text-sm text-muted-foreground duration-300 motion-reduce:animate-none",
           className,
         )}
-
         {...props}
       >
-        <RefreshCwIcon className="text-foreground/45 size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />
-        <ShimmerLabel className="text-foreground/55 relative inline-block">
-          Retrying
-        </ShimmerLabel>
+        <Spinner role="presentation" aria-hidden className="size-3.5 motion-reduce:animate-none" />
+        <span className="shimmer motion-reduce:shimmer-none">Retrying</span>
       </div>
     );
   }
 
   return (
-    <div
-      data-slot="error-state"
+    <Alert
+      variant="destructive"
       key="error"
-      role="alert"
       className={cn(
-        // QA: card sits in the chat bg (vercel black / cream), not a red wash —
-        // red carries the icon + text only.
-        "fade-in animate-in flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm duration-300 motion-reduce:animate-none",
+        "fade-in animate-in w-full max-w-sm rounded-2xl px-4 py-3 duration-300 motion-reduce:animate-none",
         "dark:bg-black dark:border-red-500/25 light:bg-white light:border-red-500/20",
         className,
       )}
-
       {...props}
     >
-      <CircleAlertIcon className="mt-0.5 size-4 shrink-0 text-red-500/80" />
-      <div>
-        <p className="font-medium text-red-600 dark:text-red-400">{title}</p>
-        <p className="mt-0.5 text-[13px] leading-snug text-red-600/60 dark:text-red-400/60">
-          {detail}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="ms-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
-      >
-        <RefreshCwIcon className="size-3" />
-        Retry
-      </button>
-    </div>
+      <CircleAlertIcon />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription className="text-[13px] leading-snug">{detail}</AlertDescription>
+      <AlertAction className="top-2.5 right-3">
+        <Button variant="ghost" size="sm" onClick={onRetry} className="rounded-full text-destructive hover:text-destructive">
+          <RefreshCwIcon data-icon="inline-start" />
+          Retry
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
