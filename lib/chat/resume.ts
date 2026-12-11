@@ -58,14 +58,17 @@ export async function publishReplyStream(
   streamId: string,
   stream: ReadableStream<string>,
   waitUntil: WaitUntil,
+  redis = redisFromEnv(),
 ) {
-  const redis = redisFromEnv();
   if (!redis) return stream.cancel();
+  const held: Promise<unknown>[] = [];
   try {
-    await context(redis, waitUntil).createNewResumableStream(streamId, () => stream);
+    await context(redis, (promise) => held.push(promise)).createNewResumableStream(streamId, () => stream);
+    for (const promise of held) waitUntil?.(promise);
     await redis.set(activeKey(chatId), streamId, { ex: ACTIVE_TTL_SECONDS });
   } catch (error) {
     console.warn("[resume] publish failed:", String(error).slice(0, 200));
+    await stream.cancel().catch(() => {});
   }
 }
 
