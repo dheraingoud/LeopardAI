@@ -475,21 +475,27 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
   );
 
   const editMessage = useCallback(
-    (messageId: string) => {
-      const deleted = deleteFrom(messageId).catch(() => {});
-      chatRef.current.setMessages((prev) => {
-        const index = prev.findIndex((m) => m.id === messageId);
-        return index >= 0 ? prev.slice(0, index) : prev;
-      });
-      return deleted;
-    },
+    (messageId: string) =>
+      deleteFrom(messageId).then(
+        () => {
+          chatRef.current.setMessages((prev) => {
+            const index = prev.findIndex((m) => m.id === messageId);
+            return index >= 0 ? prev.slice(0, index) : prev;
+          });
+          return true;
+        },
+        () => {
+          toast.error("Couldn't edit that message — check your connection and try again.");
+          return false;
+        },
+      ),
     [deleteFrom],
   );
 
   const editToComposer = useCallback(
     (messageId: string, text: string) => {
-      void editMessage(messageId).then(() => {
-        window.dispatchEvent(new CustomEvent("composer:set-text", { detail: { text } }));
+      void editMessage(messageId).then((edited) => {
+        if (edited) window.dispatchEvent(new CustomEvent("composer:set-text", { detail: { text } }));
       });
     },
     [editMessage],
