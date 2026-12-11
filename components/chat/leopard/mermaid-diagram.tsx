@@ -13,9 +13,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 // Mermaid diagram element. beautiful-mermaid is
 // not a Leopard dependency, so rendering re-bases on Leopard's own mermaid
@@ -181,7 +182,6 @@ function MermaidZoom({ svg, children }: MermaidZoomProps) {
   const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1 });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     startX: number;
@@ -208,45 +208,6 @@ function MermaidZoom({ svg, children }: MermaidZoomProps) {
     setTransform({ x: 0, y: 0, scale: 1 });
     triggerRef.current?.focus();
   }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        handleClose();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const focusables = overlayRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      const first = focusables?.[0];
-      const last = focusables?.[focusables.length - 1];
-      if (!first || !last) return;
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, handleClose]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) closeRef.current?.focus();
-  }, [isOpen]);
 
   const zoomBy = useCallback((factor: number, cx?: number, cy?: number) => {
     setTransform((t) => {
@@ -310,26 +271,30 @@ function MermaidZoom({ svg, children }: MermaidZoomProps) {
       className="leopard-mermaid-zoom-wrap group/mermaid relative"
     >
       {children}
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
+        variant="outline"
+        size="icon-sm"
         data-slot="mermaid-zoom-trigger"
         aria-label="Expand diagram"
         onClick={() => setIsOpen(true)}
         className="leopard-mermaid-zoom-trigger text-muted-foreground hover:text-foreground hover:border-muted-foreground/70 border-border bg-background absolute top-2 right-2 cursor-pointer rounded-md border p-1.5 opacity-0 transition group-hover/mermaid:opacity-100 focus-visible:opacity-100"
       >
         <Maximize2 className="size-3.5" />
-      </button>
-      {isOpen &&
-        createPortal(
-          <div
-            ref={overlayRef}
+      </Button>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(next) => {
+          if (!next) handleClose();
+        }}
+      >
+          <DialogContent
             data-slot="mermaid-zoom-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Diagram"
-            className="leopard-mermaid-zoom-overlay fade-in animate-in bg-background fixed inset-0 z-50 duration-200"
+            showCloseButton={false}
+            initialFocus={closeRef}
+            className="leopard-mermaid-zoom-overlay bg-background inset-0 top-0 left-0 block h-dvh w-screen max-w-none translate-x-0 translate-y-0 rounded-none p-0 ring-0 sm:max-w-none"
           >
+            <DialogTitle className="sr-only">Diagram</DialogTitle>
             <div
               ref={viewportRef}
               className="leopard-mermaid-zoom-viewport h-full w-full cursor-grab touch-none overflow-hidden active:cursor-grabbing"
@@ -353,43 +318,46 @@ function MermaidZoom({ svg, children }: MermaidZoomProps) {
               data-slot="mermaid-zoom-toolbar"
               className="leopard-mermaid-zoom-toolbar border-border bg-background absolute top-4 right-4 flex items-center gap-1 rounded-lg border p-1"
             >
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Zoom in"
                 onClick={() => zoomBy(1.25)}
-                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm p-1.5"
+                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm"
               >
                 <Plus className="size-4" />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Zoom out"
                 onClick={() => zoomBy(0.8)}
-                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm p-1.5"
+                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm"
               >
                 <Minus className="size-4" />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Reset zoom"
                 onClick={() => setTransform({ x: 0, y: 0, scale: 1 })}
-                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm p-1.5"
+                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm"
               >
                 <RotateCcw className="size-4" />
-              </button>
-              <button
+              </Button>
+              <Button
                 ref={closeRef}
-                type="button"
-                aria-label="Close"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Close diagram"
                 onClick={handleClose}
-                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm p-1.5"
+                className="text-muted-foreground hover:text-foreground cursor-pointer rounded-sm"
               >
                 <X className="size-4" />
-              </button>
+              </Button>
             </div>
-          </div>,
-          document.body,
-        )}
+          </DialogContent>
+      </Dialog>
     </div>
   );
 }
