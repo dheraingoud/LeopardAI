@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { PinIcon, SearchIcon } from "lucide-react";
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 import { field, mono, paper } from "./surfaces";
 import { isCompositionKey } from "@/lib/is-composition-key";
@@ -119,14 +120,14 @@ export function ThreadSearch({
 
       {...props}
     >
-      <div
+      <InputGroup
         className={cn(
           field,
-          "flex items-center gap-2 rounded-xl px-2.5 py-1.5",
+          "h-auto gap-2 rounded-xl border-0 px-2.5 py-1.5",
         )}
       >
         <SearchIcon className="text-foreground/30 size-3.5 shrink-0" />
-        <input
+        <InputGroupInput
           // The sidebar's own field unmounts the moment the query goes
           // non-empty (this panel takes over) — without autoFocus the first
           // keystroke strands focus on an unmounted input and the second
@@ -137,9 +138,9 @@ export function ThreadSearch({
           onKeyDown={onKeyDown}
           placeholder="Search chats"
           aria-label="Search chats"
-          className="text-foreground/85 placeholder:text-foreground/30 min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+          className="text-foreground/85 placeholder:text-foreground/30 h-auto px-0 py-0 text-[13px] md:text-[13px]"
         />
-      </div>
+      </InputGroup>
 
       {pinned.length > 0 && (
         <div className="flex flex-col">
