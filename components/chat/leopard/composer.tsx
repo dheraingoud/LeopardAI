@@ -33,6 +33,7 @@ import {
   AttachmentTitle,
 } from "@/components/ui/attachment";
 import { Spinner } from "@/components/ui/spinner";
+import { InputGroup, InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
 import { useMessageQueue } from "./message-queue";
 import { useDraftRestore } from "./draft-restore";
 import { useInputHistory } from "@/hooks/use-input-history";
@@ -92,12 +93,12 @@ export function applyMention(value: string, name: string): string {
 
 function ComposerBar({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div
-      data-slot="composer-bar"
+    <InputGroup
       className={cn(
         paper,
         "composer-glimmer",
-        "flex w-full flex-col gap-1 rounded-[28px] p-1.5 transition-shadow",
+        "h-auto flex-col items-stretch gap-1 rounded-[28px] p-1.5 transition-shadow dark:bg-transparent",
+        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-transparent has-disabled:[&:not(:has([popover]_:disabled))]:opacity-100 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-transparent",
         "focus-within:ring-1 focus-within:ring-[#ffb400]/40",
         className,
       )}
@@ -121,18 +122,19 @@ function ComposerSend({
   idle,
   className,
   ...props
-}: Omit<ComponentProps<"button">, "children"> & {
+}: Omit<ComponentProps<typeof InputGroupButton>, "children" | "size" | "type"> & {
   streaming: boolean;
   idle: boolean;
 }) {
   return (
-    <button
+    <InputGroupButton
       type={streaming ? "button" : "submit"}
+      size="icon-sm"
+      variant="default"
       disabled={!streaming && idle}
       aria-label={streaming ? "Stop generating" : "Send message"}
-      data-slot="composer-send"
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full max-sm:size-11",
+        "grid size-9 shrink-0 place-items-center rounded-full border-0 max-sm:size-11 disabled:opacity-100",
         streaming || !idle
           ? inkButton
           : "dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#505050] light:text-[#9a9a9a] transition-colors",
@@ -145,7 +147,7 @@ function ComposerSend({
       ) : (
         <ArrowUpIcon className="size-4" />
       )}
-    </button>
+    </InputGroupButton>
   );
 }
 
@@ -878,7 +880,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
               maxRows={8}
               className="min-h-[44px] max-h-[240px] w-full resize-none bg-transparent px-3 pt-3 pb-1 text-[15px] leading-[1.6] outline-none dark:text-[#e5e5e5] light:text-[#262626] placeholder:text-[#505050] light:placeholder:text-[#8a8a8a] caret-[#ffb400] light:caret-[#8a5c00]"
             />
-            <div className="relative flex items-center justify-between gap-1.5 px-1.5 pb-1.5 min-w-0">
+            <InputGroupAddon align="block-end" className="relative cursor-default justify-between gap-1.5 px-1.5 pt-0 pb-1.5 min-w-0 font-normal text-foreground">
               <ComposerAttachMenu
                 modelVision={modelVision}
                 modelImageEdit={modelImageEdit}
@@ -947,7 +949,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   )}
                 </div>
               </div>
-            </div>
+            </InputGroupAddon>
           </ComposerBar>
         </form>
         <p id="composer-disclaimer" className="mt-2 text-center font-mono text-[10px] dark:text-[#3a3a3a] light:text-[#737373]">
