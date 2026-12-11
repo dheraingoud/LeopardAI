@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 import { useEffect, useState } from "react";
 import { CheckIcon, CloudOffIcon, Loader2Icon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { mono, paper } from "./surfaces";
 
@@ -114,12 +115,13 @@ export function ConnectionDot({ className }: { className?: string }) {
 
   // QA m7: a 1.5px dot read as "no indicator at all" — render a labeled pill.
   return (
-    <span
+    <Badge
+      variant="secondary"
       role="status"
       aria-label="Offline"
       title="Offline — reconnecting when the network returns"
       className={cn(
-        "flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5",
+        "flex h-auto shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5",
         "dark:bg-[#ffb400]/[0.08] light:bg-[#d49600]/[0.10]",
         className,
       )}
@@ -128,6 +130,6 @@ export function ConnectionDot({ className }: { className?: string }) {
       <span className={cn(mono, "text-[10px] uppercase tracking-[0.08em] dark:text-[#ffb400] light:text-[#a87700]")}>
         Offline
       </span>
-    </span>
+    </Badge>
   );
 }
