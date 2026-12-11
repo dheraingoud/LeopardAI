@@ -2,6 +2,12 @@
 
 import type { ComponentProps } from "react";
 import { ChevronDownIcon, ChevronUpIcon, SearchIcon } from "lucide-react";
+import {
+  InputGroup,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 import { field, ghostButton, mono, paper } from "./surfaces";
 
@@ -45,42 +51,42 @@ export function ConversationSearch({
       {...props}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div
+        <InputGroup
           className={cn(
             paper,
-            "flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-3",
+            "h-auto gap-2 rounded-full border-0 py-1.5 pr-1.5 pl-3",
           )}
         >
           <SearchIcon className="text-foreground/30 size-3.5 shrink-0" />
-          <input
+          <InputGroupInput
             value={query}
             onChange={(event) => onQueryChange?.(event.target.value)}
             placeholder="Find in conversation"
             aria-label="Find in conversation"
-            className="text-foreground/85 placeholder:text-foreground/30 min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+            className="text-foreground/85 placeholder:text-foreground/30 h-auto px-0 py-0 text-[13px] md:text-[13px]"
           />
-          <span
+          <InputGroupText
             className={cn(mono, "text-foreground/30 shrink-0 tabular-nums")}
           >
             {hits.length === 0 ? "0" : `${index + 1}/${hits.length}`}
-          </span>
-          <button
-            type="button"
+          </InputGroupText>
+          <InputGroupButton
+            size="icon-xs"
             aria-label="Previous match"
             onClick={() => onStep?.(-1)}
             className={cn(ghostButton, "size-6 shrink-0")}
           >
             <ChevronUpIcon className="size-3.5" />
-          </button>
-          <button
-            type="button"
+          </InputGroupButton>
+          <InputGroupButton
+            size="icon-xs"
             aria-label="Next match"
             onClick={() => onStep?.(1)}
             className={cn(ghostButton, "size-6 shrink-0")}
           >
             <ChevronDownIcon className="size-3.5" />
-          </button>
-        </div>
+          </InputGroupButton>
+        </InputGroup>
 
         {active && (
           <div
