@@ -161,7 +161,7 @@ export function ModelPicker() {
   }, [open, view]);
 
   return (
-    <div data-slot="model-picker" className="flex min-w-0 shrink-0">
+    <div data-slot="model-picker" className="flex min-w-0 shrink">
       <PopoverPanel
         open={open}
         onOpenChange={(next) => {
@@ -180,7 +180,7 @@ export function ModelPicker() {
               : `Model ${selected.name}`
           }
           className={cn(
-            "inline-flex h-[27px] max-w-[46vw] items-center justify-center gap-[3px] whitespace-nowrap",
+            "inline-flex h-[27px] min-w-0 max-w-[46vw] items-center justify-center gap-[3px] whitespace-nowrap",
             "rounded-[14px] border border-transparent bg-transparent px-[7px] text-[12px] leading-none",
             "tracking-[-0.14px] text-[var(--leopard-text)] outline-none",
             "transition-[background-color,border-color,color] duration-[180ms]",
