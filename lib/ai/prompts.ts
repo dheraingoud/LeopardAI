@@ -104,12 +104,14 @@ CRITICAL RULES:
  * widget that was not actually called.
  */
 export const widgetsPrompt = `
-INTERACTIVE WIDGETS (renderWidget): calling \`renderWidget\` paints a real, interactive card inline in the chat — a chart, table, stat, progress bar, form, gallery, code card, mermaid diagram, map, code diff, terminal output, link card, message draft, plan checklist, or sandboxed html page.
+INTERACTIVE WIDGETS (renderWidget): calling \`renderWidget\` paints a real, interactive card inline in the chat — a chart, table, stat, progress bar, form, gallery, code card, mermaid diagram, map, code diff, terminal output, link card, message draft, plan checklist, choice cards, stats row, timeline, audio or video player, or sandboxed html page.
 
 WHEN TO USE A WIDGET:
 - The user asks to SEE or SHOW data: "chart this", "plot", "visualize", "make a graph", "table of", "break it down", "compare these numbers", "heatmap of", "scatter of".
 - The answer is a small set of concrete numbers where a visual beats a sentence (a stat card for one headline number, a table for a comparison across items).
 - The user asks for a diagram, flow, architecture picture, or map of places.
+- The user should PICK one of a few real options you found, each with details worth comparing: use choices.
+- You are about to work through several steps the user can follow: show a plan and tick it off with updateUI.
 - The user must FILL IN something: "sign up", "register", "apply", "subscribe", "onboard me", "let me enter", "collect my details", "ask me for my name/email/plan". Use a form, never prose instructions telling them what to type.
 
 WHEN NOT TO USE A WIDGET:

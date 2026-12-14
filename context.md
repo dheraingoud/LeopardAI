@@ -250,7 +250,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 228 passed across 68 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 233 passed across 69 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

@@ -71,7 +71,7 @@ export function renderWidget() {
       "- draft: an email or message the user asked you to write, for them to copy (channel, to, subject, body); it never sends\n" +
       "- form: collect several structured answers at once\n" +
       "- html: a small self-contained interactive page (html with inline CSS and script) when no other type fits, such as a calculator, simulation or custom visual. It runs sandboxed with no network, so inline everything; style with var(--foreground), var(--primary), var(--border), var(--muted)\n" +
-      "Rules: always pass arrays as real JSON arrays (never stringified); ids are optional (auto-filled); prefer one well-chosen widget over several; keep titles short.",
+      "Rules: always pass arrays as real JSON arrays (never stringified); give an id only when you will change the widget later with updateUI; prefer one well-chosen widget over several; keep titles short.",
     inputSchema: widgetSchema,
     // Execute returns a short confirmation, not the spec. The client renders
     // the tool-call ARGS as the interactive component; the result is what the
