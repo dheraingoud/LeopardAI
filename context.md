@@ -12,7 +12,7 @@ Leopard is an AI chat app.
 
 - **Stack:** Next.js 16.4.x (App Router, webpack dev), React, AI SDK `ai` 7.x and `@ai-sdk/react`, Convex (database), Clerk (auth), Tailwind v4, Base UI, shadcn components.
 - **Models:** NVIDIA NIM through a key rotator (`NVIDIA_API_KEY_1..8`, custom fetch in `lib/ai/nim-keys.ts`). Model catalogue in `lib/ai/models.ts`.
-- **Features:** tool calls (webFetch, webSearch, askUser, deep research, multi-agent, createDocument), tool approvals, generative UI (`presentUI`, `renderWidget`), artifacts panel, attachments with vision, reasoning-effort picker, model fallback notice, dark and light amber theme, sidebar with chat history, share links.
+- **Features:** tool calls (webFetch, webSearch, askUser, deep research, multi-agent, createDocument), tool approvals, generative UI (`presentUI`, `renderWidget`, `updateUI` for live updates), artifacts panel, attachments with vision, reasoning-effort picker, model fallback notice, dark and light amber theme, sidebar with chat history, share links.
 - **Hosting:** GitHub `dheraingoud/LeopardAI` branch `main`, auto-deployed by Vercel on the **Hobby plan** (300s hard function limit, non-commercial use only).
 - **Convex:** dev deployment `patient-elephant-642`, prod deployment `expert-vulture-839`.
 - **Resume store:** Upstash Redis (free tier) over REST.
@@ -161,7 +161,8 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 - A gated tool ends the request. The client answers with `addToolApprovalResponse` (askUser with `addToolOutput`), and `sendAutomaticallyWhen` starts the continuation.
 - Gates render only when nothing is streaming, from the last assistant message (`components/chat/chat-shell.tsx`, `lib/ai/approval-gates.ts`).
 - A tool already run this turn is removed from `activeTools`, and a repeat call is auto-denied. This stops some models re-calling createDocument after approval.
-- askUser, renderWidget and presentUI are never gated.
+- askUser, renderWidget, presentUI and updateUI are never gated.
+- Live updates: a renderWidget or presentUI call may carry an `id`. A later `updateUI` call with that id and JSON-pointer ops (replace, add, remove) changes the surface in place. `lib/ai/surface-patch.ts` applies each call all or nothing, and `message.tsx` renders every surface through `liveSpec` with the patches from all messages.
 
 ### Other core files
 `lib/chat/access.ts`, `db.ts`, `history.ts`, `model-messages.ts`, `title.ts`, `image-turn.ts`, `tool-parts.ts`, `store.ts`; `lib/approval-target.ts`; `lib/ai/generative-ui-tree.ts` (turns provider `{item: ...}` maps into arrays).
@@ -242,7 +243,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 163 passed across 60 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 175 passed across 61 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

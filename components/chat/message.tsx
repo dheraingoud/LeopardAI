@@ -82,6 +82,7 @@ import { ImageLightbox } from "./leopard/image-lightbox";
 import { WidgetRenderer, specReady } from "./leopard/widget-renderer";
 import { LeopardGenerativeUI } from "./leopard/generative-ui/renderer";
 import { generativeUiNode } from "@/lib/ai/generative-ui-tree";
+import { liveSpec } from "@/lib/ai/surface-patch";
 import { getActiveModels } from "@/lib/ai/models";
 import { documentCardStatus, rendersAskUserChip, selectRenderableToolParts } from "@/lib/chat/tool-parts";
 import { HUNG_APPROVAL_ERROR } from "@/lib/ai/tool-part-state";
@@ -1817,7 +1818,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                 // leave a pulsing skeleton behind — the skeleton is a
                 // streaming placeholder, not a finished card.
                 if (!isStreaming && !specReady(spec as never)) return null;
-                return <WidgetRenderer key={`widget-${i}`} spec={spec as never} />;
+                return <WidgetRenderer key={`widget-${i}`} spec={liveSpec(spec, chat.messages) as never} />;
               })}
             </div>
           )}
@@ -1828,7 +1829,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                 const node = generativeUiNode((p as { input?: unknown }).input);
                 if (!node) return null;
                 return (
-                  <LeopardGenerativeUI key={`present-ui-${i}`} node={node} />
+                  <LeopardGenerativeUI key={`present-ui-${i}`} node={liveSpec(node, chat.messages)} />
                 );
               })}
             </div>

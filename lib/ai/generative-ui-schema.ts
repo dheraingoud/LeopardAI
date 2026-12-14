@@ -100,6 +100,8 @@ export function leopardUiTreeSchema(): JSONSchema7 {
     ],
   } as JSONSchema7;
 
+  properties["id"] = { type: "string" } as JSONSchema7;
+
   return {
     type: "object",
     properties,

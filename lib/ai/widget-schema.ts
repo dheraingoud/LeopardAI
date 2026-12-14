@@ -6,6 +6,7 @@ import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
   _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map"),
+  id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
 // Models mangle nested arrays in tool-call args three ways: as a JSON string,

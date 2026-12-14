@@ -298,6 +298,10 @@ ${locationLine(requestHints ?? {})}`.trim();
     prompt = `${prompt}\n\n${presentUIPrompt}`;
   }
 
+  if (availableTools?.includes("updateUI")) {
+    prompt = `${prompt}\n\nLIVE UPDATES (updateUI): when a widget or surface will change during the conversation (progress, a plan whose steps finish, figures that move), give it an \`id\` when you draw it. Later, call updateUI with that id and JSON-pointer ops to change it in place instead of drawing it again. Paths are relative to the arguments you drew it with.`;
+  }
+
   if (chatContext && chatContext.trim()) {
     prompt = `${prompt}\n\n${chatContext.trim()}`;
   }

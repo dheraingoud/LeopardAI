@@ -7,6 +7,7 @@ import { webSearch } from "@/lib/ai/tools/web-search";
 import { createDocument } from "@/lib/ai/tools/create-document";
 import { renderWidget } from "@/lib/ai/tools/render-widget";
 import { presentUI } from "@/lib/ai/tools/present-ui";
+import { updateUI } from "@/lib/ai/tools/update-ui";
 import { askUser } from "@/lib/ai/tools/ask-user";
 import { memoryTools } from "@/lib/ai/tools/memory";
 import { researchTools } from "@/lib/ai/tools/research";
@@ -15,7 +16,7 @@ import { parseApprovalRules, resolveApproval } from "@/lib/ai/tool-policy";
 import { repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
 
 const LOOKUP_TOOLS = ["webFetch", "webSearch", "research_deep"];
-const ALWAYS_ALLOWED = new Set(["renderWidget", "presentUI", "askUser"]);
+const ALWAYS_ALLOWED = new Set(["renderWidget", "presentUI", "updateUI", "askUser"]);
 
 const SYNTHESIS_NUDGE =
   "Your research budget for this turn is spent, so no further tool calls are " +
@@ -60,6 +61,7 @@ export function turnTools({
     createDocument: createDocument({ dataStream: writer as never, modelId, userId }),
     renderWidget: renderWidget(),
     presentUI: presentUI(),
+    updateUI: updateUI(),
     ...mcpTools,
   } as ToolSet;
 }
