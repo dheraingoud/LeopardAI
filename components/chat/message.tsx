@@ -1636,11 +1636,20 @@ export const PreviewMessage = memo(function PreviewMessage({
               if (seg.toolName === "askUser" && rendersAskUserChip(seg.state)) {
                 const q = (seg.input as { question?: string } | undefined)?.question;
                 const answer = (seg.output as { answer?: string } | undefined)?.answer;
+                const answerLines = answer?.includes("\n") ? answer.split("\n") : null;
                 return (
                   <div
                     key={`ask-${i}`}
                     className="my-2 flex max-w-md flex-col gap-1 rounded-xl border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.025] px-3.5 py-2.5"
                   >
+                    {answerLines ? (
+                      answerLines.map((line, j) => (
+                        <span key={j} className="text-[13px] dark:text-[#e8e8e8] light:text-[#262626]">
+                          {line}
+                        </span>
+                      ))
+                    ) : (
+                    <>
                     {q && (
                       <span className="text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">
                         {q}
@@ -1650,6 +1659,8 @@ export const PreviewMessage = memo(function PreviewMessage({
                       <span className="dark:text-[#ffb400] light:text-[#d49600]">→</span>
                       {answer ?? "…"}
                     </span>
+                    </>
+                    )}
                   </div>
                 );
               }

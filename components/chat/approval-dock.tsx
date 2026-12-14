@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useActiveChat } from "@/hooks/use-active-chat";
 import { ApprovalCard } from "./leopard/approval-card";
-import { AskUserCard } from "./leopard/ask-user-card";
+import { AskUserFlow } from "./leopard/ask-user-card";
 import { PermissionGrant } from "./leopard/permission-grant";
 import type { PendingApprovalGate } from "@/lib/ai/approval-gates";
 
@@ -73,11 +73,20 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
   // choice as the tool's answer (approval.reason).
   const askInput =
     gate.toolName === "askUser" && gate.input && typeof gate.input === "object"
-      ? (gate.input as { question?: string; options?: unknown })
+      ? (gate.input as { question?: string; options?: unknown; followUps?: unknown })
       : null;
   const askOptions = Array.isArray(askInput?.options)
     ? (askInput.options as unknown[]).filter((o): o is string => typeof o === "string")
     : [];
+  const askSteps = [
+    { question: askInput?.question ?? "", options: askOptions },
+    ...(Array.isArray(askInput?.followUps) ? (askInput.followUps as Array<{ question?: unknown; options?: unknown }>) : [])
+      .map((f) => ({
+        question: typeof f?.question === "string" ? f.question : "",
+        options: Array.isArray(f?.options) ? f.options.filter((o): o is string => typeof o === "string") : [],
+      }))
+      .filter((f) => f.question !== "" && f.options.length > 0),
+  ];
 
   return (
     <AnimatePresence mode="wait">
@@ -90,10 +99,9 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
           transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
         >
           {askInput && askOptions.length > 0 ? (
-            <AskUserCard
-              question={askInput.question ?? ""}
-              options={askOptions}
-              onPick={(choice) => {
+            <AskUserFlow
+              steps={askSteps}
+              onDone={(choice) => {
                 // The choice is the tool's answer — approved:true with the
                 // option in reason so the resumed model reads it.
                 decide(true, choice);

@@ -23,6 +23,18 @@ export const askUser = () =>
         .min(2)
         .max(4)
         .describe("2-4 short, mutually exclusive choices."),
+      followUps: z
+        .array(
+          z.object({
+            question: z.string(),
+            options: z.array(z.string()).min(2).max(4),
+          }),
+        )
+        .max(3)
+        .optional()
+        .describe(
+          "Up to 3 more questions the user answers one after another in the same card; all answers come back together.",
+        ),
     }),
     // Server-side no-op: the user's choice is the "output". The resume path
     // (route.ts) synthesizes it from the approval decision and never re-invokes

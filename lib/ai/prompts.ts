@@ -291,7 +291,7 @@ ${locationLine(requestHints ?? {})}`.trim();
 
   // askUser: structured clarifying questions with clickable options.
   if (availableTools?.includes("askUser")) {
-    prompt = `${prompt}\n\nCLARIFYING QUESTIONS (askUser): when the answer materially depends on a choice the user must make and guessing would risk a wrong or wasted turn, call askUser with a one-sentence question and 2-4 short mutually exclusive options. The user picks one (or types their own). Use it ONLY for real forks — scope, format, target, priority — never for small talk, never when a reasonable default exists, and never more than once per turn.`;
+    prompt = `${prompt}\n\nCLARIFYING QUESTIONS (askUser): when the answer materially depends on a choice the user must make and guessing would risk a wrong or wasted turn, call askUser with a one-sentence question and 2-4 short mutually exclusive options. The user picks one (or types their own). Use it ONLY for real forks — scope, format, target, priority — never for small talk, never when a reasonable default exists, and never more than once per turn. When you need two to four related answers before you can start (for example a city, then dates, then a budget), put the first in question and options and the rest in followUps: the user answers them one after another in the same card and you get every answer together.`;
   }
 
   // renderWidget: generative UI. Without this block the model has the tool but
