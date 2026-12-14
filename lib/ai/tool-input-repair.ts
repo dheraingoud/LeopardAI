@@ -28,6 +28,7 @@ const WIDGET_TYPES = new Set([
   "terminal",
   "link",
   "draft",
+  "plan",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -237,6 +238,7 @@ const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.command !== undefined) return "terminal";
   if (rec.url !== undefined && rec.title !== undefined) return "link";
   if (rec.body !== undefined) return "draft";
+  if (rec.steps !== undefined) return "plan";
   if (rec.images !== undefined) return "gallery";
   if (rec.fields !== undefined) return "form";
   if (rec.columns !== undefined || rec.rows !== undefined) return "table";
@@ -307,7 +309,9 @@ export const repairRenderWidgetInput = (
                                 ? "link"
                                 : raw.includes("draft") || raw.includes("email")
                                   ? "draft"
-                                  : guessWidgetTypeFromShape(rec);
+                                  : raw.includes("plan") || raw.includes("check") || raw.includes("todo")
+                                    ? "plan"
+                                    : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }
@@ -464,6 +468,20 @@ export const repairRenderWidgetInput = (
     }
     case "draft": {
       if (typeof next.body !== "string") next.body = "";
+      break;
+    }
+    case "plan": {
+      next.steps = asRecordList(next.steps).flatMap((step) => {
+        const text = asText(step.text) ?? asText(step.title) ?? asText(step.label);
+        if (!text) return [];
+        const raw = String(step.status ?? "").toLowerCase();
+        const status = /done|complete|finish|success/.test(raw)
+          ? "done"
+          : /active|progress|running|current|doing/.test(raw)
+            ? "active"
+            : "pending";
+        return [{ text, status }];
+      });
       break;
     }
     case "terminal": {

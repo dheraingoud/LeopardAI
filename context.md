@@ -166,6 +166,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 - Sandboxed HTML: renderWidget type `html` runs the model's HTML in an iframe with `sandbox="allow-scripts"` only (opaque origin) and a CSP of `default-src 'none'`, so it has no network. `lib/ai/html-widget-doc.ts` builds the document with Leopard's theme tokens and the app's colour scheme; the frame resizes itself from height messages it posts, and only messages from its own window are trusted.
 - Diff and terminal: renderWidget types `diff` (unified diff text, drawn by `code-diff.tsx`) and `terminal` (command, output and exit code, drawn by `terminal-block.tsx`, which now shows the real exit code).
 - Link and draft: renderWidget type `link` (`link-preview.tsx`) draws a card from details the model already has and never fetches the page; only http and https links are accepted (`isWebUrl`). Type `draft` (`message-draft.tsx`) shows an email or message with a copy button and never sends.
+- Plan checklist: renderWidget type `plan` (title and steps, each pending, active or done) draws through `todo-list.tsx`, which now takes a `title`. The model gives it an id and ticks steps with updateUI ops on `/steps/N/status`; repair maps statuses like completed or in_progress.
 
 ### Other core files
 `lib/chat/access.ts`, `db.ts`, `history.ts`, `model-messages.ts`, `title.ts`, `image-turn.ts`, `tool-parts.ts`, `store.ts`; `lib/approval-target.ts`; `lib/ai/generative-ui-tree.ts` (turns provider `{item: ...}` maps into arrays).
@@ -246,7 +247,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 200 passed across 64 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 206 passed across 65 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

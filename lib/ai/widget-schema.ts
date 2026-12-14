@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft, plan"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -227,6 +227,17 @@ const draftWidget = widgetBase.extend({
   body: z.string().max(20_000).describe("The full text of the draft"),
 });
 
+const planWidget = widgetBase.extend({
+  _type: z.literal("plan"),
+  title: z.string().optional(),
+  steps: jsonStringArray(
+    z.object({
+      text: z.string(),
+      status: z.enum(["pending", "active", "done"]),
+    }),
+  ).describe("The steps in order, each pending, active or done"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -242,6 +253,7 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   terminalWidget,
   linkWidget,
   draftWidget,
+  planWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

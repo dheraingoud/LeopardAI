@@ -16,11 +16,13 @@ export interface TodoItem {
 export function TodoList({
   items,
   revision,
+  title = "Todos",
   className,
   ...props
-}: Omit<ComponentProps<"div">, "children" | "items" | "revision"> & {
+}: Omit<ComponentProps<"div">, "children" | "items" | "revision" | "title"> & {
   items: readonly TodoItem[];
   revision?: number;
+  title?: string;
 }) {
   const done = items.filter((item) => item.status === "done").length;
 
@@ -31,7 +33,7 @@ export function TodoList({
       {...props}
     >
       <div className="flex items-baseline justify-between">
-        <span className="text-[13.5px] font-medium">Todos</span>
+        <span className="text-[13.5px] font-medium">{title}</span>
         <span className={cn(mono, "text-foreground/35 tabular-nums")}>
           {revision === undefined
             ? `${done}/${items.length}`

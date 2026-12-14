@@ -14,6 +14,7 @@ import { CodeDiff, parseDiff } from "./code-diff";
 import { TerminalBlock } from "./terminal-block";
 import { LinkPreview } from "./link-preview";
 import { MessageDraft } from "./message-draft";
+import { TodoList, type TodoStatus } from "./todo-list";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
 import { isWebUrl, normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
@@ -301,6 +302,21 @@ function TerminalWidget({ command, output, exitCode }: Extract<WidgetSpec, { _ty
   );
 }
 
+const PLAN_STATUSES = new Set<string>(["pending", "active", "done"]);
+
+function PlanWidget({ title, steps }: Extract<WidgetSpec, { _type: "plan" }>) {
+  const items = steps.map((step, i) => ({
+    id: String(i),
+    text: step.text,
+    status: (PLAN_STATUSES.has(step.status) ? step.status : "pending") as TodoStatus,
+  }));
+  return (
+    <div className={cn(paper, "my-2 rounded-xl p-4")}>
+      <TodoList className="max-w-none" title={title} items={items} />
+    </div>
+  );
+}
+
 export const specReady = (spec: WidgetSpec): boolean => {
   switch (spec._type) {
     case "chart":
@@ -327,6 +343,7 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "terminal": return typeof spec.command === "string" && spec.command.length > 0 && typeof spec.output === "string";
     case "link": return isWebUrl(spec.url) && typeof spec.title === "string" && spec.title.length > 0;
     case "draft": return typeof spec.body === "string" && spec.body.length > 0;
+    case "plan": return Array.isArray(spec.steps) && spec.steps.length > 0;
     default: return false;
   }
 };
@@ -349,6 +366,7 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "terminal": return <TerminalWidget {...spec} />;
     case "link": return <LinkPreview {...spec} />;
     case "draft": return <MessageDraft {...spec} />;
+    case "plan": return <PlanWidget {...spec} />;
     default: return null;
   }
 });

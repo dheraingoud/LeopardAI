@@ -63,6 +63,7 @@ export function renderWidget() {
       "- diff: a change to a file as unified diff text (---/+++ headers, +/- lines); title optional\n" +
       "- terminal: a command and its output, with exitCode when it failed\n" +
       "- link: a card for one web page you already know (url, title, description); it does not fetch the page\n" +
+      "- plan: a checklist of steps (title, steps: [{ text, status: pending | active | done }]); give it an id and tick steps off later with updateUI\n" +
       "- draft: an email or message the user asked you to write, for them to copy (channel, to, subject, body); it never sends\n" +
       "- form: collect several structured answers at once\n" +
       "- html: a small self-contained interactive page (html with inline CSS and script) when no other type fits, such as a calculator, simulation or custom visual. It runs sandboxed with no network, so inline everything; style with var(--foreground), var(--primary), var(--border), var(--muted)\n" +
