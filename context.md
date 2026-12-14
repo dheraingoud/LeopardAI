@@ -213,6 +213,7 @@ That should print nothing.
 - The `shimmer` utility comes only from `shadcn/tailwind.css`.
 - Check both themes with `getComputedStyle` (toggle the `dark`/`light` class on `<html>`), not only a dark screenshot.
 - A ghost `Button` with a plain `hover:bg-X` also needs `dark:hover:bg-X`, or the variant's `dark:hover:bg-muted/50` wins in dark mode. `tests/unit/ghost-dark-hover.test.ts` checks this.
+- The light-theme overrides in `app/globals.css` for `bg-white/` must match the bare class token only (`[class~=...]`, or `[class^=...]` plus `[class*=" ..."]`). A substring match also catches `dark:`, `light:` and `hover:dark:` classes and paints a grey fill on every ghost row in light mode. `tests/unit/light-white-overlay.test.ts` checks this.
 - The outline `Button` adds `bg-background` and `dark:bg-input/30`; use ghost for bordered chips that keep their own fill.
 
 ---
@@ -236,7 +237,7 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 142 passed across 56 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 155 passed across 58 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

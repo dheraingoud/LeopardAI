@@ -383,20 +383,20 @@
 .light [class*="bg-[#171717]"] { background: #f5edd6 !important; }
 
 /* bg-white/[0.XX] → inverted dark overlays on light */
-.light [class*="bg-white/"] { background: rgba(0, 0, 0, var(--tw-bg-opacity, 0.04)) !important; }
-.light [class*="bg-white/[0.03]"] { background: rgba(0, 0, 0, 0.02) !important; }
-.light [class*="bg-white/[0.04]"] { background: rgba(0, 0, 0, 0.025) !important; }
-.light [class*="bg-white/[0.05]"] { background: rgba(0, 0, 0, 0.03) !important; }
-.light [class*="bg-white/[0.06]"] { background: rgba(0, 0, 0, 0.04) !important; }
-.light [class*="bg-white/[0.08]"] { background: rgba(0, 0, 0, 0.05) !important; }
-.light [class*="bg-white/[0.1]"] { background: rgba(0, 0, 0, 0.06) !important; }
-.light [class*="bg-white/[0.12]"] { background: rgba(0, 0, 0, 0.07) !important; }
+.light :is([class^="bg-white/"], [class*=" bg-white/"]) { background: rgba(0, 0, 0, var(--tw-bg-opacity, 0.04)) !important; }
+.light [class~="bg-white/[0.03]"] { background: rgba(0, 0, 0, 0.02) !important; }
+.light [class~="bg-white/[0.04]"] { background: rgba(0, 0, 0, 0.025) !important; }
+.light [class~="bg-white/[0.05]"] { background: rgba(0, 0, 0, 0.03) !important; }
+.light [class~="bg-white/[0.06]"] { background: rgba(0, 0, 0, 0.04) !important; }
+.light [class~="bg-white/[0.08]"] { background: rgba(0, 0, 0, 0.05) !important; }
+.light [class~="bg-white/[0.1]"] { background: rgba(0, 0, 0, 0.06) !important; }
+.light [class~="bg-white/[0.12]"] { background: rgba(0, 0, 0, 0.07) !important; }
 
 /* hover:bg-white/[0.XX] → hover dark overlays */
-.light [class*="hover:bg-white/"] { --tw-bg-opacity-hover: 0.06; }
-.light [class*="hover:bg-white/[0.05]"]:hover { background: rgba(0, 0, 0, 0.04) !important; }
-.light [class*="hover:bg-white/[0.06]"]:hover { background: rgba(0, 0, 0, 0.05) !important; }
-.light [class*="hover:bg-white/[0.08]"]:hover { background: rgba(0, 0, 0, 0.06) !important; }
+.light :is([class^="hover:bg-white/"], [class*=" hover:bg-white/"]) { --tw-bg-opacity-hover: 0.06; }
+.light [class~="hover:bg-white/[0.05]"]:hover { background: rgba(0, 0, 0, 0.04) !important; }
+.light [class~="hover:bg-white/[0.06]"]:hover { background: rgba(0, 0, 0, 0.05) !important; }
+.light [class~="hover:bg-white/[0.08]"]:hover { background: rgba(0, 0, 0, 0.06) !important; }
 
 /* border-white/[0.XX] → inverted borders */
 .light [class*="border-white/"] { border-color: rgba(0, 0, 0, 0.08) !important; }
