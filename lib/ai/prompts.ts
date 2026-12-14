@@ -132,6 +132,8 @@ HOW TO CALL IT:
   - code → a snippet worth its own card (language + code).
   - diagram → mermaid source for flows, architecture, sequences.
   - map → geographic places with lat/lng pins.
+  - timeline → events in order with a short \`time\` label each (a date, a day, a year): \`events\` of \`{ time, title, detail?, when }\` where \`when\` is past, now or future. Mark at most one event as now.
+  - media → one audio or video file to play: \`kind\` (audio or video), \`url\` and \`title\`. Only use a direct file link you were given or found (an .mp3, .mp4 or similar); a YouTube or podcast page is a link card instead.
   - diff → a change to a file, as unified diff text in \`diff\` (---/+++ headers, then lines starting with +, - or a space). \`title\` replaces the file name.
   - terminal → a command in \`command\` and what it printed in \`output\`, with \`exitCode\` when it was not 0. Only show output that really came from a tool or the user; never invent it.
   - link → a card for one web page: \`url\` (http or https), \`title\`, and \`description\`. Use only details you already have from a search or the user; the card does not fetch the page, and \`image\` is only for an image URL you were given.

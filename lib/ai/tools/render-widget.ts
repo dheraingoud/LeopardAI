@@ -65,6 +65,8 @@ export function renderWidget() {
       "- link: a card for one web page you already know (url, title, description); it does not fetch the page\n" +
       "- choices: 2-6 options to pick from (title, options: [{ name, description, detail?, recommended? }]); each has a Choose button that replies for the user\n" +
       "- stats: several numbers side by side (items: [{ label, value, change?, trend? }])\n" +
+      "- media: an audio or video file to play (kind: audio | video, url, title?, poster?); http or https links only, never autoplays\n" +
+      "- timeline: dated events in order (events: [{ time, title, detail?, when: past | now | future }])\n" +
       "- plan: a checklist of steps (title, steps: [{ text, status: pending | active | done }]); give it an id and tick steps off later with updateUI\n" +
       "- draft: an email or message the user asked you to write, for them to copy (channel, to, subject, body); it never sends\n" +
       "- form: collect several structured answers at once\n" +

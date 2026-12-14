@@ -169,6 +169,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 - Plan checklist: renderWidget type `plan` (title and steps, each pending, active or done) draws through `todo-list.tsx`, which now takes a `title`. The model gives it an id and ticks steps with updateUI ops on `/steps/N/status`; repair maps statuses like completed or in_progress.
 - Multi-step questions: askUser takes optional `followUps` (up to 3 more questions). `AskUserFlow` in `ask-user-card.tsx` asks them one at a time with a step counter and a Back button, then resumes with one answer of `question → answer` lines (a single question still answers with the bare choice). The transcript chip shows each line.
 - Choices and stats: renderWidget type `choices` (`choice-list.tsx`) shows 2 to 6 options, each with a Choose button that sends "I'll go with X." as the user's next message; the pick is local state, so a reload shows the buttons again. Type `stats` draws several numbers in one grid instead of separate stat cards.
+- Media and timeline: renderWidget type `media` plays one audio or video file from an http or https link with native controls (`preload="metadata"`, never autoplay; a poster must be http or https too). Type `timeline` draws dated events through `timeline.tsx`, each past, now or future.
 
 ### Other core files
 `lib/chat/access.ts`, `db.ts`, `history.ts`, `model-messages.ts`, `title.ts`, `image-turn.ts`, `tool-parts.ts`, `store.ts`; `lib/approval-target.ts`; `lib/ai/generative-ui-tree.ts` (turns provider `{item: ...}` maps into arrays).
@@ -249,7 +250,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 221 passed across 67 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 228 passed across 68 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

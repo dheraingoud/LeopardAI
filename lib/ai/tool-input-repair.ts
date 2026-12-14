@@ -31,6 +31,8 @@ const WIDGET_TYPES = new Set([
   "plan",
   "choices",
   "stats",
+  "media",
+  "timeline",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -209,6 +211,8 @@ export const repairAskUserInput = (
   return differs(rec, next) ? next : null;
 };
 
+const TIMELINE_WHEN = new Set(["past", "now", "future"]);
+
 const askStep = (step: Record<string, unknown>): { question: string; options: string[] } | null => {
   const question = asText(step.question);
   const options = asStringArray(step.options).slice(0, 4);
@@ -256,6 +260,8 @@ const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.html !== undefined) return "html";
   if (rec.diff !== undefined) return "diff";
   if (rec.command !== undefined) return "terminal";
+  if (rec.kind === "audio" || rec.kind === "video") return "media";
+  if (rec.events !== undefined) return "timeline";
   if (rec.url !== undefined && rec.title !== undefined) return "link";
   if (rec.body !== undefined) return "draft";
   if (rec.steps !== undefined) return "plan";
@@ -335,7 +341,11 @@ export const repairRenderWidgetInput = (
                                     ? "plan"
                                     : raw.includes("choice") || raw.includes("option")
                                       ? "choices"
-                                      : guessWidgetTypeFromShape(rec);
+                                      : /audio|video|media|podcast|sound|music|clip/.test(raw)
+                                        ? "media"
+                                        : raw.includes("timeline") || raw.includes("history") || raw.includes("milestone")
+                                          ? "timeline"
+                                          : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }
@@ -492,6 +502,41 @@ export const repairRenderWidgetInput = (
     }
     case "draft": {
       if (typeof next.body !== "string") next.body = "";
+      break;
+    }
+    case "media": {
+      const url = asUrl(next.url) ?? asUrl(next.src);
+      if (url) next.url = url;
+      delete next.src;
+      if (next.kind !== "audio" && next.kind !== "video") {
+        next.kind =
+          /audio|podcast|sound|music/.test(String(next.type ?? "").toLowerCase()) ||
+          /\.(mp3|wav|m4a|ogg|oga|flac|aac)(\?|$)/i.test(String(next.url ?? ""))
+            ? "audio"
+            : "video";
+      }
+      break;
+    }
+    case "timeline": {
+      next.events = asRecordList(next.events).flatMap((event) => {
+        const title = asText(event.title) ?? asText(event.label) ?? asText(event.text) ?? asText(event.name);
+        if (!title) return [];
+        const rawWhen = String(event.when ?? event.status ?? "").toLowerCase();
+        const time =
+          asText(event.time) ??
+          asText(event.date) ??
+          (TIMELINE_WHEN.has(rawWhen) ? null : asText(event.when)) ??
+          "";
+        const when = TIMELINE_WHEN.has(rawWhen)
+          ? rawWhen
+          : /now|current|active|progress|today/.test(String(event.status ?? "").toLowerCase())
+            ? "now"
+            : /future|upcoming|planned|next|pending/.test(String(event.status ?? "").toLowerCase())
+              ? "future"
+              : "past";
+        const detail = asText(event.detail) ?? asText(event.description);
+        return [{ time, title, ...(detail ? { detail } : {}), when }];
+      });
       break;
     }
     case "choices": {

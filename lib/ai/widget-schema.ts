@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft, plan, choices, stats"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft, plan, choices, stats, media, timeline"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -271,6 +271,26 @@ const statsWidget = widgetBase.extend({
   ).describe("The numbers to show side by side"),
 });
 
+const mediaWidget = widgetBase.extend({
+  _type: z.literal("media"),
+  kind: z.enum(["audio", "video"]),
+  url: z.string().refine(isWebUrl, "Media links must be http or https"),
+  title: z.string().optional(),
+  poster: z.string().optional().describe("Video poster image URL"),
+});
+
+const timelineWidget = widgetBase.extend({
+  _type: z.literal("timeline"),
+  events: jsonStringArray(
+    z.object({
+      time: z.string(),
+      title: z.string(),
+      detail: z.string().optional(),
+      when: z.enum(["past", "now", "future"]).default("past"),
+    }),
+  ).describe("Events in order, each past, now or future"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -289,6 +309,8 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   planWidget,
   choicesWidget,
   statsWidget,
+  mediaWidget,
+  timelineWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

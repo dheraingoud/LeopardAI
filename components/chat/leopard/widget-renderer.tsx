@@ -16,6 +16,7 @@ import { LinkPreview } from "./link-preview";
 import { MessageDraft } from "./message-draft";
 import { TodoList, type TodoStatus } from "./todo-list";
 import { ChoiceList, choiceReply } from "./choice-list";
+import { Timeline } from "./timeline";
 import { useActiveChat } from "@/hooks/use-active-chat";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
@@ -360,6 +361,41 @@ function StatsWidget({ items }: Extract<WidgetSpec, { _type: "stats" }>) {
   );
 }
 
+function MediaWidget({ kind, url, title, poster }: Extract<WidgetSpec, { _type: "media" }>) {
+  return (
+    <figure data-slot="media-widget" className={cn(paper, "my-2 flex flex-col gap-2 rounded-xl p-3")}>
+      {kind === "audio" ? (
+        <audio controls preload="metadata" src={url} className="w-full" />
+      ) : (
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          src={url}
+          poster={poster && isWebUrl(poster) ? poster : undefined}
+          className="max-h-[420px] w-full rounded-lg bg-black"
+        />
+      )}
+      {title && (
+        <figcaption className="px-1 text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">{title}</figcaption>
+      )}
+    </figure>
+  );
+}
+
+const TIMELINE_WHEN = new Set(["past", "now", "future"]);
+
+function TimelineWidget({ events }: Extract<WidgetSpec, { _type: "timeline" }>) {
+  const items = events.map((event, i) => ({
+    id: String(i),
+    time: event.time,
+    title: event.title,
+    detail: event.detail,
+    when: (TIMELINE_WHEN.has(event.when) ? event.when : "past") as "past" | "now" | "future",
+  }));
+  return <Timeline className="my-2 max-w-none rounded-xl" events={items} visibleCount={items.length} />;
+}
+
 export const specReady = (spec: WidgetSpec): boolean => {
   switch (spec._type) {
     case "chart":
@@ -389,6 +425,8 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "plan": return Array.isArray(spec.steps) && spec.steps.length > 0;
     case "choices": return Array.isArray(spec.options) && spec.options.length >= 2;
     case "stats": return Array.isArray(spec.items) && spec.items.length > 0;
+    case "media": return typeof spec.url === "string" && isWebUrl(spec.url);
+    case "timeline": return Array.isArray(spec.events) && spec.events.length > 0;
     default: return false;
   }
 };
@@ -414,6 +452,8 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "plan": return <PlanWidget {...spec} />;
     case "choices": return <ChoicesWidget {...spec} />;
     case "stats": return <StatsWidget {...spec} />;
+    case "media": return <MediaWidget {...spec} />;
+    case "timeline": return <TimelineWidget {...spec} />;
     default: return null;
   }
 });
