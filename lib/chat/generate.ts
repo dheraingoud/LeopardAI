@@ -3,7 +3,7 @@
 import { streamText, toUIMessageStream, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
 
 import { getCapabilities, getModelById, nimReasoningProviderOptions } from "@/lib/ai/models";
-import { resolveLevelFor } from "@/lib/ai/effort-tiers";
+import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-tiers";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { repairToolCall } from "@/lib/ai/repair-tool-call";
@@ -28,15 +28,6 @@ import { approvalPolicy, guardStep, stopAfterMaxSteps, turnTools } from "./turn-
 
 const FIRST_CHUNK_MS = 60_000;
 const CHUNK_GAP_MS = 120_000;
-
-const RESPONSE_TOKEN_RESERVE: Record<string, number> = {
-  off: 4096,
-  on: 8192,
-  low: 6144,
-  medium: 8192,
-  high: 12288,
-  max: 16384,
-};
 
 export function userFacingError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
@@ -103,7 +94,10 @@ export async function generateReply({
       chatContext: [notesBlock(chatContext?.notes), summaryBlock(summary)].filter(Boolean).join("\n\n"),
     });
 
-  const outputReserve = RESPONSE_TOKEN_RESERVE[body.reasoning ?? "off"] ?? 8192;
+  const outputReserve = outputReserveFor(
+    modelConfig?.reasoningConfig,
+    resolveLevelFor(modelConfig?.reasoningConfig, body.reasoning as never),
+  );
   const budget = getHistoryBudget(
     modelConfig?.contextWindow ?? 128_000,
     fixedOverheadTokens(instructionsFor(chatContext?.summary), tools),
@@ -135,6 +129,7 @@ export async function generateReply({
         transient: true,
       });
     }
+    const level = resolveLevelFor(config?.reasoningConfig, body.reasoning as never);
     const accepts = config?.supportsVision ? (config.visionModalities ?? ["image"]) : [];
     const result = streamText({
       model: getLanguageModel(attemptId),
@@ -143,7 +138,11 @@ export async function generateReply({
       tools,
       activeTools,
       repairToolCall,
-      prepareStep: guardStep as never,
+      prepareStep: ((step: Parameters<typeof guardStep>[0] & { stepNumber: number }) => {
+        const guard = guardStep(step);
+        const effort = stepEffort(config?.reasoningConfig, level, { stepNumber: step.stepNumber, final: guard.toolChoice === "none" });
+        return effort === level ? guard : { ...guard, providerOptions: nimReasoningProviderOptions(config, effort) };
+      }) as never,
       stopWhen: stopAfterMaxSteps,
       maxOutputTokens: outputReserve,
       abortSignal: signal,
@@ -151,7 +150,7 @@ export async function generateReply({
       ...(approve ? { toolApproval: approve as never } : {}),
       providerOptions: {
         ...(config?.gatewayOrder ? { gateway: { order: config.gatewayOrder } } : {}),
-        ...nimReasoningProviderOptions(config, resolveLevelFor(config?.reasoningConfig, body.reasoning as never)),
+        ...nimReasoningProviderOptions(config, level),
       },
       telemetry: {
         functionId: "chat-turn",

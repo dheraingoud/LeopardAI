@@ -150,3 +150,36 @@ export function resolveLevelFor(
   if (tiers.kind === "none" || !cfg) return undefined;
   return normalizeLevel(cfg, requested) ?? defaultTier(tiers, cfg)?.id;
 }
+
+const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+
+const RESPONSE_TOKEN_RESERVE: Record<string, number> = {
+  off: 4096,
+  none: 4096,
+  minimal: 6144,
+  low: 6144,
+  on: 8192,
+  medium: 8192,
+  high: 12288,
+  xhigh: 14336,
+  max: 16384,
+};
+
+export function outputReserveFor(cfg: ReasoningConfig | undefined, level: ReasoningLevel | undefined): number {
+  const key = level ?? (cfg?.enabled && !cfg.toggleable ? "on" : "off");
+  return RESPONSE_TOKEN_RESERVE[key] ?? RESPONSE_TOKEN_RESERVE.on;
+}
+
+export function stepEffort(
+  cfg: ReasoningConfig | undefined,
+  level: ReasoningLevel | undefined,
+  { stepNumber, final }: { stepNumber: number; final: boolean },
+): ReasoningLevel | undefined {
+  if (!level || cfg?.param !== "effort" || stepNumber === 0) return level;
+  const rank = EFFORT_ORDER.indexOf(level);
+  const cap = EFFORT_ORDER.indexOf(final ? "low" : "medium");
+  if (rank <= cap) return level;
+  const tiers = (cfg.effortLevels ?? []).filter((t) => EFFORT_ORDER.includes(t));
+  const under = tiers.filter((t) => EFFORT_ORDER.indexOf(t) <= cap).at(-1);
+  return under ?? tiers[0] ?? level;
+}
