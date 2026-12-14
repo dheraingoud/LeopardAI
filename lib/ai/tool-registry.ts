@@ -47,3 +47,21 @@ export function toolTarget(name: string, input: unknown): string {
   if (typeof url === "string") return url.replace(/^https?:\/\//, "");
   return "";
 }
+
+export function toolResult(name: string, output: unknown): { line: string; ok: boolean } {
+  const o = (output && typeof output === "object" ? output : {}) as Record<string, unknown>;
+  if (typeof o.error === "string") return { line: o.error, ok: false };
+  if (Array.isArray(o.results)) {
+    const res = o.results as Array<{ title?: string; url?: string }>;
+    if (!res.length) return { line: "No results", ok: true };
+    const top = res[0].title || res[0].url || "";
+    return { line: res.length > 1 ? `${top} (+${res.length - 1} more)` : top, ok: true };
+  }
+  if (name === "webFetch" && typeof o.status === "number") {
+    return { line: `HTTP ${o.status} · ${o.bytes_read ?? 0} B${o.truncated ? " (truncated)" : ""}`, ok: true };
+  }
+  if (o.saved === true) return { line: "Saved", ok: true };
+  if (typeof o.count === "number") return { line: `${o.count} saved fact${o.count === 1 ? "" : "s"}`, ok: true };
+  if (typeof o.jobId === "string") return { line: "Running in the research panel", ok: true };
+  return { line: "Done", ok: true };
+}

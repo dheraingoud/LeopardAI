@@ -33,7 +33,7 @@ import { ToolCall } from "./leopard/tool-call";
 import { GuardrailNotice } from "./leopard/guardrail-notice";
 import { ToolError } from "./leopard/tool-error";
 import { ToolRunGroup } from "./leopard/tool-run-group";
-import { toolTarget } from "@/lib/ai/tool-registry";
+import { isLookupTool, toolMeta, toolResult, toolTarget } from "@/lib/ai/tool-registry";
 import { AgentRunCard, type AgentRunState } from "./leopard/agent-run-card";
 import { MessageActions } from "./leopard/message-actions";
 import { ArtifactCard } from "./leopard/artifact-card";
@@ -454,51 +454,20 @@ function ToolCard({
   output?: unknown;
 }) {
   const [open, setOpen] = useState(false);
-  const isSearch = toolName === "webSearch";
   const pending = state === "streaming" || state === "pending" || state === "loading";
   // An explicit error state (incl. a stale-pending call settled by the parent
   // when the turn died) renders failed even without an error payload.
   const stateFailed = state === "error";
-  const TOOL_VERB: Record<string, string> = {
-    webFetch: "Fetching",
-    webSearch: "Searching the web",
-    createDocument: "Creating document",
-  };
-  const verb = isSearch ? "searching web" : (TOOL_VERB[toolName] ?? toolName);
+  const meta = toolMeta(toolName);
+  const verb = meta.active;
 
   // No elapsed clock on tool cards — time chips live on the reasoning panel
   // header only (user directive 2026-08-26).
 
-// Human-readable summary of what the tool did (query string / url host path).
-  let summary = "";
-  if (isSearch && input && typeof input === "object") {
-    const q = (input as { query?: string }).query;
-    if (q) summary = q;
-  } else if (!isSearch && input && typeof input === "object") {
-    const u = (input as { url?: string }).url;
-    if (typeof u === "string") summary = u.replace(/^https?:\/\//, "");
-  }
-  // Result line for the open state.
-  let resultLine = "";
-  let resultOk = !stateFailed;
-  if (isSearch && output && typeof output === "object") {
-    const res = (output as { results?: Array<{ url?: string; title?: string }> }).results;
-    if (Array.isArray(res)) {
-      resultOk = res.length > 0;
-      const top = res[0];
-      if (top) resultLine = top.title || top.url || "";
-      if (res.length > 1) resultLine += ` (+${res.length - 1} more)`;
-    } else if ((output as { error?: string }).error) {
-      resultLine = (output as { error: string }).error;
-      resultOk = false;
-    }
-  } else if (!isSearch && output && typeof output === "object") {
-    const o = output as { status?: number; truncated?: boolean; bytes_read?: number; error?: string };
-    if (o.error) {
-      resultLine = o.error;
-      resultOk = false;
-    } else resultLine = `HTTP ${o.status} · ${o.bytes_read ?? 0} B` + (o.truncated ? " (truncated)" : "");
-  }
+  const summary = toolTarget(toolName, input);
+  const result = output && typeof output === "object" ? toolResult(toolName, output) : null;
+  const resultLine = result?.line ?? "";
+  const resultOk = !stateFailed && (result?.ok ?? true);
 
   // ── Leopard ToolCall (forked kit element) — quiet trigger row with a live
   // shimmer label while running, resting past-tense label + elapsed mono chip
@@ -516,20 +485,7 @@ function ToolCard({
   return (
     <ToolCall
       className="max-w-none"
-      label={
-        pending
-          ? `${verb}…`
-          : resultOk
-            ? isSearch
-              ? "Searched the web"
-              : (
-                  {
-                    webFetch: "Fetched",
-                    createDocument: "Created",
-                  } as Record<string, string>
-                )[toolName] ?? toolName
-            : `${verb} failed`
-      }
+      label={pending ? `${verb}…` : resultOk ? meta.label : `${verb} failed`}
       activeLabel={`${verb}…`}
       query={summary}
       request={requestStr}
@@ -870,6 +826,7 @@ export const PreviewMessage = memo(function PreviewMessage({
         // skipping it here kills the ToolCard+DocumentCard double-render
         // (audit 2026-10-09, deep-sweep #3).
         if (toolName === "createDocument") continue;
+        if (toolMeta(toolName).kind === "ui" && p.state !== "output-error" && p.state !== "output-denied") continue;
         const isApproval = p.state === "approval-requested";
         const approvalId = isApproval
           ? (p as unknown as { approval?: { id?: string } }).approval?.id
@@ -1196,7 +1153,7 @@ export const PreviewMessage = memo(function PreviewMessage({
     const out: SourceItem[] = [];
     const seen = new Set<string>();
     for (const s of segments) {
-      const tools = s.kind === "tool" && s.state === "complete" ? [s] : [];
+      const tools = s.kind === "tool" && s.state === "complete" && isLookupTool(s.toolName) ? [s] : [];
       for (const t of tools) {
         const o = t.output as
           | { results?: Array<{ url?: string; title?: string }>; url?: string }
@@ -1555,7 +1512,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               const items = toolGroups.get(i)!;
               const tools = items.map(({ seg: s, i: idx }) => ({
                 id: (s.kind === "tool" && s.toolCallId) || `g${i}-${idx}`,
-                name: s.kind === "tool" ? s.toolName : "tool",
+                name: s.kind === "tool" ? toolMeta(s.toolName).label : "Used a tool",
                 target: s.kind === "tool" ? toolTarget(s.toolName, s.input) : "",
                 state: (s.kind === "tool" && s.state === "error"
                   ? "failed"
@@ -1681,7 +1638,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                     className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50"
                   >
                     <span className="font-mono text-[10px] uppercase tracking-wide">declined</span>
-                    <span className="font-medium">{seg.toolName}</span>
+                    <span className="font-medium">{toolMeta(seg.toolName).active}</span>
                     — you blocked this action
                   </div>
                 );
@@ -1703,7 +1660,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                 return (
                   <ToolError
                     key={`te-${i}`}
-                    name={seg.toolName}
+                    name={toolMeta(seg.toolName).active}
                     target={toolTarget(seg.toolName, seg.input)}
                     message={errMsg}
                     attempt={1}
@@ -1742,7 +1699,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                     className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50"
                   >
                     <span className="font-mono text-[10px] uppercase tracking-wide">interrupted</span>
-                    <span className="font-medium">{seg.toolName}</span>
+                    <span className="font-medium">{toolMeta(seg.toolName).active}</span>
                     — the turn stopped before it finished
                   </div>
                 );

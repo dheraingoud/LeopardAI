@@ -174,6 +174,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 ### Tools (branch `tools`)
 - `lib/ai/tool-registry.ts` is the one list of what each tool is: its kind (lookup, ui, client or action), whether it is low risk, and the words its row shows while running and when done. MCP tools (`mcp__server__tool`) and unknown tools get readable names from their own name.
 - `turn-tools.ts` (lookup budget and approval), `decisions.ts` (client tools) and the tool rows in `message.tsx` read from it, so adding a tool means one entry there. `toolTarget` gives a row's target from a lookup's query or url only.
+- Tool rows: `ToolCard` takes its running and done words from the registry and its result line from `toolResult` (search results, a page's HTTP status, Saved, a count of saved facts, deep research running, or Done), so no row reads `HTTP undefined`. Widget tools (renderWidget, presentUI, updateUI) draw no row unless they failed, since the widget is the visual. Sources come only from lookup tools, so a link or media widget no longer adds "Used 1 source". Declined, interrupted, error and grouped rows show the readable name.
 
 ### Other core files
 `lib/chat/access.ts`, `db.ts`, `history.ts`, `model-messages.ts`, `title.ts`, `image-turn.ts`, `tool-parts.ts`, `store.ts`; `lib/approval-target.ts`; `lib/ai/generative-ui-tree.ts` (turns provider `{item: ...}` maps into arrays).
@@ -254,7 +255,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 239 passed across 70 files. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so an e2e test or two may fail on a run; run the suite again. Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 244 passed across 71 files. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so run the e2e tests against a production server: `npx next build`, then `next start -p 3002` with the same `NODE_OPTIONS` and `MOCK_NIM_URL` as the dev server, then `LEOPARD_URL=http://127.0.0.1:3002 npm test`. Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:
