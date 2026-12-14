@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft, plan"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft, plan, choices, stats"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -238,6 +238,39 @@ const planWidget = widgetBase.extend({
   ).describe("The steps in order, each pending, active or done"),
 });
 
+const choicesWidget = widgetBase.extend({
+  _type: z.literal("choices"),
+  title: z.string().optional(),
+  options: z
+    .preprocess(
+      unwrapArray,
+      z
+        .array(
+          z.object({
+            name: z.string(),
+            description: z.string().optional(),
+            detail: z.string().optional(),
+            recommended: z.boolean().optional(),
+          }),
+        )
+        .min(2)
+        .max(6),
+    )
+    .describe("2-6 options the user picks one of"),
+});
+
+const statsWidget = widgetBase.extend({
+  _type: z.literal("stats"),
+  items: jsonStringArray(
+    z.object({
+      label: z.string(),
+      value: z.union([z.string(), z.number()]),
+      change: z.string().optional(),
+      trend: z.enum(["up", "down", "neutral"]).optional(),
+    }),
+  ).describe("The numbers to show side by side"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -254,6 +287,8 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   linkWidget,
   draftWidget,
   planWidget,
+  choicesWidget,
+  statsWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

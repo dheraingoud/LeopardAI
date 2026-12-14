@@ -15,6 +15,8 @@ import { TerminalBlock } from "./terminal-block";
 import { LinkPreview } from "./link-preview";
 import { MessageDraft } from "./message-draft";
 import { TodoList, type TodoStatus } from "./todo-list";
+import { ChoiceList, choiceReply } from "./choice-list";
+import { useActiveChat } from "@/hooks/use-active-chat";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
 import { isWebUrl, normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
@@ -317,6 +319,47 @@ function PlanWidget({ title, steps }: Extract<WidgetSpec, { _type: "plan" }>) {
   );
 }
 
+function ChoicesWidget({ title, options }: Extract<WidgetSpec, { _type: "choices" }>) {
+  const { sendMessage } = useActiveChat();
+  const [chosen, setChosen] = useState<string>();
+  return (
+    <ChoiceList
+      title={title}
+      options={options}
+      chosen={chosen}
+      onChoose={(name) => {
+        setChosen(name);
+        void sendMessage({ parts: [{ type: "text", text: choiceReply(name) }] } as never);
+      }}
+    />
+  );
+}
+
+function StatsWidget({ items }: Extract<WidgetSpec, { _type: "stats" }>) {
+  return (
+    <div data-slot="stats-grid" className="my-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {items.map((item, i) => (
+        <div key={i} className={cn(paper, "flex min-w-0 flex-col gap-1 rounded-xl p-3.5")}>
+          <span className={cn(mono, "truncate text-[11px] uppercase tracking-wider text-foreground/40")}>{item.label}</span>
+          <span className="truncate text-xl font-semibold dark:text-[#ececec] light:text-[#171717]">{item.value}</span>
+          {item.change && (
+            <span
+              className={cn(
+                "text-xs font-mono",
+                item.trend === "up" && "text-emerald-500",
+                item.trend === "down" && "text-red-500",
+                (!item.trend || item.trend === "neutral") && "text-foreground/50",
+              )}
+            >
+              {item.change}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const specReady = (spec: WidgetSpec): boolean => {
   switch (spec._type) {
     case "chart":
@@ -344,6 +387,8 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "link": return isWebUrl(spec.url) && typeof spec.title === "string" && spec.title.length > 0;
     case "draft": return typeof spec.body === "string" && spec.body.length > 0;
     case "plan": return Array.isArray(spec.steps) && spec.steps.length > 0;
+    case "choices": return Array.isArray(spec.options) && spec.options.length >= 2;
+    case "stats": return Array.isArray(spec.items) && spec.items.length > 0;
     default: return false;
   }
 };
@@ -367,6 +412,8 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "link": return <LinkPreview {...spec} />;
     case "draft": return <MessageDraft {...spec} />;
     case "plan": return <PlanWidget {...spec} />;
+    case "choices": return <ChoicesWidget {...spec} />;
+    case "stats": return <StatsWidget {...spec} />;
     default: return null;
   }
 });

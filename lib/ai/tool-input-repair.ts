@@ -29,6 +29,8 @@ const WIDGET_TYPES = new Set([
   "link",
   "draft",
   "plan",
+  "choices",
+  "stats",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -257,6 +259,8 @@ const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.url !== undefined && rec.title !== undefined) return "link";
   if (rec.body !== undefined) return "draft";
   if (rec.steps !== undefined) return "plan";
+  if (rec.options !== undefined) return "choices";
+  if (rec.items !== undefined) return "stats";
   if (rec.images !== undefined) return "gallery";
   if (rec.fields !== undefined) return "form";
   if (rec.columns !== undefined || rec.rows !== undefined) return "table";
@@ -304,7 +308,7 @@ export const repairRenderWidgetInput = (
         : raw.includes("table")
           ? "table"
           : raw.includes("stat") || raw.includes("metric") || raw.includes("kpi")
-            ? "stat"
+            ? next.items !== undefined ? "stats" : "stat"
             : raw.includes("progress")
               ? "progress"
               : raw.includes("form")
@@ -329,7 +333,9 @@ export const repairRenderWidgetInput = (
                                   ? "draft"
                                   : raw.includes("plan") || raw.includes("check") || raw.includes("todo")
                                     ? "plan"
-                                    : guessWidgetTypeFromShape(rec);
+                                    : raw.includes("choice") || raw.includes("option")
+                                      ? "choices"
+                                      : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }
@@ -486,6 +492,23 @@ export const repairRenderWidgetInput = (
     }
     case "draft": {
       if (typeof next.body !== "string") next.body = "";
+      break;
+    }
+    case "choices": {
+      next.options = asRecordList(next.options).flatMap((option) => {
+        const name = asText(option.name) ?? asText(option.title) ?? asText(option.label);
+        if (!name) return [];
+        const description = asText(option.description) ?? asText(option.text) ?? asText(option.summary);
+        const detail = asText(option.detail);
+        return [
+          {
+            name,
+            ...(description ? { description } : {}),
+            ...(detail ? { detail } : {}),
+            ...(option.recommended === true ? { recommended: true } : {}),
+          },
+        ];
+      });
       break;
     }
     case "plan": {
