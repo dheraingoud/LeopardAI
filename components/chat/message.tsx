@@ -33,6 +33,7 @@ import { ToolCall } from "./leopard/tool-call";
 import { GuardrailNotice } from "./leopard/guardrail-notice";
 import { ToolError } from "./leopard/tool-error";
 import { ToolRunGroup } from "./leopard/tool-run-group";
+import { toolTarget } from "@/lib/ai/tool-registry";
 import { AgentRunCard, type AgentRunState } from "./leopard/agent-run-card";
 import { MessageActions } from "./leopard/message-actions";
 import { ArtifactCard } from "./leopard/artifact-card";
@@ -541,19 +542,6 @@ function ToolCard({
       onOpenChange={setOpen}
     />
   );
-}
-
-// Short target label for a grouped tool row (query / bare URL) — mirrors the
-// summary ToolCard computes for its trigger.
-function toolTarget(toolName: string, input: unknown): string {
-  if (input && typeof input === "object") {
-    if (toolName === "webSearch") {
-      return (input as { query?: string }).query ?? "";
-    }
-    const u = (input as { url?: string }).url;
-    if (typeof u === "string") return u.replace(/^https?:\/\//, "");
-  }
-  return "";
 }
 
 // Models occasionally leak Hermes-style tool DSL or the raw spawn_agents

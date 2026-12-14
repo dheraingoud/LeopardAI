@@ -1,5 +1,7 @@
 // Applies a client's tool decisions to the server's stored parts. Only decisions cross the boundary.
 
+import { isClientTool } from "@/lib/ai/tool-registry";
+
 type Part = {
   type: string;
   toolCallId?: string;
@@ -9,8 +11,6 @@ type Part = {
   errorText?: string;
   approval?: { id: string; approved?: boolean; reason?: string };
 };
-
-const CLIENT_TOOLS = new Set(["tool-askUser"]);
 
 export function mergeClientDecisions<T>(stored: T[], incoming: unknown[]): { parts: T[]; changed: boolean } {
   const byCall = new Map<string, Part>();
@@ -32,7 +32,7 @@ export function mergeClientDecisions<T>(stored: T[], incoming: unknown[]): { par
         approval: { ...part.approval, approved: next.approval.approved, reason: next.approval.reason },
       };
     }
-    if (part.state === "input-available" && CLIENT_TOOLS.has(part.type) && next.state === "output-available") {
+    if (part.state === "input-available" && isClientTool(part.type) && next.state === "output-available") {
       changed = true;
       return { ...part, state: "output-available", output: next.output };
     }

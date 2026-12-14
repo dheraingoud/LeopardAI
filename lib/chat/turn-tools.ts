@@ -14,9 +14,7 @@ import { researchTools } from "@/lib/ai/tools/research";
 import { agentsTools } from "@/lib/ai/tools/agents";
 import { parseApprovalRules, resolveApproval } from "@/lib/ai/tool-policy";
 import { repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
-
-const LOOKUP_TOOLS = ["webFetch", "webSearch", "research_deep"];
-const ALWAYS_ALLOWED = new Set(["renderWidget", "presentUI", "updateUI", "askUser"]);
+import { isLookupTool, isLowRiskTool, skipsApproval } from "@/lib/ai/tool-registry";
 
 const SYNTHESIS_NUDGE =
   "Your research budget for this turn is spent, so no further tool calls are " +
@@ -79,14 +77,9 @@ export function approvalPolicy(
     if (spent.names.includes(name) && !spent.callIds.has(toolCall?.toolCallId ?? "")) {
       return { type: "denied" as const, reason: "Already done earlier in this reply." };
     }
-    if (ALWAYS_ALLOWED.has(name)) return "not-applicable" as const;
+    if (skipsApproval(name)) return "not-applicable" as const;
     const result = resolveApproval(name, rules, policy === "deny" ? "deny" : policy === "allow" ? "allow" : "ask");
-    const lowRisk =
-      name.startsWith("memory_") ||
-      name.startsWith("research_") ||
-      name === "webFetch" ||
-      name === "webSearch" ||
-      name === "createDocument";
+    const lowRisk = isLowRiskTool(name);
     let decision: "approved" | "denied" | "user-approval" =
       result.mode === "allow" ? "approved" : result.mode === "deny" ? "denied" : "user-approval";
     if (lowRisk && rules.length === 0 && result.mode !== "deny") decision = "approved";
@@ -99,7 +92,7 @@ export function guardStep({ steps, instructions }: { steps: unknown; instruction
   let lookups = 0;
   for (const step of (steps ?? []) as Array<{ staticToolCalls?: Array<{ toolName?: unknown }> }>) {
     for (const call of step?.staticToolCalls ?? []) {
-      if (LOOKUP_TOOLS.includes(String(call?.toolName))) lookups += 1;
+      if (isLookupTool(String(call?.toolName))) lookups += 1;
     }
   }
   const directives = [

@@ -171,6 +171,10 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 - Choices and stats: renderWidget type `choices` (`choice-list.tsx`) shows 2 to 6 options, each with a Choose button that sends "I'll go with X." as the user's next message; the pick is local state, so a reload shows the buttons again. Type `stats` draws several numbers in one grid instead of separate stat cards.
 - Media and timeline: renderWidget type `media` plays one audio or video file from an http or https link with native controls (`preload="metadata"`, never autoplay; a poster must be http or https too). Type `timeline` draws dated events through `timeline.tsx`, each past, now or future.
 
+### Tools (branch `tools`)
+- `lib/ai/tool-registry.ts` is the one list of what each tool is: its kind (lookup, ui, client or action), whether it is low risk, and the words its row shows while running and when done. MCP tools (`mcp__server__tool`) and unknown tools get readable names from their own name.
+- `turn-tools.ts` (lookup budget and approval), `decisions.ts` (client tools) and the tool rows in `message.tsx` read from it, so adding a tool means one entry there. `toolTarget` gives a row's target from a lookup's query or url only.
+
 ### Other core files
 `lib/chat/access.ts`, `db.ts`, `history.ts`, `model-messages.ts`, `title.ts`, `image-turn.ts`, `tool-parts.ts`, `store.ts`; `lib/approval-target.ts`; `lib/ai/generative-ui-tree.ts` (turns provider `{item: ...}` maps into arrays).
 
@@ -250,7 +254,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 233 passed across 69 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 239 passed across 70 files. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so an e2e test or two may fail on a run; run the suite again. Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:
