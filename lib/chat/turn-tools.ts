@@ -13,18 +13,19 @@ import { memoryTools } from "@/lib/ai/tools/memory";
 import { researchTools } from "@/lib/ai/tools/research";
 import { agentsTools } from "@/lib/ai/tools/agents";
 import { parseApprovalRules, resolveApproval } from "@/lib/ai/tool-policy";
-import { repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
+import { lastInvalidToolCall, repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
 import { isLookupTool, isLowRiskTool, skipsApproval } from "@/lib/ai/tool-registry";
 
 const SYNTHESIS_NUDGE =
-  "Your research budget for this turn is spent, so no further tool calls are " +
-  "available or needed. Write your complete answer now from what you have " +
-  "already gathered. Do not emit tool-call syntax (no <function=...>, no " +
-  "function_calls blocks, no JSON tool arguments) as text — you cannot call " +
-  "tools this step. If something remains unverified, say so plainly and " +
-  "still give the best answer you can.";
+  "No more tool calls are available this turn. Write your complete answer now " +
+  "from what you have already gathered. Do not emit tool-call syntax (no " +
+  "<function=...>, no function_calls blocks, no JSON tool arguments) as text. " +
+  "If something remains unverified, say so plainly and still give the best " +
+  "answer you can.";
 
-export const stopAfterMaxSteps = stepCountIs(8);
+const MAX_STEPS = 8;
+
+export const stopAfterMaxSteps = stepCountIs(MAX_STEPS);
 
 function maxLookups(): number {
   const raw = Number(process.env.LEOPARD_MAX_LOOKUPS);
@@ -88,17 +89,29 @@ export function approvalPolicy(
   };
 }
 
-export function guardStep({ steps, instructions }: { steps: unknown; instructions?: unknown }) {
+export function guardStep({
+  steps,
+  stepNumber,
+  initialInstructions,
+}: {
+  steps: unknown;
+  stepNumber?: number;
+  initialInstructions?: unknown;
+  instructions?: unknown;
+}) {
   let lookups = 0;
   for (const step of (steps ?? []) as Array<{ staticToolCalls?: Array<{ toolName?: unknown }> }>) {
     for (const call of step?.staticToolCalls ?? []) {
       if (isLookupTool(String(call?.toolName))) lookups += 1;
     }
   }
-  const directives = [
-    toolRetryDirective(steps as never),
-    repeatedToolCallDirective(steps as never),
-    lookups >= maxLookups() ? SYNTHESIS_NUDGE : null,
-  ].filter(Boolean);
-  return directives.length ? { instructions: [instructions, ...directives].filter(Boolean).join("\n\n") } : {};
+  const repeat = repeatedToolCallDirective(steps as never);
+  const toolsOff =
+    Boolean(repeat) ||
+    lookups >= maxLookups() ||
+    (stepNumber ?? 0) >= MAX_STEPS - 1 ||
+    (lastInvalidToolCall(steps as never)?.repeats ?? 0) >= 2;
+  const directives = [toolRetryDirective(steps as never), repeat, toolsOff ? SYNTHESIS_NUDGE : null];
+  const instructions = [initialInstructions, ...directives].filter(Boolean).join("\n\n") || undefined;
+  return { instructions, ...(toolsOff ? { toolChoice: "none" as const } : {}) };
 }

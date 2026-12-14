@@ -129,8 +129,8 @@ export const toolRetryDirective = (steps: unknown): string | null => {
     return (
       `Your previous ${call.toolName} call was rejected again — the same invalid ` +
       `arguments were sent twice. Do NOT call ${call.toolName} again this turn. ` +
-      `Answer the user in plain text now, and say plainly that the ` +
-      `${call.toolName} widget could not be rendered.`
+      `Answer the user in plain text now, and say plainly that this step ` +
+      `could not be done.`
     );
   }
   const detail = call.paths.length
