@@ -27,9 +27,6 @@
       "@/leopard-ui/diagrammatic": ["./leopard-ui/diagrammatic/src/index.ts"],
       "@/leopard-ui/diagrammatic/*": ["./leopard-ui/diagrammatic/src/*"],
       "@/leopard-ui/diagrammatic/spec": ["./leopard-ui/diagrammatic/src/spec/index.ts"],
-      "@/leopard-ui/diagrammatic/interactive": [
-        "./leopard-ui/diagrammatic/src/interactive/index.ts"
-      ],
       "@/leopard-ui/heat-graph": ["./leopard-ui/heat-graph/src/index.ts"],
       "@/leopard-ui/heat-graph/*": ["./leopard-ui/heat-graph/src/*"],
       "@/leopard-ui/generative-ui/*": ["./leopard-ui/generative-ui/src/*"],

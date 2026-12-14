@@ -71,9 +71,6 @@ export type CustomUIDataTypes = {
  * types `useChat`'s `onData` callback as `DataUIPart<CustomUIDataTypes>` —
  * i.e. `{ type: "data-chat-title"; data: string }`. Binding it to the first
  * param would silently widen `onData` to the default `UIDataTypes`.
- *
- * Supersedes the legacy `types/index.ts` `Message` (plain `content: string`),
- * now a transitional read-only fallback for the interim components.
  */
 export type ChatMessage = UIMessage<unknown, CustomUIDataTypes>;
 
