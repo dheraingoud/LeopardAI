@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -180,6 +180,13 @@ const mapWidget = widgetBase.extend({
   })).describe("Pins to show on the map"),
 });
 
+const htmlWidget = widgetBase.extend({
+  _type: z.literal("html"),
+  html: z.string().max(100_000).describe("Self-contained HTML, CSS and inline script; no network, no external files"),
+  title: z.string().optional(),
+  height: jsonNumber.optional().describe("Starting height in pixels; the widget then sizes itself"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -190,6 +197,7 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   codeWidget,
   diagramWidget,
   mapWidget,
+  htmlWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

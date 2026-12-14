@@ -23,6 +23,7 @@ const WIDGET_TYPES = new Set([
   "code",
   "diagram",
   "map",
+  "html",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -227,6 +228,7 @@ export const repairCreateDocumentInput = (
  */
 const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.places !== undefined) return "map";
+  if (rec.html !== undefined) return "html";
   if (rec.images !== undefined) return "gallery";
   if (rec.fields !== undefined) return "form";
   if (rec.columns !== undefined || rec.rows !== undefined) return "table";
@@ -287,7 +289,9 @@ export const repairRenderWidgetInput = (
                       ? "diagram"
                       : raw.includes("map")
                         ? "map"
-                        : guessWidgetTypeFromShape(rec);
+                        : raw.includes("html")
+                          ? "html"
+                          : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }

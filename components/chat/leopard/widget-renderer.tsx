@@ -9,6 +9,7 @@ import { MermaidDiagram } from "./mermaid-diagram";
 import { NumberTicker } from "./number-ticker";
 import { ImageGallery } from "./image-gallery";
 import { FormWidget } from "./form-widget";
+import { HtmlWidget } from "./html-widget";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
 import { normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
@@ -297,6 +298,7 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "code": return typeof spec.code === "string" && spec.code.length > 0;
     case "diagram": return typeof spec.code === "string" && spec.code.length > 0;
     case "map": return Array.isArray(spec.places) && spec.places.length > 0;
+    case "html": return typeof spec.html === "string" && spec.html.length > 0;
     default: return false;
   }
 };
@@ -314,6 +316,7 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "code": return <CodeWidget {...spec} />;
     case "diagram": return <DiagramWidget {...spec} />;
     case "map": return <MapWidget {...spec} />;
+    case "html": return <HtmlWidget {...spec} />;
     default: return null;
   }
 });
