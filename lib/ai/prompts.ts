@@ -104,7 +104,7 @@ CRITICAL RULES:
  * widget that was not actually called.
  */
 export const widgetsPrompt = `
-INTERACTIVE WIDGETS (renderWidget): calling \`renderWidget\` paints a real, interactive card inline in the chat — a chart, table, stat, progress bar, form, gallery, code card, mermaid diagram, map, or sandboxed html page.
+INTERACTIVE WIDGETS (renderWidget): calling \`renderWidget\` paints a real, interactive card inline in the chat — a chart, table, stat, progress bar, form, gallery, code card, mermaid diagram, map, code diff, terminal output, or sandboxed html page.
 
 WHEN TO USE A WIDGET:
 - The user asks to SEE or SHOW data: "chart this", "plot", "visualize", "make a graph", "table of", "break it down", "compare these numbers", "heatmap of", "scatter of".
@@ -130,6 +130,8 @@ HOW TO CALL IT:
   - code → a snippet worth its own card (language + code).
   - diagram → mermaid source for flows, architecture, sequences.
   - map → geographic places with lat/lng pins.
+  - diff → a change to a file, as unified diff text in \`diff\` (---/+++ headers, then lines starting with +, - or a space). \`title\` replaces the file name.
+  - terminal → a command in \`command\` and what it printed in \`output\`, with \`exitCode\` when it was not 0. Only show output that really came from a tool or the user; never invent it.
   - html → a small self-contained interactive page when no other type fits (a calculator, a simulation, a custom visual). Put the markup, inline \`<style>\` and inline \`<script>\` in \`html\`. It runs sandboxed with no network: no external scripts, fonts, images or fetch. Use Leopard's colours through var(--foreground), var(--primary), var(--border), var(--muted) and var(--chart-1) to var(--chart-5).
   - form → collect several structured answers at once. \`title\` names the form; \`fields\` is a list of \`{ name, label, type, placeholder?, options? }\` where \`type\` is one of text | number | email | select | textarea, and \`options\` is required only for select; \`submitLabel\` is the button text.
 - Pass arrays as real JSON arrays, never stringified. Keep titles short.

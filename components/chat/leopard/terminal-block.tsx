@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { CheckIcon, Loader2Icon } from "lucide-react";
+import { CheckIcon, Loader2Icon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mono, paper } from "./surfaces";
 import { take } from "./range";
@@ -13,17 +13,19 @@ export function TerminalBlock({
   lines,
   visibleCount,
   done,
+  exitCode = 0,
   variant = "paper",
   className,
   ...props
 }: Omit<
   ComponentProps<"div">,
-  "children" | "command" | "lines" | "visibleCount" | "done" | "variant"
+  "children" | "command" | "lines" | "visibleCount" | "done" | "exitCode" | "variant"
 > & {
   command: string;
   lines: readonly string[];
   visibleCount: number;
   done: boolean;
+  exitCode?: number;
   variant?: "paper" | "ink";
 }) {
   const ink = variant === "ink";
@@ -50,7 +52,11 @@ export function TerminalBlock({
         </span>
         {done ? (
           <div className="flex items-center gap-1">
-            <CheckIcon className="size-3 text-emerald-500" />
+            {exitCode === 0 ? (
+              <CheckIcon className="size-3 text-emerald-500" />
+            ) : (
+              <XIcon className="size-3 text-red-500" />
+            )}
             <span
               className={cn(
                 mono,
@@ -59,7 +65,7 @@ export function TerminalBlock({
                   : "text-foreground/40",
               )}
             >
-              exit 0
+              exit {exitCode}
             </span>
           </div>
         ) : (

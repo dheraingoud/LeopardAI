@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -187,6 +187,19 @@ const htmlWidget = widgetBase.extend({
   height: jsonNumber.optional().describe("Starting height in pixels; the widget then sizes itself"),
 });
 
+const diffWidget = widgetBase.extend({
+  _type: z.literal("diff"),
+  diff: z.string().max(200_000).describe("Unified diff text with ---/+++ headers and +/- lines"),
+  title: z.string().optional().describe("Label shown instead of the file name"),
+});
+
+const terminalWidget = widgetBase.extend({
+  _type: z.literal("terminal"),
+  command: z.string().describe("The command that was run"),
+  output: z.string().max(200_000).describe("Its output, newline separated"),
+  exitCode: jsonNumber.optional().describe("Exit code; 0 when it succeeded"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -198,6 +211,8 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   diagramWidget,
   mapWidget,
   htmlWidget,
+  diffWidget,
+  terminalWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

@@ -24,6 +24,8 @@ const WIDGET_TYPES = new Set([
   "diagram",
   "map",
   "html",
+  "diff",
+  "terminal",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -229,6 +231,8 @@ export const repairCreateDocumentInput = (
 const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.places !== undefined) return "map";
   if (rec.html !== undefined) return "html";
+  if (rec.diff !== undefined) return "diff";
+  if (rec.command !== undefined) return "terminal";
   if (rec.images !== undefined) return "gallery";
   if (rec.fields !== undefined) return "form";
   if (rec.columns !== undefined || rec.rows !== undefined) return "table";
@@ -291,7 +295,11 @@ export const repairRenderWidgetInput = (
                         ? "map"
                         : raw.includes("html")
                           ? "html"
-                          : guessWidgetTypeFromShape(rec);
+                          : raw.includes("diff") || raw.includes("patch")
+                            ? "diff"
+                            : raw.includes("terminal") || raw.includes("console") || raw.includes("shell")
+                              ? "terminal"
+                              : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }
@@ -440,6 +448,16 @@ export const repairRenderWidgetInput = (
     }
     case "diagram": {
       if (typeof next.code !== "string") next.code = "";
+      break;
+    }
+    case "diff": {
+      if (typeof next.diff !== "string") next.diff = "";
+      break;
+    }
+    case "terminal": {
+      if (typeof next.command !== "string") next.command = "";
+      if (Array.isArray(next.output)) next.output = next.output.map(String).join("\n");
+      if (typeof next.output !== "string") next.output = "";
       break;
     }
     case "map": {

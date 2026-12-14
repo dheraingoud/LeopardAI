@@ -10,6 +10,8 @@ import { NumberTicker } from "./number-ticker";
 import { ImageGallery } from "./image-gallery";
 import { FormWidget } from "./form-widget";
 import { HtmlWidget } from "./html-widget";
+import { CodeDiff, parseDiff } from "./code-diff";
+import { TerminalBlock } from "./terminal-block";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
 import { normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
@@ -277,6 +279,26 @@ function WidgetSkeleton({ label }: { label: string }) {
   );
 }
 
+function DiffWidget({ diff, title }: Extract<WidgetSpec, { _type: "diff" }>) {
+  const parsed = parseDiff(diff);
+  if (!parsed) return null;
+  return <CodeDiff className="my-2" filename={title ?? parsed.filename} lines={parsed.lines} />;
+}
+
+function TerminalWidget({ command, output, exitCode }: Extract<WidgetSpec, { _type: "terminal" }>) {
+  const lines = output.split("\n");
+  return (
+    <TerminalBlock
+      className="my-2 max-w-full"
+      command={command}
+      lines={lines}
+      visibleCount={lines.length}
+      done
+      exitCode={exitCode ?? 0}
+    />
+  );
+}
+
 export const specReady = (spec: WidgetSpec): boolean => {
   switch (spec._type) {
     case "chart":
@@ -299,6 +321,8 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "diagram": return typeof spec.code === "string" && spec.code.length > 0;
     case "map": return Array.isArray(spec.places) && spec.places.length > 0;
     case "html": return typeof spec.html === "string" && spec.html.length > 0;
+    case "diff": return typeof spec.diff === "string" && parseDiff(spec.diff) !== null;
+    case "terminal": return typeof spec.command === "string" && spec.command.length > 0 && typeof spec.output === "string";
     default: return false;
   }
 };
@@ -317,6 +341,8 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "diagram": return <DiagramWidget {...spec} />;
     case "map": return <MapWidget {...spec} />;
     case "html": return <HtmlWidget {...spec} />;
+    case "diff": return <DiffWidget {...spec} />;
+    case "terminal": return <TerminalWidget {...spec} />;
     default: return null;
   }
 });
