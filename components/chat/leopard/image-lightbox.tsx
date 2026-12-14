@@ -5,7 +5,7 @@ import { DownloadIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { ghostButton, floating } from "./surfaces";
+import { floating } from "./surfaces";
 
 // Image lightbox: attachment + generated
 // images rendered bare <img> with no zoom and no download — on mobile the

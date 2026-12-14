@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { getModelById } from "@/lib/ai/models";
 import { useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { Download, Share2 } from "lucide-react";
@@ -35,7 +34,7 @@ import { HeaderQuotaBanner } from "./leopard/quota-banner";
  * createDocument tool call streams in — see use-active-chat.onData).
  */
 export function ChatShell() {
-  const { chatMeta, isLoading, isDraft, messages, currentModelId, status, serverStreaming } = useActiveChat();
+  const { chatMeta, isLoading, isDraft, messages, status, serverStreaming } = useActiveChat();
   const { user } = useUser();
   const router = useRouter();
   // Clerk id, or DEV_USER_ID under BYPASS_CLERK (matches chat route + sidebar).

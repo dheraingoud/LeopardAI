@@ -3,11 +3,9 @@
 import {
   BookOpenIcon,
   Code2Icon,
-  CornerDownLeftIcon,
   NetworkIcon,
   GaugeIcon,
   ImageIcon,
-  ScanSearchIcon,
   SlashIcon,
   SmartphoneIcon,
   SparklesIcon,

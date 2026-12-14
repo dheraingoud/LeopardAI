@@ -19,7 +19,7 @@
 // full plan→search→synthesize loop without a live model or network.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { generateText, Output, NoObjectGeneratedError } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { searchWeb } from "@/lib/ai/tools/web-search";

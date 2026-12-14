@@ -235,14 +235,14 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 Packages: every dependency in `package.json` must be imported by app code or be a build or type tool; `tests/unit/no-unused-packages.test.ts` checks this and that every imported package is installed. `radix-ui` stays even though nothing imports it by name: the `leopard-ui/heat-graph` tooltip imports `@radix-ui/react-popper`, which only `radix-ui` brings in. Test tools (`tsx`, `convex-test`) are installed with `npm install --no-save`, so `npm uninstall` and `npm ci` remove them; reinstall them the same way.
 
 Dead code: `tests/unit/no-dead-code.test.ts` checks that every source file is reachable from `app/`, top-level `convex/` or root files, that every tsconfig path alias exists, and that no `.d.ts` declares a module nobody imports. The old `types/index.ts` and the `leopard-ui/_shims.d.ts` for fork folders that are gone were removed.
-It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that nothing uses. About 50 such leftovers were removed, including `scrubAuditField`: the new core audits only tool name, decision and reason, so if `inputJson` or `outputSummary` are ever written again, scrub them first.
+It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that nothing uses. About 50 such leftovers were removed, including `scrubAuditField`: the new core audits only tool name, decision and reason, so if `inputJson` or `outputSummary` are ever written again, scrub them first. The same test runs the type checker with `noUnusedLocals`, so an unused import, variable or local function fails it.
 
 ---
 
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 162 passed across 60 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 163 passed across 60 files (one e2e reasoning test is occasionally flaky). Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:

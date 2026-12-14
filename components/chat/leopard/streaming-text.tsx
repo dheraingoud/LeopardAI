@@ -855,7 +855,6 @@ async function renderMermaid(
     // the diagram rendered as black boxes, 2026-10-11 regression).
     return (await mermaid.render(id, code)).svg;
   } catch (err) {
-    const lines = code.split("\n");
     // Only worth retrying when there's something to drop.
     // Salvage: drop trailing lines one at a time until the diagram parses
     // (models often stream a valid chart + a broken tail like a classless

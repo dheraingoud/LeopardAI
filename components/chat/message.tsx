@@ -1,11 +1,9 @@
 "use client";
 
-import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { memo, useState, useEffect, useRef, useMemo } from "react";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  Brain,
-  ChevronDown,
   Copy,
   Check,
   FileText,
@@ -14,10 +12,7 @@ import {
   Table,
   Image as ImageIcon,
   PencilLine,
-  RotateCcw,
   X as XIcon,
-  ThumbsUp,
-  ThumbsDown,
   Download,
   Eye,
   EllipsisIcon,
@@ -457,7 +452,6 @@ function ToolCard({
   output?: unknown;
 }) {
   const [open, setOpen] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState(false);
   const isSearch = toolName === "webSearch";
   const pending = state === "streaming" || state === "pending" || state === "loading";
   // An explicit error state (incl. a stale-pending call settled by the parent
@@ -503,17 +497,6 @@ function ToolCard({
       resultOk = false;
     } else resultLine = `HTTP ${o.status} · ${o.bytes_read ?? 0} B` + (o.truncated ? " (truncated)" : "");
   }
-
-  const copyUrl = () => {
-    if (!isSearch && summary) {
-      navigator.clipboard.writeText((input as { url?: string }).url ?? summary);
-      setCopiedUrl(true);
-      toast.success("Copied URL");
-      setTimeout(() => setCopiedUrl(false), 1600);
-    }
-  };
-
-  const urlLabel = isSearch ? "search" : "url";
 
   // ── Leopard ToolCall (forked kit element) — quiet trigger row with a live
   // shimmer label while running, resting past-tense label + elapsed mono chip

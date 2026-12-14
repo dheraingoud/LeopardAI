@@ -6,12 +6,9 @@ import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
-  Zap,
   Shield,
   Layers,
-  Sparkles,
   Code,
-  Globe,
   Mic,
   SquareTerminal,
   GitBranch,

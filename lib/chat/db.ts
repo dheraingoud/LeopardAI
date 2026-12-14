@@ -2,7 +2,6 @@
 
 import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
-import { estimateCostUsd } from "@/lib/ai/telemetry";
 import { EMBED_MODEL_DEFAULT, embedTexts, isSemanticMemoryEnabled, rankMemoriesByQuery } from "@/lib/ai/embeddings";
 import { asServerList, toWireServers } from "@/lib/mcp-wire";
 
@@ -116,31 +115,6 @@ type UsageInput = {
   durationMs?: number;
   estimatedCostUsd?: number;
 };
-
-function toUsageInput(
-  chatId: string,
-  userId: string,
-  model: string,
-  usage: unknown,
-  durationMs: number,
-): UsageInput {
-  const u = (usage ?? {}) as Record<string, number>;
-  const input = u.promptTokens ?? u.inputTokens ?? u.input ?? 0;
-  const output = u.completionTokens ?? u.outputTokens ?? u.output ?? 0;
-  const total = u.totalTokens ?? input + output;
-  const inTokens = typeof input === "number" ? input : 0;
-  const outTokens = typeof output === "number" ? output : 0;
-  return {
-    chatId,
-    userId,
-    model,
-    inputTokens: inTokens,
-    outputTokens: outTokens,
-    totalTokens: typeof total === "number" ? total : inTokens + outTokens,
-    durationMs,
-    estimatedCostUsd: estimateCostUsd(model, inTokens, outTokens) ?? undefined,
-  };
-}
 
 export async function recordUsage(input: UsageInput): Promise<void> {
   const c = convexClient();

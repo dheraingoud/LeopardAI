@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMutation, useQuery } from "convex/react";
+import { useQuery } from "convex/react";
 import { Bot, Brain, ChevronRight, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContextIndicator } from "../context-indicator";

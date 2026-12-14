@@ -27,12 +27,6 @@ const QWEN_INFER_TIMEOUT_MS = 90_000;
 const IMAGE_LIMIT_PER_DAY = process.env.NODE_ENV === "development" ? 200 : 5;
 const PROVIDER_TIMEOUT_MS = 60_000;
 
-function isQwenInferModel(modelId: string): boolean {
-  return (
-    modelId.startsWith("qwen/qwen-image") || modelId.startsWith("qwen-image")
-  );
-}
-
 interface ImageModelConfig {
   nimModel: string;
   nimFallbackModels?: string[];
