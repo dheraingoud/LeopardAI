@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CHART_FORMS } from "@/components/chat/leopard/charts/registry";
 
 const widgetBase = z.object({
-  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal"),
+  _type: z.string().describe("Widget type: chart, table, stat, progress, form, gallery, code, diagram, map, html, diff, terminal, link, draft"),
   id: z.string().optional().describe("Name the widget to change it later with updateUI"),
 });
 
@@ -200,6 +200,33 @@ const terminalWidget = widgetBase.extend({
   exitCode: jsonNumber.optional().describe("Exit code; 0 when it succeeded"),
 });
 
+export function isWebUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+const linkWidget = widgetBase.extend({
+  _type: z.literal("link"),
+  url: z.string().refine(isWebUrl, "Must be an http or https link").describe("The page's address"),
+  title: z.string().describe("The page's title"),
+  description: z.string().optional().describe("One or two sentences on what the page holds"),
+  siteName: z.string().optional(),
+  image: z.string().optional().describe("A preview image URL you already know; never guess one"),
+});
+
+const draftWidget = widgetBase.extend({
+  _type: z.literal("draft"),
+  channel: z.enum(["email", "message"]).optional(),
+  to: z.string().optional(),
+  subject: z.string().optional(),
+  body: z.string().max(20_000).describe("The full text of the draft"),
+});
+
 export const widgetSchema = z.discriminatedUnion("_type", [
   chartWidget,
   tableWidget,
@@ -213,6 +240,8 @@ export const widgetSchema = z.discriminatedUnion("_type", [
   htmlWidget,
   diffWidget,
   terminalWidget,
+  linkWidget,
+  draftWidget,
 ]);
 
 export type WidgetSpec = z.infer<typeof widgetSchema>;

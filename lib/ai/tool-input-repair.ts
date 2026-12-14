@@ -26,6 +26,8 @@ const WIDGET_TYPES = new Set([
   "html",
   "diff",
   "terminal",
+  "link",
+  "draft",
 ]);
 
 const CHART_FORM_SET = new Set<string>(CHART_FORMS);
@@ -233,6 +235,8 @@ const guessWidgetTypeFromShape = (rec: Record<string, unknown>): string => {
   if (rec.html !== undefined) return "html";
   if (rec.diff !== undefined) return "diff";
   if (rec.command !== undefined) return "terminal";
+  if (rec.url !== undefined && rec.title !== undefined) return "link";
+  if (rec.body !== undefined) return "draft";
   if (rec.images !== undefined) return "gallery";
   if (rec.fields !== undefined) return "form";
   if (rec.columns !== undefined || rec.rows !== undefined) return "table";
@@ -299,7 +303,11 @@ export const repairRenderWidgetInput = (
                             ? "diff"
                             : raw.includes("terminal") || raw.includes("console") || raw.includes("shell")
                               ? "terminal"
-                              : guessWidgetTypeFromShape(rec);
+                              : raw.includes("link") || raw.includes("url")
+                                ? "link"
+                                : raw.includes("draft") || raw.includes("email")
+                                  ? "draft"
+                                  : guessWidgetTypeFromShape(rec);
     if (!guess) return null;
     next._type = guess;
   }
@@ -452,6 +460,10 @@ export const repairRenderWidgetInput = (
     }
     case "diff": {
       if (typeof next.diff !== "string") next.diff = "";
+      break;
+    }
+    case "draft": {
+      if (typeof next.body !== "string") next.body = "";
       break;
     }
     case "terminal": {

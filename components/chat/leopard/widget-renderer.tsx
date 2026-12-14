@@ -12,9 +12,11 @@ import { FormWidget } from "./form-widget";
 import { HtmlWidget } from "./html-widget";
 import { CodeDiff, parseDiff } from "./code-diff";
 import { TerminalBlock } from "./terminal-block";
+import { LinkPreview } from "./link-preview";
+import { MessageDraft } from "./message-draft";
 import { LeopardChart } from "./charts/chart-figure";
 import { chartHasData } from "./charts/registry";
-import { normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
+import { isWebUrl, normalizeFormFields, type WidgetSpec } from "@/lib/ai/widget-schema";
 
 const GeoMapLazy = dynamic(
   () => import("./geo-map.tsx").then((m) => m.GeoMap),
@@ -323,6 +325,8 @@ export const specReady = (spec: WidgetSpec): boolean => {
     case "html": return typeof spec.html === "string" && spec.html.length > 0;
     case "diff": return typeof spec.diff === "string" && parseDiff(spec.diff) !== null;
     case "terminal": return typeof spec.command === "string" && spec.command.length > 0 && typeof spec.output === "string";
+    case "link": return isWebUrl(spec.url) && typeof spec.title === "string" && spec.title.length > 0;
+    case "draft": return typeof spec.body === "string" && spec.body.length > 0;
     default: return false;
   }
 };
@@ -343,6 +347,8 @@ export const WidgetRenderer = memo(function WidgetRenderer({ spec }: { spec: Wid
     case "html": return <HtmlWidget {...spec} />;
     case "diff": return <DiffWidget {...spec} />;
     case "terminal": return <TerminalWidget {...spec} />;
+    case "link": return <LinkPreview {...spec} />;
+    case "draft": return <MessageDraft {...spec} />;
     default: return null;
   }
 });
