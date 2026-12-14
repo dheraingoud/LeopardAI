@@ -72,16 +72,3 @@ export function resolveOutputStyleDirective(input: {
       : defaultOutputStyle(env) ?? "default";
   return (directives as Record<string, string>)[effective] ?? "";
 }
-
-/** Append the directive to an existing system prompt (newline separated). */
-export function applyStyleToPrompt(prompt: string, directive: string): string {
-  if (!directive.trim()) return prompt;
-  return `${prompt.trim()}\n\n${directive.trim()}`;
-}
-
-/** Sanitize a raw request value into a style key, or undefined if not a known key. */
-export function sanitizeOutputStyle(value: unknown): OutputStyleKey | undefined {
-  if (typeof value !== "string") return undefined;
-  const k = value.trim().toLowerCase() as OutputStyleKey;
-  return OUTPUT_STYLE_KEYS.includes(k) && k !== "default" ? k : undefined;
-}

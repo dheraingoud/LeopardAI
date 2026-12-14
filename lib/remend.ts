@@ -775,14 +775,6 @@ function scanBlocks(text: string): BlockScan {
 }
 
 /**
- * Returns the start of the last block outside open code fences, HTML blocks and `$$` math.
- * Completion can use this boundary, but escapes must also reach earlier text.
- */
-export function findRemendWindowStart(text: string): number {
-  return scanBlocks(text).boundary;
-}
-
-/**
  * Options remend applies to text anywhere in the message rather than to an
  * incomplete construct at its end, plus `linkMode`, which only configures the
  * disabled `links` handler. Every other option completes a dangling opener,

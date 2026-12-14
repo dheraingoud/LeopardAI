@@ -1309,15 +1309,6 @@ export function rewriteLatexBracketDelimiters(text: string): string {
 const MATH_TAG = /\[\/math\]([\s\S]*?)\[\/math\]/g;
 const INLINE_TAG = /\[\/inline\]([\s\S]*?)\[\/inline\]/g;
 
-/**
- * Rewrites the custom math tags some models emit to dollar delimiters:
- * `[/math]...[/math]` becomes `$$...$$` (fenced when the body spans lines — see
- * {@link emitDisplayMath}) and `[/inline]...[/inline]` becomes `$...$`.
- */
-export function rewriteCustomMathTags(text: string): string {
-  return rewriteMathTags(text, false);
-}
-
 function rewriteMathTags(text: string, handoffBrackets: boolean): string {
   let continuedLineStart = -1;
   let continuedLineEnd = -1;

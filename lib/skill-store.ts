@@ -55,11 +55,6 @@ export function setLibrary(rows: LibrarySkill[]): void {
   refreshMerged();
 }
 
-/** Current merged list (permanent-first). Safe on the client only. */
-export function getMergedSkills(): SkillConfig[] {
-  return merged;
-}
-
 /** Snapshot for `useSyncExternalStore`. */
 export function getSkillsSnapshot(): SkillConfig[] {
   return merged;
@@ -125,9 +120,4 @@ export function resetSkillOverride(id: string): void {
   delete overrides[skillSlug(target)];
   saveSkillOverrides(overrides);
   refreshMerged();
-}
-
-/** Non-reactive read for one-shot contexts (rarely needed). */
-export function getSkillsSnapshotSync(): SkillConfig[] {
-  return merged;
 }

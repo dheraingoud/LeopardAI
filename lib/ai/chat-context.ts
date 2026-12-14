@@ -56,10 +56,6 @@ export function isToolPart(part: ContextPart | undefined): boolean {
   return !APPROVAL_PART_TYPES.has(type);
 }
 
-export function hasToolStructure(message: ContextMessage): boolean {
-  return messageParts(message).some((p) => isToolPart(p));
-}
-
 export function isToolMessage(message: ContextMessage): boolean {
   return message.role === "tool";
 }

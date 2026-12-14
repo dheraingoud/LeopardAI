@@ -277,26 +277,11 @@ export function isVideoModel(id: string): boolean {
   return getModelById(id)?.kind === "video";
 }
 
-export function isGenerationModel(id: string): boolean {
-  const m = getModelById(id);
-  return m?.kind === "image" || m?.kind === "video";
-}
-
 // ─── Derived maps (consumer helpers) ──────────────────────────────────────────
 
 export const allowedModelIds: Set<string> = new Set(
   getActiveModels().map((m) => m.id),
 );
-
-export const modelsByProvider = getActiveModels().reduce(
-  (acc, m) => {
-    (acc[m.provider] ??= []).push(m);
-    return acc;
-  },
-  {} as Record<Provider, ChatModel[]>,
-);
-
-export const isDemo = process.env.IS_DEMO === "1";
 
 // ─── Image aspect-ratio sizes ─────────────────────────────────────────────────
 
@@ -321,13 +306,6 @@ export const IMAGE_ASPECT_RATIO_SIZES: Record<
   "5:4": { width: 1152, height: 896 },
   "4:5": { width: 896, height: 1152 },
 };
-
-export function normalizeImageAspectRatio(input: unknown): ImageAspectRatio {
-  if (typeof input !== "string") return "1:1";
-  const ratio = input.trim() as ImageAspectRatio;
-  if (ratio in IMAGE_ASPECT_RATIO_SIZES) return ratio;
-  return "1:1";
-}
 
 /** Resolve image dims for a ratio. The SDXL square-clamp was dropped (no SDXL
  * in the curated build). Honors the requested ratio; falls back to 1:1. */

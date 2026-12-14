@@ -16,7 +16,6 @@
 import { getPrefsSnapshot, writePrefs } from "./prefs-cache.ts";
 import {
   asServerList,
-  toWireServers,
   type McpServerConfig,
   type McpTransport,
 } from "@/lib/mcp-wire";
@@ -43,11 +42,6 @@ const SAMPLES: McpServerConfig[] = [
 export function loadMcpConfig(): McpServerConfig[] {
   if (typeof window === "undefined") return [];
   return asServerList(getPrefsSnapshot().mcpServers) ?? SAMPLES;
-}
-
-/** Enabled servers in the route's wire shape (lib/ai/mcp.ts McpServerConfig). */
-export function getEnabledMcpServers(): Array<Record<string, unknown>> {
-  return toWireServers(loadMcpConfig());
 }
 
 export function saveMcpConfig(servers: McpServerConfig[]): void {

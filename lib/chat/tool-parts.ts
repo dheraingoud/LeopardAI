@@ -5,16 +5,6 @@
 // card. In-flight parts keep rendering (the widget fills in progressively),
 // so the gate is the FAILED states only.
 
-export type ToolPartState =
-  | "input-streaming"
-  | "input-available"
-  | "approval-requested"
-  | "approval-responded"
-  | "output-available"
-  | "output-error"
-  | "output-denied"
-  | "interrupted";
-
 export type ToolPartLike = {
   type?: string;
   state?: string;
@@ -34,13 +24,6 @@ export const isToolPart = (part: unknown): boolean => {
   const p = part as ToolPartLike;
   if (!p || typeof p.type !== "string") return false;
   return p.type === "dynamic-tool" || p.type.startsWith("tool-");
-};
-
-/** True when the tool failed, was declined, or was interrupted. */
-export const isFailedToolPart = (part: unknown): boolean => {
-  const p = part as ToolPartLike;
-  if (!isToolPart(p)) return false;
-  return FAILED_STATES.has(p.state ?? "");
 };
 
 /**

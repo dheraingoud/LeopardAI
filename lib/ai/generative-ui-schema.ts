@@ -39,8 +39,6 @@ export const LEOPARD_UI_COMPONENTS = [
   "Carousel",
 ] as const;
 
-export type LeopardUIComponent = (typeof LEOPARD_UI_COMPONENTS)[number];
-
 const definitions = vocabularyDefinitions as Record<
   string,
   { description: string; properties: unknown }

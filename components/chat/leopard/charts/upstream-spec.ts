@@ -248,12 +248,3 @@ export function toUpstreamSpec(spec: ChartSpec): UpstreamChartSpec {
   if (spec.title !== undefined) built["title"] = spec.title;
   return validateSpec(built) as UpstreamChartSpec;
 }
-
-export function upstreamSpecError(spec: ChartSpec): string | null {
-  try {
-    toUpstreamSpec(spec);
-    return null;
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error);
-  }
-}

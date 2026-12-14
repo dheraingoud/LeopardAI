@@ -22,63 +22,6 @@ function normalizeImageId(value: string) {
   return value.trim().toUpperCase();
 }
 
-export function sanitizeMessageForStorage(content: string): {
-  content: string;
-  images: ImageCacheEntry[];
-} {
-  const seen = new Set<string>();
-  const images: ImageCacheEntry[] = [];
-
-  const imageRegex = /!\[[^\]]*\]\((https?:\/\/[^\s)]+|data:image\/[^)\s]+|blob:[^)\s]+)\)/gi;
-
-  const sanitizedContent = content.replace(imageRegex, (_match, url: string) => {
-    const id = normalizeImageId(crypto.randomUUID());
-    if (!seen.has(id)) {
-      seen.add(id);
-      images.push({
-        id,
-        url,
-        createdAt: Date.now(),
-      });
-    }
-
-    return `![Generated image](#img-${id}) <!-- img:${id} -->`;
-  });
-
-  return {
-    content: sanitizedContent,
-    images,
-  };
-}
-
-export async function persistImagesForMessage(
-  messageId: string,
-  images: ImageCacheEntry[],
-): Promise<void> {
-  if (images.length === 0) return;
-
-  const key = buildStorageKey(messageId);
-  const existing = (await imageStore.getItem<ImageCacheEntry[]>(key)) || [];
-
-  const map = new Map<string, ImageCacheEntry>();
-  for (const entry of existing) {
-    map.set(normalizeImageId(entry.id), {
-      ...entry,
-      id: normalizeImageId(entry.id),
-    });
-  }
-
-  for (const entry of images) {
-    map.set(normalizeImageId(entry.id), {
-      ...entry,
-      id: normalizeImageId(entry.id),
-      createdAt: entry.createdAt || Date.now(),
-    });
-  }
-
-  await imageStore.setItem(key, Array.from(map.values()));
-}
-
 function extractImagePlaceholders(content: string): Array<{ id: string }> {
   const regex = /!\[[^\]]*\]\(#img-([A-Z0-9-]+)\)\s*<!--\s*img:([A-Z0-9-]+)\s*-->/gi;
   const placeholders: Array<{ id: string }> = [];
@@ -131,8 +74,4 @@ export async function hydrateMessageImages(
   );
 
   return hydrated;
-}
-
-export async function clearMessageImageCache(messageId: string): Promise<void> {
-  await imageStore.removeItem(buildStorageKey(messageId));
 }

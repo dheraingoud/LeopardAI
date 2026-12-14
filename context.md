@@ -198,7 +198,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 - Multi-line rows that act as buttons: thread-search results, background inbox, document anchors, geo-map places, agent-run expander, context breakdown, MCP row expander, JSON tree toggles, table sort headers, image thumbnails, the memory chip.
 - Menus: command palette, model picker, slash and mention menus, turn rail (already Base UI), research popover (the Leopard `Popover` is Menu-based and can't hold a text input).
 - `tooltip-icon-button` renders a native button on purpose so the header can pass its own classes.
-- Unused paths left alone: `quota-banner`, `connection-state`.
+- `quota-banner` (header banner) and `connection-state` (header dot only) are both in use; the unused `ConnectionState` card and `MessageQueue` component were removed (the composer draws its own queue chips).
 
 ### Generative UI fork
 `leopard-ui/` is forked from the latest assistant-ui `main` and fully renamed. The upstream name appears only in `leopard-ui/LICENSE` (MIT notice). Check with:
@@ -235,6 +235,7 @@ Convex prod push uses the prod key from `.env` the same way, and only with the o
 Packages: every dependency in `package.json` must be imported by app code or be a build or type tool; `tests/unit/no-unused-packages.test.ts` checks this and that every imported package is installed. `radix-ui` stays even though nothing imports it by name: the `leopard-ui/heat-graph` tooltip imports `@radix-ui/react-popper`, which only `radix-ui` brings in. Test tools (`tsx`, `convex-test`) are installed with `npm install --no-save`, so `npm uninstall` and `npm ci` remove them; reinstall them the same way.
 
 Dead code: `tests/unit/no-dead-code.test.ts` checks that every source file is reachable from `app/`, top-level `convex/` or root files, that every tsconfig path alias exists, and that no `.d.ts` declares a module nobody imports. The old `types/index.ts` and the `leopard-ui/_shims.d.ts` for fork folders that are gone were removed.
+It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that nothing uses. About 50 such leftovers were removed, including `scrubAuditField`: the new core audits only tool name, decision and reason, so if `inputJson` or `outputSummary` are ever written again, scrub them first.
 
 ---
 

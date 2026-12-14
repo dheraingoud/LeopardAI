@@ -33,5 +33,3 @@ export const askUser = () =>
       answered: false,
     }),
   });
-
-export type AskUserInput = { question: string; options: string[] };

@@ -118,11 +118,6 @@ export function mergeSkills(
   return [...lib, ...local];
 }
 
-/** Enabled skill bodies, for /api/chat injection. Library first, then local. */
-export function getEnabledBodies(all: SkillConfig[]): string[] {
-  return all.filter((s) => s.enabled).map((s) => s.body.trim());
-}
-
 /** Slug for a skill — library skills carry `lib-<slug>`; local use a kebab'd name. */
 export function skillSlug(s: SkillConfig): string {
   if (s.permanent) return s.id.replace(/^lib-/, "");

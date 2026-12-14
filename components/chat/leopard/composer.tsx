@@ -52,11 +52,6 @@ type PendingAttachment = { url: string; name: string; mediaType: string };
 // popovers, icon-swap send, with Leopard wiring (useActiveChat, uploads,
 // slash/mention, model/context/memory/research slots, PlusMenu folded in).
 
-export interface ComposerCommand {
-  name: string;
-  description: string;
-}
-
 // Whitespace class for the slash trigger scan — module
 // scope: a fresh RegExp literal per render would retrigger the deps lint.
 const SLASH_WS_RE = /\s/;

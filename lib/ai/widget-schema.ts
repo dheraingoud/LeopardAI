@@ -248,9 +248,3 @@ export function normalizeFormFields(input: unknown): FormField[] {
     ];
   });
 }
-
-// The tool definition the model sees.
-export const renderWidgetTool = {
-  description: "Render an interactive widget in the chat. Use for charts, tables, stats, progress bars, forms, image galleries, code snippets, mermaid diagrams, and maps. The widget renders inline in the conversation.",
-  inputSchema: widgetSchema,
-};

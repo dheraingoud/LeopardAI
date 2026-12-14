@@ -107,14 +107,3 @@ export function isFallbackableErrorText(input: unknown): boolean {
           : String(input);
   return !NOT_FALLBACKABLE.test(msg);
 }
-
-/** Read the effective model id off a `streamText` result (used purely to record
- * which model actually served after a fallback). Best-effort; may be undefined. */
-export function readResultModel(result: unknown): string | undefined {
-  try {
-    const r = result as { model?: { modelId?: string } } | null;
-    return r?.model?.modelId ?? undefined;
-  } catch {
-    return undefined;
-  }
-}

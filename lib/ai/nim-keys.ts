@@ -72,10 +72,6 @@ export function hasNimKey(): boolean {
 
 let leaseCursor = 0;
 
-export function nimKeyPoolSize(): number {
-  return buildPool().length;
-}
-
 export function leaseNimKey(leased?: Set<string>): string | null {
   const p = buildPool();
   const now = Date.now();

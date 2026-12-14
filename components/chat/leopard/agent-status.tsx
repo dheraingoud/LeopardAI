@@ -8,11 +8,6 @@ import { ghostButton, mono, paper } from "./surfaces";
 
 export type AgentState = "working" | "waiting" | "done";
 
-export interface StatusStep {
-  state: AgentState;
-  label: string;
-}
-
 export function AgentStatus({
   state,
   label,

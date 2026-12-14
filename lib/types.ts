@@ -84,5 +84,3 @@ export type Attachment = {
   contentType?: string;
   name?: string;
 };
-
-export type VisibilityType = "private" | "public";

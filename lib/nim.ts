@@ -455,16 +455,6 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
   // },
 };
 
-// ─── Helpers (legacy; no live stream-path callers) ──────────────────────────
-
-export function getLLMs(): ModelCapability[] {
-  return Object.values(MODEL_REGISTRY).filter((m) => m.type === "llm");
-}
-
-export function getVLMs(): ModelCapability[] {
-  return Object.values(MODEL_REGISTRY).filter((m) => m.type === "vlm");
-}
-
 // ─── Message type ────────────────────────────────────────────────────────────
 
 export type NIMMessageContent =
