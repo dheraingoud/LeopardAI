@@ -33,7 +33,7 @@ import { ToolCall } from "./leopard/tool-call";
 import { GuardrailNotice } from "./leopard/guardrail-notice";
 import { ToolError } from "./leopard/tool-error";
 import { ToolRunGroup } from "./leopard/tool-run-group";
-import { isLookupTool, toolMeta, toolResult, toolTarget } from "@/lib/ai/tool-registry";
+import { isLookupTool, toolMeta, toolResult, toolTarget } from "@/lib/tools/catalog";
 import { AgentRunCard, type AgentRunState } from "./leopard/agent-run-card";
 import { MessageActions } from "./leopard/message-actions";
 import { ArtifactCard } from "./leopard/artifact-card";

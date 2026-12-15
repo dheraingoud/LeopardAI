@@ -1,6 +1,6 @@
 // Applies a client's tool decisions to the server's stored parts. Only decisions cross the boundary.
 
-import { isClientTool } from "@/lib/ai/tool-registry";
+import { isClientTool } from "@/lib/tools/catalog";
 
 type Part = {
   type: string;

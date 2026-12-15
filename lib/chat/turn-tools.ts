@@ -14,7 +14,7 @@ import { researchTools } from "@/lib/ai/tools/research";
 import { agentsTools } from "@/lib/ai/tools/agents";
 import { parseApprovalRules, resolveApproval } from "@/lib/ai/tool-policy";
 import { lastInvalidToolCall, repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
-import { isLookupTool, isLowRiskTool, skipsApproval } from "@/lib/ai/tool-registry";
+import { isLookupTool, isLowRiskTool, skipsApproval } from "@/lib/tools/catalog";
 
 const SYNTHESIS_NUDGE =
   "No more tool calls are available this turn. Write your complete answer now " +
