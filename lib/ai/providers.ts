@@ -8,6 +8,8 @@
  *              space: leopard uses deepseek-ai/deepseek-v3-2; gateway uses
  *              deepseek/deepseek-v3.2), so it needs a direct provider.
  *   gateway  → built-in `gateway` from `ai` (Vercel AI Gateway).
+ *   Chat models are wrapped so tool calls a model writes as text still run
+ *   (lib/ai/text-tool-calls).
  *
  * Title model = lib/nim TITLE_MODEL (bolt), routed the
  * same way. Generated server-side and emitted as a `data-chat-title` part so
@@ -16,9 +18,10 @@
  * Retry / fallback-model / context-truncation hardening from the legacy route
  * is deferred to Phase 9 — Phase 4 is basic streaming + AI SDK v6 wiring.
  */
-import { gateway, type LanguageModel } from "ai";
+import { gateway, wrapLanguageModel, type LanguageModel } from "ai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { NIM_BASE } from "@/lib/nim";
+import { textToolCallMiddleware } from "@/lib/ai/text-tool-calls";
 import { getDefaultChatModel, getModelById, getTitleModelConfig, getUtilityModel } from "@/lib/ai/models";
 
 // openai-compatible emits `specificationVersion: "v4"`. ai@7's
@@ -64,10 +67,10 @@ export const nimProvider = createOpenAICompatible({
 export function getLanguageModel(modelId: string): LanguageModel {
   const model = getModelById(modelId);
   if (model?.provider === "nim") {
-    return nimProvider.chatModel(modelId) as unknown as LanguageModel;
+    return wrapLanguageModel({ model: nimProvider.chatModel(modelId) as never, middleware: textToolCallMiddleware() }) as unknown as LanguageModel;
   }
   if (model?.provider === "gateway") {
-    return gateway.languageModel(modelId) as unknown as LanguageModel;
+    return wrapLanguageModel({ model: gateway.languageModel(modelId) as never, middleware: textToolCallMiddleware() }) as unknown as LanguageModel;
   }
   // Unknown id → NEVER silently relay to an arbitrary provider. In the old
   // code any non-nim id (including a client-crafted string) fell through to
