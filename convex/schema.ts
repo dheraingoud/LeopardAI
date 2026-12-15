@@ -227,6 +227,20 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_name", ["userId", "name"]),
 
+  mcpServers: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    transport: v.union(v.literal("http"), v.literal("sse"), v.literal("stdio")),
+    url: v.optional(v.string()),
+    command: v.optional(v.string()),
+    headers: v.optional(v.record(v.string(), v.string())),
+    enabled: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_name", ["userId", "name"]),
+
   // Φ-skill-library · retired: built-in skills now live in lib/skills/builtin
   // and reach the client through /api/skills. The table stays so rows already
   // seeded still validate; drop it once those rows are cleared.

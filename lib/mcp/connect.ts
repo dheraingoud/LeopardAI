@@ -6,6 +6,8 @@
 //   - Config: LEOPARD_MCP_SERVERS (JSON array) — operator-declarative, one
 //     entry per server: { name, type: 'http'|'sse', url, headers? } or
 //     { name, type: 'stdio', command, args?, env? }.
+//     The user's own servers (the Convex mcpServers table) are passed in by
+//     the chat route and merge in after the env list.
 //   - Naming: tools surface as `mcp__<server>__<tool>` so approval rules can
 //     scope them wholesale (e.g. TOOL_APPROVAL_RULES="^mcp__=deny") and the
 //     audit trail records which server a tool came from.
@@ -128,20 +130,10 @@ export function isMcpToolAllowed(toolName: string, allowlistEnv: string | undefi
  * SDK tool map. Best-effort per server: a failing server is skipped + logged,
  * never fatal to the generation. Returns EMPTY when unconfigured/fail-closed.
  */
-export async function loadMcpTools(extraServers?: unknown): Promise<McpHandle> {
-  // Env-configured servers first; caller-supplied extras (the MCP panel's
-  // client-side config, dev-mode only — see route.ts) merge in after, env
-  // winning name collisions.
+export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHandle> {
+  // Env-configured servers first; the user's saved servers (the mcpServers
+  // table) merge in after, env winning name collisions.
   const envServers = parseMcpServers(process.env.LEOPARD_MCP_SERVERS) ?? [];
-  const extra = Array.isArray(extraServers)
-    ? (extraServers.filter(
-        (s): s is McpServerConfig =>
-          !!s &&
-          typeof s === "object" &&
-          typeof (s as { name?: unknown }).name === "string" &&
-          ["http", "sse", "stdio"].includes(String((s as { type?: unknown }).type)),
-      ) as McpServerConfig[])
-    : [];
   const seen = new Set(envServers.map((s) => s.name));
   const servers = [...envServers, ...extra.filter((s) => !seen.has(s.name))];
   if (!servers.length) return EMPTY;

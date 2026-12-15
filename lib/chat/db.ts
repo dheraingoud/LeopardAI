@@ -3,7 +3,7 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
 import { EMBED_MODEL_DEFAULT, embedTexts, isSemanticMemoryEnabled, rankMemoriesByQuery } from "@/lib/ai/embeddings";
-import { asServerList, toWireServers } from "@/lib/mcp-wire";
+import { toConnectConfig, type McpConnectConfig, type McpServerInput } from "@/lib/mcp/format";
 
 export type GenerationStatus = "streaming" | "completed";
 
@@ -214,17 +214,12 @@ export type UserMemory = {
   embedModel?: string;
 };
 
-export async function listUserMcpServers(
-  userId: string,
-): Promise<Array<Record<string, unknown>>> {
+export async function listUserMcpServers(userId: string): Promise<McpConnectConfig[]> {
   const c = convexClient();
   if (!c) return [];
   try {
-    const prefs = (await c.query(api.userPrefs.get as never, {
-      clerkId: userId,
-    } as never)) as { mcpServers?: unknown } | null;
-    const servers = asServerList(prefs?.mcpServers);
-    return servers ? toWireServers(servers) : [];
+    const rows = (await c.query(internal.mcpServers.listEnabledForUser as never, { userId } as never)) as McpServerInput[];
+    return rows.map(toConnectConfig);
   } catch (err) {
     logWarn("mcp config recall failed", err);
     return [];

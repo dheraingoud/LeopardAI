@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRightIcon, Eye, EyeOff, PlugIcon, PlusIcon, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  loadMcpConfig,
-  saveMcpConfig,
-  nextMcpId,
-  MCP_PRESETS,
-  parseMcpJson,
-  toMcpJson,
-  type McpServerConfig,
-  type McpTransport,
-} from "@/lib/mcp-config";
+import { MCP_PRESETS, parseMcpJson, toMcpJson, type McpServerInput, type McpTransport } from "@/lib/mcp/format";
+import { useMcpServers, type McpServerRow } from "@/hooks/use-mcp-servers";
+import { skillErrorMessage } from "@/lib/skill-store";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { field, mono, paper } from "./surfaces";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -28,11 +22,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type ProbeState = "awaiting" | "failed" | "unprobed";
 
-function probeState(server: McpServerConfig): ProbeState {
+function probeState(server: McpServerRow): ProbeState {
   if (process.env.NEXT_PUBLIC_ENABLE_MCP_PROBE !== "1") return "unprobed";
   if (!server.enabled) return "unprobed";
   const wellFormed =
-    server.type === "http"
+    server.transport !== "stdio"
       ? /^https?:\/\//i.test(server.url ?? "")
       : (server.command ?? "").trim().length > 0;
   return wellFormed ? "awaiting" : "failed";
@@ -51,20 +45,20 @@ function ServerRow({
   onToggle,
   onRemove,
 }: {
-  server: McpServerConfig;
+  server: McpServerRow;
   expanded: boolean;
   onExpand: (id: string) => void;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
   const state = probeState(server);
-  const endpoint = server.type === "stdio" ? server.command : server.url;
+  const endpoint = server.transport === "stdio" ? server.command : server.url;
   return (
     <div className="flex flex-col">
       <button
         type="button"
         aria-expanded={expanded}
-        onClick={() => onExpand(server.id)}
+        onClick={() => onExpand(server._id)}
         className="flex items-center gap-2.5 rounded-xl px-1.5 py-2 text-start transition-colors hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]"
       >
         <ChevronRightIcon
@@ -82,7 +76,7 @@ function ServerRow({
         >
           {server.name}
         </span>
-        <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#9a9a9a]")}>{server.type}</span>
+        <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#9a9a9a]")}>{server.transport}</span>
         <span role="status" title={DOT[state].label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state].dot)} />
         <span className="sr-only">{DOT[state].label}</span>
       </button>
@@ -91,14 +85,19 @@ function ServerRow({
         <div className="flex flex-col gap-1.5 px-1.5 ps-8 pb-2">
           {endpoint && (
             <span className={cn(field, mono, "w-fit max-w-full truncate rounded-md px-1.5 py-0.5 dark:text-[#7a7a7a] light:text-[#6a6a6a]")}>
-              {server.type}: {endpoint}
+              {server.transport}: {endpoint}
+            </span>
+          )}
+          {server.headerNames.length > 0 && (
+            <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#606060] light:text-[#8a8a8a]")}>
+              {server.headerNames.map((h) => `${h}: ••••`).join(", ")}
             </span>
           )}
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => onToggle(server.id)}
+              onClick={() => onToggle(server._id)}
               className={cn(
                 "h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors",
                 server.enabled
@@ -111,7 +110,7 @@ function ServerRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              onClick={() => onRemove(server.id)}
+              onClick={() => onRemove(server._id)}
               aria-label="Remove server"
               title="Remove"
               className="rounded-md transition-colors dark:text-[#5a5a5a] light:text-[#a0a0a0] hover:dark:bg-red-500/10 hover:light:bg-red-500/10 hover:dark:text-red-400 hover:light:text-red-500"
@@ -125,90 +124,88 @@ function ServerRow({
   );
 }
 
-export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [servers, setServers] = useState<McpServerConfig[]>([]);
+type Draft = { name: string; transport: McpTransport; url: string; command: string; headers?: Record<string, string> };
+const EMPTY_DRAFT: Draft = { name: "", transport: "http", url: "", command: "" };
+
+function PanelBody() {
+  const { servers, save, setEnabled, remove } = useMcpServers();
   const [expandedId, setExpandedId] = useState<string | undefined>(undefined);
-  const [draft, setDraft] = useState<McpServerConfig>({
-    id: "",
-    name: "",
-    type: "http",
-    url: "",
-    command: "",
-    headers: undefined,
-    enabled: true,
-  });
-  const draftUrl = draft.url ?? "";
-  const draftCommand = draft.command ?? "";
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [showHeaders, setShowHeaders] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [mode, setMode] = useState<"manual" | "json">("manual");
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonError, setJsonError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (open) setServers(loadMcpConfig());
-  }, [open]);
-
-  const setType = (t: McpTransport) => setDraft((d) => ({ ...d, type: t }));
+  const setType = (t: McpTransport) => setDraft((d) => ({ ...d, transport: t }));
 
   const canSave =
     draft.name.trim().length > 0 &&
-    (draft.type === "http" ? draftUrl.trim().length > 0 : draftCommand.trim().length > 0);
+    (draft.transport === "stdio" ? draft.command.trim().length > 0 : draft.url.trim().length > 0);
 
-  const resetDraft = () =>
-    setDraft({ id: "", name: "", type: "http", url: "", command: "", headers: undefined, enabled: true });
+  const resetDraft = () => setDraft(EMPTY_DRAFT);
 
-  const addServer = () => {
+  const run = async (write: () => Promise<unknown>) => {
+    setError(null);
+    try {
+      await write();
+      return true;
+    } catch (err) {
+      setError(skillErrorMessage(err));
+      return false;
+    }
+  };
+
+  const addServer = async () => {
     if (!canSave) return;
-    if (draft.type === "http" && !/^https?:\/\//i.test(draftUrl.trim())) return;
-    const next: McpServerConfig = {
-      ...draft,
-      id: nextMcpId(),
-      name: draft.name.trim(),
-      command: draft.type === "stdio" ? draftCommand.trim() : undefined,
-      url: draft.type === "http" ? draftUrl.trim() : undefined,
-      headers: draft.headers && Object.keys(draft.headers).length > 0 ? draft.headers : undefined,
-    };
-    const updated = [...servers, next];
-    setServers(updated);
-    saveMcpConfig(updated);
-    setFormOpen(false);
-    resetDraft();
+    const input: McpServerInput = draft.transport === "stdio"
+      ? { name: draft.name.trim(), transport: "stdio", command: draft.command.trim() }
+      : { name: draft.name.trim(), transport: draft.transport, url: draft.url.trim(), headers: draft.headers };
+    if (await run(() => save(input))) {
+      setFormOpen(false);
+      resetDraft();
+    }
   };
 
   const toggleServer = (id: string) => {
-    const updated = servers.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s));
-    setServers(updated);
-    saveMcpConfig(updated);
+    const row = servers.find((s) => s._id === id);
+    if (row) void run(() => setEnabled(row._id, !row.enabled));
   };
 
   // Destructive: removal is gated by ConfirmDialog — trash icon only arms it.
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
 
   const removeServer = (id: string) => {
-    const updated = servers.filter((s) => s.id !== id);
-    setServers(updated);
-    saveMcpConfig(updated);
+    const row = servers.find((s) => s._id === id);
+    if (row) void run(() => remove(row._id));
     setPendingRemove(null);
   };
 
-  const addPreset = (preset: (typeof MCP_PRESETS)[number]) => {
-    if (servers.some((s) => s.name === preset.server.name)) return;
-    const updated = [...servers, { ...preset.server, id: nextMcpId(), enabled: true }];
-    setServers(updated);
-    saveMcpConfig(updated);
+  const addPreset = (preset: McpServerInput) => {
+    if (servers.some((s) => s.name === preset.name)) return;
+    void run(() => save(preset));
   };
 
-  const importJson = () => {
+  const importJson = async () => {
     setJsonError(null);
     const res = parseMcpJson(jsonDraft);
     if (!res.ok) {
       setJsonError(res.error);
       return;
     }
-    const merged = [...servers, ...res.servers];
-    setServers(merged);
-    saveMcpConfig(merged);
+    const failed: string[] = [];
+    for (const server of res.servers) {
+      try {
+        await save(server);
+      } catch (err) {
+        failed.push(`${server.name}: ${skillErrorMessage(err)}`);
+      }
+    }
+    if (failed.length) {
+      setJsonError(failed.join(" "));
+      return;
+    }
     setJsonDraft("");
     setFormOpen(false);
     setMode("manual");
@@ -245,20 +242,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
     "w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]";
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-    >
-      <DialogContent
-        showCloseButton={false}
-        className={cn(
-          paper,
-          "top-[12vh] flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-[960px] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 text-foreground ring-0 sm:max-h-[70vh] sm:w-[70vw] sm:max-w-[960px]",
-          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
-        )}
-      >
+    <>
             <div className="flex h-14 shrink-0 items-center justify-between border-b px-5 dark:border-white/[0.07] light:border-black/[0.07]">
               <div className="flex items-center gap-2.5">
                 <div className="flex size-7 items-center justify-center rounded-lg dark:bg-[#ffb400]/[0.12] light:bg-[#d49600]/[0.14]">
@@ -277,6 +261,11 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+              {error && (
+                <Alert variant="destructive" className="mb-3">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
               {servers.length === 0 ? (
                 <div className="py-16 text-center">
                   <p className="text-[13px] dark:text-[#737373] light:text-[#808080]">No servers configured yet.</p>
@@ -288,9 +277,9 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                 <div data-slot="mcp-server-panel" className="flex flex-col gap-1">
                   {servers.map((s) => (
                     <ServerRow
-                      key={s.id}
+                      key={s._id}
                       server={s}
-                      expanded={expandedId === s.id}
+                      expanded={expandedId === s._id}
                       onExpand={(id) => setExpandedId((cur) => (cur === id ? undefined : id))}
                       onToggle={toggleServer}
                       onRemove={(id) => setPendingRemove(id)}
@@ -302,7 +291,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
               <ConfirmDialog
                 open={pendingRemove !== null}
                 title="Remove this server?"
-                description={`"${servers.find((s) => s.id === pendingRemove)?.name ?? "This server"}" and its config are removed. Its tools stop being available to the model.`}
+                description={`"${servers.find((s) => s._id === pendingRemove)?.name ?? "This server"}" and its config are removed. Its tools stop being available to the model.`}
                 confirmLabel="Remove server"
                 onConfirm={() => (pendingRemove ? removeServer(pendingRemove) : undefined)}
                 onCancel={() => setPendingRemove(null)}
@@ -326,10 +315,10 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               variant="ghost"
                               size="xs"
                               onClick={() => addPreset(p)}
-                              disabled={servers.some((s) => s.name === p.server.name)}
+                              disabled={servers.some((s) => s.name === p.name)}
                               className={cn(
                                 "h-6 rounded-md border px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors",
-                                servers.some((s) => s.name === p.server.name)
+                                servers.some((s) => s.name === p.name)
                                   ? "cursor-not-allowed dark:border-white/5 light:border-black/5 dark:text-[#505050] light:text-[#b8b8b8]"
                                   : "dark:border-white/10 light:border-black/10 dark:text-[#a3a3a3] light:text-[#525252] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] hover:dark:text-white hover:light:text-black",
                               )}
@@ -376,7 +365,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               setJsonError(null);
                             }}
                             rows={6}
-                            placeholder={'{"mcpServers": [{"name": "server", "type": "http", "url": "https://..."}]}'}
+                            placeholder={'{"mcpServers": {"github": {"url": "https://..."}}}'}
                             className={cn(inputCls, "h-auto resize-none py-2 text-[11px] leading-relaxed")}
                           />
                           {jsonError && (
@@ -407,7 +396,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                           />
                           <ToggleGroup
                             aria-label="Transport"
-                            value={[draft.type]}
+                            value={[draft.transport]}
                             onValueChange={(value) => {
                               if (value[0] === "http" || value[0] === "stdio") setType(value[0]);
                             }}
@@ -420,7 +409,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                                 value={val}
                                 className={cn(
                                   "h-7 rounded-md px-3 text-[10px] font-mono uppercase tracking-tight transition-colors",
-                                  draft.type === val
+                                  draft.transport === val
                                     ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:bg-[#ffb400] hover:text-black"
                                     : "dark:text-[#808080] light:text-[#808080] hover:bg-transparent hover:dark:text-white hover:light:text-black",
                                 )}
@@ -429,7 +418,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               </ToggleGroupItem>
                             ))}
                           </ToggleGroup>
-                          {draft.type === "http" ? (
+                          {draft.transport !== "stdio" ? (
                             <Input
                               value={draft.url}
                               onChange={(e) => setDraft((d) => ({ ...d, url: e.target.value }))}
@@ -444,7 +433,7 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                               className={cn(inputCls, "mt-2")}
                             />
                           )}
-                          {draft.type === "http" && (
+                          {draft.transport !== "stdio" && (
                             <div className="mt-2">
                               <Button
                                 variant="ghost"
@@ -521,6 +510,27 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
                 {formOpen ? "close form" : "add server"}
               </Button>
             </div>
+    </>
+  );
+}
+
+export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className={cn(
+          paper,
+          "top-[12vh] flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-[960px] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 text-foreground ring-0 sm:max-h-[70vh] sm:w-[70vw] sm:max-w-[960px]",
+          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
+        )}
+      >
+        <PanelBody />
       </DialogContent>
     </Dialog>
   );

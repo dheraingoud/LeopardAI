@@ -1,0 +1,152 @@
+// The user's MCP servers: owner-scoped by the userId the client or route passes. Header values stay on the server;
+// listMine returns only their names. importLegacy moves the old userPrefs.mcpServers list into this table once.
+import { v } from "convex/values";
+import { internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { checkServer, MCP_TRANSPORTS, type McpServerInput } from "../lib/mcp/format";
+
+const transport = v.union(v.literal("http"), v.literal("sse"), v.literal("stdio"));
+
+const row = v.object({
+  _id: v.id("mcpServers"),
+  name: v.string(),
+  transport,
+  url: v.optional(v.string()),
+  command: v.optional(v.string()),
+  headerNames: v.array(v.string()),
+  enabled: v.boolean(),
+  updatedAt: v.number(),
+});
+
+async function byName(ctx: MutationCtx, userId: string, name: string) {
+  return ctx.db.query("mcpServers").withIndex("by_user_name", (q) => q.eq("userId", userId).eq("name", name)).first();
+}
+
+async function owned(ctx: MutationCtx, userId: string, id: Id<"mcpServers">) {
+  const doc = await ctx.db.get(id);
+  if (!doc || doc.userId !== userId) throw new Error("That server isn't in your list.");
+  return doc;
+}
+
+function clean(input: McpServerInput) {
+  const name = input.name.trim();
+  const fields = input.transport === "stdio"
+    ? { name, transport: input.transport, command: input.command?.trim(), url: undefined }
+    : { name, transport: input.transport, url: input.url?.trim(), command: undefined };
+  const problem = checkServer(fields);
+  if (problem) throw new Error(problem);
+  return fields;
+}
+
+export const listMine = query({
+  args: { userId: v.optional(v.string()) },
+  returns: v.array(row),
+  handler: async (ctx, { userId }) => {
+    if (!userId) return [];
+    const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
+    return rows
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt }) => ({
+        _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt,
+      }));
+  },
+});
+
+export const save = mutation({
+  args: {
+    userId: v.string(),
+    id: v.optional(v.id("mcpServers")),
+    name: v.string(),
+    transport,
+    url: v.optional(v.string()),
+    command: v.optional(v.string()),
+    headers: v.optional(v.record(v.string(), v.string())),
+    enabled: v.optional(v.boolean()),
+  },
+  returns: v.id("mcpServers"),
+  handler: async (ctx, { userId, id, headers, enabled, ...input }) => {
+    const fields = clean(input);
+    const clash = await byName(ctx, userId, fields.name);
+    if (clash && clash._id !== id) throw new Error(`You already have a server called ${fields.name}.`);
+    const now = Date.now();
+    const headerPatch = headers === undefined ? {} : { headers: Object.keys(headers).length ? headers : undefined };
+    if (id) {
+      await owned(ctx, userId, id);
+      await ctx.db.patch(id, { ...fields, ...headerPatch, ...(enabled === undefined ? {} : { enabled }), updatedAt: now });
+      return id;
+    }
+    return ctx.db.insert("mcpServers", {
+      userId, ...fields, ...headerPatch, enabled: enabled ?? true, createdAt: now, updatedAt: now,
+    });
+  },
+});
+
+export const setEnabled = mutation({
+  args: { userId: v.string(), id: v.id("mcpServers"), enabled: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { userId, id, enabled }) => {
+    await owned(ctx, userId, id);
+    await ctx.db.patch(id, { enabled, updatedAt: Date.now() });
+    return null;
+  },
+});
+
+export const remove = mutation({
+  args: { userId: v.string(), id: v.id("mcpServers") },
+  returns: v.null(),
+  handler: async (ctx, { userId, id }) => {
+    await owned(ctx, userId, id);
+    await ctx.db.delete(id);
+    return null;
+  },
+});
+
+export const importLegacy = mutation({
+  args: { userId: v.string() },
+  returns: v.number(),
+  handler: async (ctx, { userId }) => {
+    const prefs = await ctx.db.query("userPrefs").withIndex("by_clerk_id", (q) => q.eq("clerkId", userId)).first();
+    if (!prefs || !Array.isArray(prefs.mcpServers)) return 0;
+    let moved = 0;
+    const now = Date.now();
+    for (const old of prefs.mcpServers as Array<Record<string, unknown>>) {
+      if (!old || typeof old.name !== "string") continue;
+      const t = MCP_TRANSPORTS.includes(old.type as never) ? (old.type as McpServerInput["transport"]) : "http";
+      let fields;
+      try {
+        fields = clean({ name: old.name, transport: t, url: old.url as string | undefined, command: old.command as string | undefined });
+      } catch {
+        continue;
+      }
+      if (await byName(ctx, userId, fields.name)) continue;
+      const headers = old.headers && typeof old.headers === "object"
+        ? Object.fromEntries(Object.entries(old.headers).filter(([, val]) => typeof val === "string")) as Record<string, string>
+        : undefined;
+      await ctx.db.insert("mcpServers", {
+        userId, ...fields, ...(headers && Object.keys(headers).length ? { headers } : {}),
+        enabled: old.enabled !== false, createdAt: now, updatedAt: now,
+      });
+      moved += 1;
+    }
+    await ctx.db.patch(prefs._id, { mcpServers: undefined, updatedAt: now });
+    return moved;
+  },
+});
+
+export const listEnabledForUser = internalQuery({
+  args: { userId: v.string() },
+  returns: v.array(v.object({
+    name: v.string(),
+    transport,
+    url: v.optional(v.string()),
+    command: v.optional(v.string()),
+    headers: v.optional(v.record(v.string(), v.string())),
+  })),
+  handler: async (ctx, { userId }) => {
+    const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
+    return rows
+      .filter((r) => r.enabled)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(({ name, transport, url, command, headers }) => ({ name, transport, url, command, headers }));
+  },
+});

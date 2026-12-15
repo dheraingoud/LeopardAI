@@ -7,7 +7,7 @@ import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-t
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { repairToolCall } from "@/lib/tools/repair";
-import { loadMcpTools } from "@/lib/tools/mcp";
+import { loadMcpTools } from "@/lib/mcp/connect";
 import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
 import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
