@@ -1,0 +1,45 @@
+// Builds the tool set for one chat turn from the tool folders, honoring the feature switches.
+import type { ToolSet, UIMessageStreamWriter } from "ai";
+import { webFetch } from "./web-fetch/tool";
+import { webSearch } from "./web-search/tool";
+import { createDocument } from "./create-document/tool";
+import { renderWidget } from "./render-widget/tool";
+import { presentUI } from "./present-ui/tool";
+import { updateUI } from "./update-ui/tool";
+import { askUser } from "./ask-user/tool";
+import { memoryTools } from "./memory/tool";
+import { researchTools } from "./research/tool";
+import { agentsTools } from "./agents/tool";
+
+export function turnTools({
+  writer,
+  userId,
+  modelId,
+  signal,
+  webFetchEnabled,
+  mcpTools,
+}: {
+  writer: UIMessageStreamWriter;
+  userId: string;
+  modelId: string;
+  signal: AbortSignal;
+  webFetchEnabled: boolean;
+  mcpTools: ToolSet;
+}): ToolSet {
+  const ask = { ...askUser(), execute: undefined };
+  return {
+    ...(webFetchEnabled ? { webFetch: webFetch({ dataStream: writer } as never) } : {}),
+    webSearch: webSearch(),
+    askUser: ask,
+    ...(process.env.LEOPARD_MEMORY === "1" ? memoryTools({ userId }) : {}),
+    ...(process.env.LEOPARD_DEEP_RESEARCH === "1" ? researchTools({ userId, modelId }) : {}),
+    ...(process.env.LEOPARD_MULTI_AGENTS === "1"
+      ? agentsTools({ dataStream: writer as never, userId, abortSignal: signal })
+      : {}),
+    createDocument: createDocument({ dataStream: writer as never, modelId, userId }),
+    renderWidget: renderWidget(),
+    presentUI: presentUI(),
+    updateUI: updateUI(),
+    ...mcpTools,
+  } as ToolSet;
+}

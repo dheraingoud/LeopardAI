@@ -7,7 +7,7 @@ import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-t
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { repairToolCall } from "@/lib/tools/repair";
-import { loadMcpTools } from "@/lib/ai/mcp";
+import { loadMcpTools } from "@/lib/tools/mcp";
 import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
 import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
@@ -24,7 +24,9 @@ import { streamWithFallback } from "./fallback-stream";
 import { spentTools } from "./tool-parts";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
 import { getTextFromUIMessage } from "./title";
-import { approvalPolicy, guardStep, stopAfterMaxSteps, turnTools } from "./turn-tools";
+import { approvalPolicy } from "@/lib/tools/approval";
+import { guardStep, stopAfterMaxSteps } from "@/lib/tools/loop";
+import { turnTools } from "@/lib/tools/turn";
 
 const FIRST_CHUNK_MS = 60_000;
 const CHUNK_GAP_MS = 120_000;
