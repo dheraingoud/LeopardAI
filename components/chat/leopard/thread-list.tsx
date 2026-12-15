@@ -119,10 +119,15 @@ export const ThreadList = memo(function ThreadList({
               <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#ffb400] light:bg-[#d49600]" />
             )}
             {/* Title gets the full row width — the status dot + actions are
-                absolutely pinned at the trailing edge so they never truncate
-                the title early. Touch rows reserve the overflow trigger's
-                width so the label stops before it. */}
-            <span className="min-w-0 flex-1 truncate [@media(hover:none)]:pr-10">
+                absolutely pinned at the trailing edge, so the title reserves
+                room only while the dot shows. Touch rows reserve the overflow
+                trigger's width so the label stops before it. */}
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate [@media(hover:none)]:pr-10",
+                (thread.generating || thread.unread) && "pr-4 [@media(hover:none)]:pr-14",
+              )}
+            >
               {thread.title}
             </span>
             {/* Unread is a filled amber dot (subtle, not a hollow ring); the

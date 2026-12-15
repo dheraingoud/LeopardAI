@@ -265,7 +265,7 @@ function PreBlock({
       : langRaw === "csv"
         ? "table"
         : langRaw;
-  const text = extractText((child as any)?.props?.children);
+  const text = extractText((child as any)?.props?.children).replace(/\n$/, "");
   const lineCount = (text.match(/\n/g)?.length ?? 0) + 1;
   const longBlock = lineCount > 16;
 
