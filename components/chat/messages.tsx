@@ -559,7 +559,10 @@ export function Messages() {
           // the literal error codes too — else a dead key shows generic copy.
           const isAuth = /\b(401|403)\b|Authorization failed|Forbidden|API key|not configured|unauthorized|model_not_allowed|not enabled/i.test(reason);
           const isRate = /\b429\b|rate.?limit|Too Many Requests|daily_token_cap/i.test(reason);
-          const detail = isAuth
+          const isSlow = /took too long to answer/i.test(reason);
+          const detail = isSlow
+            ? `${reason} Your chat is intact.`
+            : isAuth
             ? "The model service rejected the request (the API key may be out of credits or expired). Fix the key, then retry — your chat is intact."
             : isRate
               ? "The model service is rate-limiting right now. Wait a moment, then retry — your chat is intact."

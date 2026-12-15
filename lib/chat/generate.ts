@@ -1,5 +1,5 @@
-// Builds the model request for one turn and returns its UI stream, with one fallback model that takes over or continues a cut-off reply,
-// and one tool-free answer pass when a turn ends with no visible answer.
+// Builds the model request for one turn and returns its UI stream, with one fallback model that can see the turn's images
+// and takes over or continues a cut-off reply, and one tool-free answer pass when a turn ends with no visible answer.
 
 import { streamText, toUIMessageStream, type ModelMessage, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
 
@@ -35,6 +35,7 @@ import { SYNTHESIS_NUDGE, guardStep, stopAfterMaxSteps } from "@/lib/tools/loop"
 import { turnTools } from "@/lib/tools/turn";
 
 const FIRST_CHUNK_MS = 60_000;
+const FIRST_CHUNK_WITH_MEDIA_MS = 90_000;
 const CHUNK_GAP_MS = 120_000;
 
 export function userFacingError(error: unknown): string {
@@ -130,9 +131,14 @@ export async function generateReply({
     ),
   }, mcp.autoApprove);
   let answered = modelId;
-  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => (partial?: string) => {
+  const needs = mediaKinds(context.messages);
+  const firstChunkMs = needs.length ? FIRST_CHUNK_WITH_MEDIA_MS : FIRST_CHUNK_MS;
+  const chain = buildFallbackModelChain(modelId, { max: 2, needs });
+  const startedAt: number[] = [];
+  const attempts = chain.map((attemptId, attempt) => (partial?: string) => {
     const config = getModelById(attemptId);
     answered = attemptId;
+    startedAt[attempt] = Date.now();
     if (attempt > 0) {
       writer.write({
         type: "data-fallback",
@@ -168,7 +174,7 @@ export async function generateReply({
       stopWhen: stopAfterMaxSteps,
       maxOutputTokens: outputReserve,
       abortSignal: signal,
-      timeout: { firstChunkMs: FIRST_CHUNK_MS, chunkMs: CHUNK_GAP_MS },
+      timeout: { firstChunkMs, chunkMs: CHUNK_GAP_MS },
       ...(approve ? { toolApproval: approve as never } : {}),
       providerOptions: {
         ...(config?.gatewayOrder ? { gateway: { order: config.gatewayOrder } } : {}),
@@ -200,7 +206,7 @@ export async function generateReply({
         messages: [...messages, ...gathered, { role: "user", content: why === "cut-off" ? LENGTH_CUT_NUDGE : SILENT_TURN_NUDGE }],
         maxOutputTokens: outputReserve,
         abortSignal: signal,
-        timeout: { firstChunkMs: FIRST_CHUNK_MS, chunkMs: CHUNK_GAP_MS },
+        timeout: { firstChunkMs, chunkMs: CHUNK_GAP_MS },
         providerOptions: {
           ...(config?.gatewayOrder ? { gateway: { order: config.gatewayOrder } } : {}),
           ...nimReasoningProviderOptions(config, effort),
@@ -214,6 +220,17 @@ export async function generateReply({
     stream: streamWithFallback(
       attempts,
       (errorText) => !stopped() && (/timeout|timed out|aborted/i.test(errorText) || isFallbackableErrorText(errorText)),
+      {
+        report: (attempt, reason) =>
+          console.warn(
+            `[chat] ${chain[attempt]} failed after ${Date.now() - (startedAt[attempt] ?? Date.now())}ms${needs.length ? ` with ${needs.join("+")}` : ""}:`,
+            reason.slice(0, 300),
+          ),
+        explain: (reason) =>
+          !stopped() && /timeout|timed out/i.test(reason)
+            ? `${getModelById(answered)?.name ?? answered} took too long to answer. Try again, or pick another model.`
+            : undefined,
+      },
     ),
     close: () => mcp.close(),
     answeredBy: () => answered,
@@ -225,6 +242,18 @@ const LENGTH_CUT_NUDGE =
 
 const SILENT_TURN_NUDGE =
   "You finished thinking and using tools but wrote no answer. Answer my last message now from what you gathered above.";
+
+function mediaKinds(messages: ModelMessage[]): ("image" | "video")[] {
+  const kinds = new Set<"image" | "video">();
+  for (const m of messages) {
+    if (m.role !== "user" || !Array.isArray(m.content)) continue;
+    for (const p of m.content as Array<{ type?: string; mediaType?: string }>) {
+      const kind = p.type === "file" ? (p.mediaType ?? "").split("/")[0] : "";
+      if (kind === "image" || kind === "video") kinds.add(kind);
+    }
+  }
+  return [...kinds];
+}
 
 export function cutOffReply(partial: string): ModelMessage[] {
   return [

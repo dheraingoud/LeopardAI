@@ -38,11 +38,12 @@ import {
  * the server default, then any other active text model — each distinct from all
  * already-chosen, image/video models excluded (they don't run through the
  * streamText path the route guards with its own branch). Never returns fewer
- * than 1 id; never exceeds `max`.
+ * than 1 id; never exceeds `max`. With `needs` (the turn carries an image or video),
+ * a fallback must accept every one of those modalities or it is left out.
  */
 export function buildFallbackModelChain(
   requestedId: string,
-  opts: { max: number } = { max: 2 },
+  opts: { max: number; needs?: ("image" | "video")[] } = { max: 2 },
 ): string[] {
   const cap = Math.max(1, Math.floor(opts.max));
   const chain: string[] = [];
@@ -52,6 +53,7 @@ export function buildFallbackModelChain(
     if (!id || seen.has(id) || chain.length >= cap) return;
     const m = getModelById(id);
     if (!m || isImageModel(id) || isVideoModel(id)) return;
+    if (chain.length > 0 && opts.needs?.some((kind) => !(m.supportsVision && (m.visionModalities ?? ["image"]).includes(kind)))) return;
     seen.add(id);
     chain.push(id);
   };

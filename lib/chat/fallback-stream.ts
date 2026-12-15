@@ -1,5 +1,6 @@
 // The chat pipeline's retries: the next model takes over while nothing has reached the user,
-// or continues a reply cut off mid-text, as long as no tool has run in it.
+// or continues a reply cut off mid-text, as long as no tool has run in it. Each failed attempt is reported,
+// and a last attempt that stops on its own can end with an error the user can read.
 
 type Chunk = { type: string; errorText?: string; reason?: string; delta?: string };
 
@@ -8,6 +9,7 @@ const CONTENT = /^(text-delta|reasoning-delta|tool-|source-|file$)/;
 export function streamWithFallback<C extends Chunk>(
   attempts: Array<(partial?: string) => ReadableStream<C>>,
   isRetryable: (errorText: string) => boolean,
+  hooks: { report?: (attempt: number, reason: string) => void; explain?: (reason: string) => string | undefined } = {},
 ): ReadableStream<C> {
   let cancelled = false;
   let active: ReadableStreamDefaultReader<C> | undefined;
@@ -31,15 +33,19 @@ export function streamWithFallback<C extends Chunk>(
           active = attempts[i](partial).getReader();
           let retry = false;
           while (!cancelled) {
-            const { done, value } = await active.read();
-            if (done) break;
+            const read = await active.read();
+            if (read.done) break;
+            let value = read.value;
             const failure = value.type === "error" ? value.errorText : value.type === "abort" ? value.reason : undefined;
+            if (failure !== undefined) hooks.report?.(i, failure);
             if (failure !== undefined && (canContinue(failure) || (!committed && canRetry && isRetryable(failure)))) {
               partial = committed ? text : undefined;
               retry = true;
               await active.cancel().catch(() => {});
               break;
             }
+            const explained = value.type === "abort" && failure !== undefined ? hooks.explain?.(failure) : undefined;
+            if (explained) value = { type: "error", errorText: explained } as C;
             if (value.type.startsWith("tool-")) toolRan = true;
             if (value.type === "text-delta") text += value.delta ?? "";
             if (committed) {
@@ -54,6 +60,7 @@ export function streamWithFallback<C extends Chunk>(
           break;
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
+          hooks.report?.(i, message);
           if (!committed && canRetry && isRetryable(message)) {
             partial = undefined;
             continue;

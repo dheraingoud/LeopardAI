@@ -69,6 +69,7 @@ const ActiveChatContext = createContext<ActiveChatContextValue | null>(null);
 type ToolishPart = { type: string; state?: string; toolCallId?: string; approval?: { id?: string } };
 
 const ERROR_COPY: Array<[RegExp, string]> = [
+  [/took too long to answer/i, "The model took too long to answer — try again or pick another model."],
   [/empty.*(content|response)/i, "The model returned an empty response — try asking again."],
   [/Protocol|stream.*(mismatch|interrupted)|Response body is empty|network/i, "The response stream was interrupted — check your connection and retry."],
   [/daily_token_cap/i, "Daily generation limit reached. Try again tomorrow."],
