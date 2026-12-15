@@ -17,7 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // Forked server-panel rows inside the Leopard modal shell. Each row's dot shows its last real
-// connection check (stored on the row by /api/mcp/check); Test runs a new one.
+// connection check (stored on the row by /api/mcp/check); Test runs a new one. Under a
+// connected server each tool can be turned off or set to run without asking.
 
 type CheckState = "ok" | "failed" | "unchecked" | "checking";
 
@@ -48,6 +49,7 @@ function ServerRow({
   onToggle,
   onRemove,
   onTest,
+  onToolPrefs,
   checking,
 }: {
   server: McpServerRow;
@@ -56,6 +58,7 @@ function ServerRow({
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
   onTest: (id: string) => void;
+  onToolPrefs: (id: string, tool: string, prefs: { enabled?: boolean; autoApprove?: boolean }) => void;
   checking: boolean;
 }) {
   const state = checkState(server, checking);
@@ -105,12 +108,52 @@ function ServerRow({
             )}
           >
             {label}
-            {state === "ok" && server.check?.tools?.length ? (
-              <span className={cn(mono, "block truncate dark:text-[#5a5a5a] light:text-[#9a9a9a]")}>
-                {server.check.tools.map((t) => t.name).join(", ")}
-              </span>
-            ) : null}
           </span>
+          {state === "ok" && server.check?.tools?.length ? (
+            <ul data-slot="mcp-tools" className="flex flex-col">
+              {server.check.tools.map((tool) => {
+                const on = !server.disabledTools?.includes(tool.name);
+                const auto = !!server.autoApproveTools?.includes(tool.name);
+                return (
+                  <li key={tool.name} className="flex items-center gap-1.5">
+                    <span
+                      title={tool.description}
+                      className={cn(mono, "min-w-0 flex-1 truncate", on ? "dark:text-[#a0a0a0] light:text-[#4a4a4a]" : "dark:text-[#505050] light:text-[#a8a8a8] line-through")}
+                    >
+                      {tool.name}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-pressed={on}
+                      aria-label={`Use ${tool.name}`}
+                      onClick={() => onToolPrefs(server._id, tool.name, { enabled: !on })}
+                      className={cn(
+                        "h-6 rounded-md px-2 text-[10px] font-mono uppercase tracking-tight",
+                        on ? "dark:text-[#ffb400] light:text-[#d49600]" : "dark:text-[#666] light:text-[#909090]",
+                      )}
+                    >
+                      {on ? "on" : "off"}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!on}
+                      aria-pressed={auto}
+                      aria-label={`Run ${tool.name} without asking`}
+                      onClick={() => onToolPrefs(server._id, tool.name, { autoApprove: !auto })}
+                      className={cn(
+                        "h-6 w-[72px] rounded-md px-2 text-[10px] font-mono uppercase tracking-tight",
+                        auto ? "dark:text-[#e5e5e5] light:text-[#262626]" : "dark:text-[#666] light:text-[#909090]",
+                      )}
+                    >
+                      {auto ? "no ask" : "ask first"}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
           {server.headerNames.length > 0 && (
             <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#606060] light:text-[#8a8a8a]")}>
               {server.headerNames.map((h) => `${h}: ••••`).join(", ")}
@@ -161,7 +204,7 @@ type Draft = { name: string; transport: McpTransport; url: string; command: stri
 const EMPTY_DRAFT: Draft = { name: "", transport: "http", url: "", command: "" };
 
 function PanelBody() {
-  const { servers, save, setEnabled, remove, test } = useMcpServers();
+  const { servers, save, setEnabled, remove, test, setToolPrefs } = useMcpServers();
   const [testing, setTesting] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | undefined>(undefined);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -326,6 +369,10 @@ function PanelBody() {
                       onToggle={toggleServer}
                       onRemove={(id) => setPendingRemove(id)}
                       onTest={(id) => void testServer(id)}
+                      onToolPrefs={(id, tool, prefs) => {
+                        const row = servers.find((s) => s._id === id);
+                        if (row) void run(() => setToolPrefs(row._id, tool, prefs));
+                      }}
                       checking={testing === s._id}
                     />
                   ))}

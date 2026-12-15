@@ -1,5 +1,6 @@
 // Decides whether a tool call runs, waits for the user, or is refused, from TOOL_APPROVAL_RULES and each tool's risk.
 // Rules are `pattern=allow|ask|deny` entries; any deny wins, then allow, then ask, then the global policy.
+// MCP tools the user set to run without asking are approved unless an operator rule names them.
 import { isLowRiskTool, skipsApproval } from "./catalog";
 
 export type ApprovalMode = "allow" | "ask" | "deny";
@@ -46,6 +47,7 @@ export function resolveApproval(toolName: string, rules: ApprovalRule[], globalP
 export function approvalPolicy(
   onDecision: (toolName: string, decision: string, reason?: string) => void,
   spent: { names: string[]; callIds: Set<string> },
+  autoApprove: string[] = [],
 ) {
   if (process.env.ENABLE_TOOL_APPROVAL === "0") return undefined;
   const rules = parseApprovalRules(process.env.TOOL_APPROVAL_RULES);
@@ -62,6 +64,7 @@ export function approvalPolicy(
     let decision: "approved" | "denied" | "user-approval" =
       result.mode === "allow" ? "approved" : result.mode === "deny" ? "denied" : "user-approval";
     if (isLowRiskTool(name) && rules.length === 0 && result.mode !== "deny") decision = "approved";
+    if (autoApprove.includes(name) && !rules.some((r) => r.pattern.test(name))) decision = "approved";
     onDecision(name, decision, result.reason);
     return decision;
   };

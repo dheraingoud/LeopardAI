@@ -243,6 +243,8 @@ export default defineSchema({
     headers: v.optional(v.record(v.string(), v.string())),
     enabled: v.boolean(),
     check: v.optional(mcpCheck),
+    disabledTools: v.optional(v.array(v.string())),
+    autoApproveTools: v.optional(v.array(v.string())),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

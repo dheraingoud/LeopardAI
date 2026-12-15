@@ -1,6 +1,7 @@
 // The user's MCP servers: owner-scoped by the userId the client or route passes. Header values stay on the server;
 // listMine returns only their names. importLegacy moves the old userPrefs.mcpServers list into this table once.
-// recordCheck keeps the last connection check on the row; any edit clears it.
+// recordCheck keeps the last connection check on the row; any edit clears it. setToolPrefs turns one tool off
+// or lets it run without asking; the route reads both lists through listEnabledForUser.
 import { v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { mcpCheck } from "./schema";
@@ -19,6 +20,8 @@ const row = v.object({
   enabled: v.boolean(),
   updatedAt: v.number(),
   check: v.optional(mcpCheck),
+  disabledTools: v.optional(v.array(v.string())),
+  autoApproveTools: v.optional(v.array(v.string())),
 });
 
 async function byName(ctx: MutationCtx, userId: string, name: string) {
@@ -49,8 +52,8 @@ export const listMine = query({
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt, check }) => ({
-        _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt, check,
+      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt, check, disabledTools, autoApproveTools }) => ({
+        _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt, check, disabledTools, autoApproveTools,
       }));
   },
 });
@@ -144,13 +147,17 @@ export const listEnabledForUser = internalQuery({
     url: v.optional(v.string()),
     command: v.optional(v.string()),
     headers: v.optional(v.record(v.string(), v.string())),
+    disabledTools: v.optional(v.array(v.string())),
+    autoApproveTools: v.optional(v.array(v.string())),
   })),
   handler: async (ctx, { userId }) => {
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
       .filter((r) => r.enabled)
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ name, transport, url, command, headers }) => ({ name, transport, url, command, headers }));
+      .map(({ name, transport, url, command, headers, disabledTools, autoApproveTools }) => ({
+        name, transport, url, command, headers, disabledTools, autoApproveTools,
+      }));
   },
 });
 
@@ -179,6 +186,26 @@ export const recordCheck = internalMutation({
   handler: async (ctx, { userId, id, check }) => {
     await owned(ctx, userId, id);
     await ctx.db.patch(id, { check });
+    return null;
+  },
+});
+
+const toggle = (list: string[] | undefined, tool: string, on: boolean) => {
+  const next = (list ?? []).filter((t) => t !== tool);
+  if (on) next.push(tool);
+  return next.length ? next.sort() : undefined;
+};
+
+export const setToolPrefs = mutation({
+  args: { userId: v.string(), id: v.id("mcpServers"), tool: v.string(), enabled: v.optional(v.boolean()), autoApprove: v.optional(v.boolean()) },
+  returns: v.null(),
+  handler: async (ctx, { userId, id, tool, enabled, autoApprove }) => {
+    const doc = await owned(ctx, userId, id);
+    await ctx.db.patch(id, {
+      ...(enabled === undefined ? {} : { disabledTools: toggle(doc.disabledTools, tool, !enabled) }),
+      ...(autoApprove === undefined ? {} : { autoApproveTools: toggle(doc.autoApproveTools, tool, autoApprove) }),
+      updatedAt: Date.now(),
+    });
     return null;
   },
 });

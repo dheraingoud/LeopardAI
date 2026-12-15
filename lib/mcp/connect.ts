@@ -8,7 +8,10 @@
 //     { name, type: 'stdio', command, args?, env? }.
 //     The user's own servers (the Convex mcpServers table) are passed in by
 //     the chat route and merge in after the env list. They must pass
-//     lib/mcp/safety.ts first: public https only, stdio only when LEOPARD_MCP_LOCAL=1.
+//     lib/mcp/safety.ts first: public https only, stdio only in a local run
+//     (next dev, or LEOPARD_MCP_LOCAL=1). A tool the user turned off
+//     (disabledTools) is never loaded; autoApproveTools come back in
+//     `autoApprove` so the route lets them run without asking.
 //   - Naming: tools surface as `mcp__<server>__<tool>` so approval rules can
 //     scope them wholesale (e.g. TOOL_APPROVAL_RULES="^mcp__=deny") and the
 //     audit trail records which server a tool came from.
@@ -27,14 +30,16 @@ import { createMCPClient, type MCPClient, type ListToolsResult } from "@ai-sdk/m
 import { Experimental_StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
 import { checkConnect } from "./safety";
 
-export type McpServerConfig =
+export type McpServerConfig = (
   | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string> }
-  | { name: string; type: "stdio"; command: string; args?: string[]; env?: Record<string, string> };
+  | { name: string; type: "stdio"; command: string; args?: string[]; env?: Record<string, string> }
+) & { disabledTools?: string[]; autoApproveTools?: string[] };
 
 /** A live MCP session: AI SDK tools (prefixed `mcp__server__tool`) + cleanup. */
 export type McpHandle = {
   tools: Record<string, unknown>;
   toolNames: string[];
+  autoApprove: string[];
   serverNames: string[];
   instructions: string[];
   close(): Promise<void>;
@@ -43,6 +48,7 @@ export type McpHandle = {
 const EMPTY: McpHandle = {
   tools: {},
   toolNames: [],
+  autoApprove: [],
   serverNames: [],
   instructions: [],
   close: async () => {},
@@ -150,6 +156,7 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
   const clients: { name: string; client: MCPClient }[] = [];
   const tools: Record<string, unknown> = {};
   const toolNames: string[] = [];
+  const autoApprove: string[] = [];
   const instructions: string[] = [];
   // P1.1 · cap the total mounted MCP tool count across ALL servers (per-request
   // token economy on NIM — schemas reshot when there's no prompt caching).
@@ -191,7 +198,9 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
         continue;
       }
       const filtered: ListToolsResult = {
-        tools: defs.tools.filter((t) => isMcpToolAllowed(`mcp__${server.name}__${t.name}`, allowlistEnv)),
+        tools: defs.tools.filter(
+          (t) => !server.disabledTools?.includes(t.name) && isMcpToolAllowed(`mcp__${server.name}__${t.name}`, allowlistEnv),
+        ),
       };
       if (!filtered.tools.length) {
         await client.close();
@@ -213,6 +222,7 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
         if (mounted >= budget) break;
         tools[prefixed] = tool;
         toolNames.push(prefixed);
+        if (server.autoApproveTools?.includes(toolName)) autoApprove.push(prefixed);
         mounted += 1;
       }
       if (client.instructions) instructions.push(`[${server.name}] ${client.instructions}`);
@@ -229,6 +239,7 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
   return {
     tools,
     toolNames,
+    autoApprove,
     serverNames: clients.map((c) => c.name),
     instructions,
     close: async () => {

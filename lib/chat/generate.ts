@@ -123,7 +123,7 @@ export async function generateReply({
     callIds: new Set(
       ((continuation ? history.at(-1)?.parts : []) ?? []).map((p) => (p as { toolCallId?: string }).toolCallId ?? ""),
     ),
-  });
+  }, mcp.autoApprove);
   let answered = modelId;
   const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => () => {
     const config = getModelById(attemptId);

@@ -13,9 +13,12 @@ export type McpServerInput = {
 
 export type McpServerView = Omit<McpServerInput, "headers"> & { headerNames?: string[] };
 
-export type McpConnectConfig =
+export type McpToolPrefs = { disabledTools?: string[]; autoApproveTools?: string[] };
+
+export type McpConnectConfig = (
   | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string> }
-  | { name: string; type: "stdio"; command: string; args?: string[] };
+  | { name: string; type: "stdio"; command: string; args?: string[] }
+) & McpToolPrefs;
 
 export const MCP_TRANSPORTS: McpTransport[] = ["http", "sse", "stdio"];
 
@@ -48,12 +51,16 @@ export function splitCommand(cmd: string): { command: string; args: string[] } {
 const joinCommand = (command: string, args: string[]) =>
   [command, ...args].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
 
-export function toConnectConfig(s: McpServerInput): McpConnectConfig {
+export function toConnectConfig(s: McpServerInput & McpToolPrefs): McpConnectConfig {
+  const prefs = {
+    ...(s.disabledTools?.length ? { disabledTools: s.disabledTools } : {}),
+    ...(s.autoApproveTools?.length ? { autoApproveTools: s.autoApproveTools } : {}),
+  };
   if (s.transport === "stdio") {
     const { command, args } = splitCommand(s.command ?? "");
-    return { name: s.name, type: "stdio", command, ...(args.length ? { args } : {}) };
+    return { name: s.name, type: "stdio", command, ...(args.length ? { args } : {}), ...prefs };
   }
-  return { name: s.name, type: s.transport, url: s.url ?? "", ...(s.headers && Object.keys(s.headers).length ? { headers: s.headers } : {}) };
+  return { name: s.name, type: s.transport, url: s.url ?? "", ...(s.headers && Object.keys(s.headers).length ? { headers: s.headers } : {}), ...prefs };
 }
 
 function headersFrom(value: unknown): Record<string, string> | undefined {
