@@ -18,7 +18,7 @@ import { uploadFile } from "@/lib/upload";
 import { isCompositionKey } from "@/lib/is-composition-key";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { getDefaultChatModel, getModelById } from "@/lib/ai/models";
+import { getModelById, rerouteWhenDown } from "@/lib/ai/models";
 import { useModelHealth } from "@/hooks/use-model-health";
 import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { getSkillsSnapshot, subscribeSkills } from "@/lib/skill-store";
@@ -564,8 +564,8 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     setPicked([]);
     setAttachments([]);
     setDraft("");
-    if (modelDown) {
-      const fallback = getDefaultChatModel();
+    const fallback = modelDown ? rerouteWhenDown(currentModelId) : null;
+    if (fallback) {
       const from = getModelById(currentModelId)?.name ?? "That model";
       const to = fallback.name;
       showFallbackNotice({ from, to });

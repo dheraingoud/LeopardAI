@@ -253,6 +253,11 @@ export function getDefaultChatModel(): ChatModel {
   return fromLib ?? models[0];
 }
 
+export function rerouteWhenDown(modelId: string): ChatModel | null {
+  const fallback = getDefaultChatModel();
+  return fallback.id === modelId ? null : fallback;
+}
+
 export function getUtilityModel(): ChatModel {
   const models = getActiveModels();
   const env =
