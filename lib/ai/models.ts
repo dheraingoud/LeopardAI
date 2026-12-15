@@ -146,7 +146,7 @@ function toChatModel(m: ModelCapability): ChatModel {
     visionModalities: m.visionModalities,
     supportsReasoning: m.reasoning.enabled,
     // Per-model supportsTools from MODEL_REGISTRY (verified live via curl probe
-    // 2026-07-06). The route advertises tools whenever ENABLE_ARTIFACTS=1
+    // 2026-07-06). The route always advertises tools
     // regardless; this drives the selector Wrench icon + getCapabilities
     // fallback, so it's accurate per model rather than a blanket false.
     supportsTools: m.supportsTools ?? false,

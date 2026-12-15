@@ -134,8 +134,8 @@ export interface ModelCapability {
    */
   visionModalities?: ("image" | "video")[];
   // NIM tool-calling: the M-series / GLM / DeepSeek / Gemma / Step families all
-  // emit proper OpenAI tool_calls; /api/chat advertises tools whenever
-  // ENABLE_ARTIFACTS=1. Drives the selector Wrench icon + getCapabilities fallback.
+  // emit proper OpenAI tool_calls; /api/chat always advertises tools.
+  // This drives the selector Wrench icon + getCapabilities fallback.
   supportsTools?: boolean;
   /** Hard-coded from the build.nvidia model cards (NIM /v1/models exposes none). */
   contextWindow: number;
