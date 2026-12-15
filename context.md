@@ -238,6 +238,9 @@ git grep -ilE "assistant-ui|@assistant-ui|\baui\b" -- . ':!leopard-ui/LICENSE'
 ```
 That should print nothing.
 
+### Chat header (branch `polish`)
+There is no header bar. The chat title, find, usage, export and share sit in a floating pill at the top right of `components/chat/chat-shell.tsx`, and the transcript in `messages.tsx` starts 4rem down (`pt-16`) so the day divider sits below it. On phones (below Tailwind's `md`, the same breakpoint as `useIsMobile`) the pill moves up into the menu-button row (`max-md:-top-[42px]`), its title is cut shorter, the transcript goes back to `pt-6`, and the find bar opens just under the header.
+
 ### Theme pitfalls
 - `app/globals.css` has `.light [class*="bg-white/..."] { ... !important }` rules that match class substrings. A shadcn variant class such as `dark:*:data-[slot=x]:bg-white/[0.07]` triggers them and paints the wrapper. Use `bg-[rgba(255,255,255,0.07)]` in such classes.
 - `dark:` and `light:` are custom variants (`&:is(.dark *)`, `&:is(.light *)`). Give explicit values for both themes.
@@ -275,7 +278,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 388 passed across 98 files. If `next start` fails with the port in use, an old `next-server` is still holding 3002 and serving the old build; stop it first. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so run the e2e tests against a production server: `npx next build`, then `next start -p 3002` with the same `NODE_OPTIONS` and `MOCK_NIM_URL` as the dev server, then `LEOPARD_URL=http://127.0.0.1:3002 npm test`. The skills.sh tests also need `node tests/mocks/skills-sh-server.mjs` (port 4020) and the app started with `SKILLS_SH_URL=http://127.0.0.1:4020/api/v1 VERCEL_OIDC_TOKEN=test-oidc`; they skip when the mock is not running. Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 390 passed across 99 files. If `next start` fails with the port in use, an old `next-server` is still holding 3002 and serving the old build; stop it first. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so run the e2e tests against a production server: `npx next build`, then `next start -p 3002` with the same `NODE_OPTIONS` and `MOCK_NIM_URL` as the dev server, then `LEOPARD_URL=http://127.0.0.1:3002 npm test`. The skills.sh tests also need `node tests/mocks/skills-sh-server.mjs` (port 4020) and the app started with `SKILLS_SH_URL=http://127.0.0.1:4020/api/v1 VERCEL_OIDC_TOKEN=test-oidc`; they skip when the mock is not running. Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:
@@ -345,6 +348,5 @@ If `main` is pushed before Convex prod is deployed, production chat breaks until
 - Live server-side model fallback and mid-reply continuation (tested with the mock model only).
 - Image generation (dormant; NIM has no image models).
 - Production auth (Clerk is bypassed locally).
-- A floating chat title that overlaps content (looks older than this work).
 - The shadcn moves on `redesign` in a browser, in both themes.
 - Resume with a real Redis (mocked locally).

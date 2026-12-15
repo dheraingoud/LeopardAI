@@ -471,7 +471,7 @@ export function Messages() {
             </div>
           </div>
         )}
-        <div ref={contentRef} className="max-w-3xl mx-auto py-6">
+        <div ref={contentRef} className="max-w-3xl mx-auto pt-16 pb-6 max-md:pt-6">
         {/* serverStreaming (reopened mid-generation): the live mirror patches
             the last bubble's parts; render it as streaming so the caret +
             reasoning panel behave like a live turn. */}

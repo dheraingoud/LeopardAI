@@ -272,8 +272,8 @@ export function ChatShell() {
       <SessionExpiryToast />
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* No header bar — floating pill, top-right (operator 2026-09-04). */}
-        <div className="absolute top-3 right-4 z-30 flex items-center gap-1 rounded-full border px-2 py-1 dark:border-white/[0.08] dark:bg-black/60 light:border-black/[0.08] light:bg-white/70 backdrop-blur-xl">
-          <span className="max-w-[220px] truncate pl-1.5 pr-1 text-xs font-body dark:text-[#d4d4d4] light:text-[#404040]">
+        <div className="absolute top-3 right-4 max-md:-top-[42px] max-md:right-3 z-30 flex items-center gap-1 rounded-full border px-2 py-1 dark:border-white/[0.08] dark:bg-black/60 light:border-black/[0.08] light:bg-white/70 backdrop-blur-xl">
+          <span className="max-w-[220px] max-md:max-w-[140px] truncate pl-1.5 pr-1 text-xs font-body dark:text-[#d4d4d4] light:text-[#404040]">
             {chatMeta.title === "New Chat" ? "Start a conversation" : chatMeta.title}
           </span>
           <ConnectionDot />
@@ -308,7 +308,7 @@ export function ChatShell() {
         </div>
 
         {findOpen && (
-          <div className="absolute right-4 top-16 z-30">
+          <div className="absolute right-4 top-16 max-md:top-2 max-md:right-3 z-30">
             <ConversationSearch
               query={findQuery}
               hits={findHits}
