@@ -14,6 +14,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -406,6 +407,8 @@ function PreShell({
   const [copied, setCopied] = useState(false);
   const runnable = RUNNABLE.has(lang.toLowerCase());
   const { state: runState, run, reset: resetRun } = useRunCode();
+  const lineCount = copyText.replace(/\n$/, "").split("\n").length;
+  const numbered = lineCount >= 4;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(copyText).then(() => {
@@ -467,9 +470,11 @@ function PreShell({
       <div
         className={cn(
           "cb-body",
+          numbered && "cb-numbered",
           collapsed && "cb-collapsed",
           longBlock && !expanded && !collapsed && "cb-gated",
         )}
+        style={numbered ? ({ "--cb-gutter": `${String(lineCount).length}ch` } as CSSProperties) : undefined}
       >
         {children}
       </div>
@@ -497,7 +502,11 @@ function CodeBody({
     return (
       <div className="cb-plain">
         <pre>
-          <code>{text}</code>
+          <code>
+            {text.replace(/\n$/, "").split("\n").map((line, i) => (
+              <span className="line" key={i}>{line}</span>
+            ))}
+          </code>
         </pre>
       </div>
     );

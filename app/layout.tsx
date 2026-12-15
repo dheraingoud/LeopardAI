@@ -14,6 +14,7 @@ import {
   Bricolage_Grotesque,
   Geist,
   Geist_Mono,
+  IBM_Plex_Mono,
   Instrument_Sans,
 } from "next/font/google";
 import "./globals.css";
@@ -47,6 +48,14 @@ const fontGeistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400"],
   variable: "--font-geist-mono",
+  display: "swap",
+});
+
+const fontCode = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-code",
   display: "swap",
 });
 
@@ -99,7 +108,7 @@ export default async function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full antialiased ${theme} ${fontGeist.variable} ${fontGeistMono.variable} ${fontSans.variable} ${fontHeading.variable}`}
+      className={`h-full antialiased ${theme} ${fontGeist.variable} ${fontGeistMono.variable} ${fontCode.variable} ${fontSans.variable} ${fontHeading.variable}`}
       style={{ colorScheme: theme }}
       data-scroll-behavior="smooth"
     >

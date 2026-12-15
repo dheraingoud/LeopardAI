@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createHighlighter, type Highlighter } from "shiki";
+import { leopardDay, leopardNight } from "./code-themes";
 
-// Shared shiki singleton (dual-theme, light-dark driven by global CSS) plus the
+// Shared shiki singleton (Leopard night/day themes, light-dark driven by global CSS) plus the
 // settled-only highlight hook. streaming-text.tsx re-bases on this.
 const SHIKI_LANGS = [
   "plaintext", "javascript", "typescript", "tsx", "jsx", "json", "jsonc",
@@ -17,7 +18,7 @@ let hlPromise: Promise<Highlighter> | null = null;
 function getHighlighter(): Promise<Highlighter> {
   if (!hlPromise) {
     hlPromise = createHighlighter({
-      themes: ["github-dark-default", "github-light-default"],
+      themes: [leopardNight, leopardDay],
       langs: SHIKI_LANGS,
     });
   }
@@ -27,7 +28,7 @@ function getHighlighter(): Promise<Highlighter> {
 function highlight(hl: Highlighter, lang: string, code: string): string | null {
   const opts = {
     lang: lang || "plaintext",
-    themes: { dark: "github-dark-default", light: "github-light-default" },
+    themes: { dark: "leopard-night", light: "leopard-day" },
     defaultColor: false,
   } as const;
   try {

@@ -123,6 +123,13 @@
   --border: rgba(0, 0, 0, 0.1);
   --input: rgba(0, 0, 0, 0.1);
   --ring: #d49600;
+  --code-surface: #f3ecdb;
+  --code-header: #ebe1c8;
+  --code-border: rgba(120, 85, 20, 0.18);
+  --code-fg: #2c2418;
+  --code-muted: #6f6149;
+  --code-gutter: #a8977a;
+  --code-hover: rgba(164, 95, 0, 0.09);
   --sidebar: #f7f1e3;
   --sidebar-foreground: #171717;
   --sidebar-primary: #d49600;
@@ -197,6 +204,13 @@
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.12);
   --ring: #ffb400;
+  --code-surface: #17130d;
+  --code-header: #1d1811;
+  --code-border: rgba(244, 174, 69, 0.13);
+  --code-fg: #e9dfcb;
+  --code-muted: #978870;
+  --code-gutter: #5d5242;
+  --code-hover: rgba(244, 174, 69, 0.1);
   --chart-1: #ffb400;
   --chart-2: #ff8c00;
   --chart-3: #e67300;
@@ -1080,9 +1094,9 @@ pre code {
   padding: 0 !important;
   margin: 0 !important;
   border: 0;
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-code) !important;
   font-size: 13px !important;
-  line-height: 1.6 !important;
+  line-height: 1.65 !important;
   white-space: pre !important;
 }
 .markdown-body .shiki span {
@@ -1091,6 +1105,11 @@ pre code {
 }
 .markdown-body .shiki .line {
   display: block;
+}
+.markdown-body .shiki > code {
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
 }
 /* Blank lines in code blocks collapse to half-height — the full line-height
    on an empty .line reads as a gap (user report 2026-10-13: "one-line gaps"). */
@@ -1104,44 +1123,35 @@ pre code {
 }
 
 /* code-block chrome wrapping every fenced block (PreShell).
-   Redesigned 2026-10-13: neutral surface (no amber stain), sharper radius,
-   stronger header/body separation, line numbers, terminal-style output. */
+   Redesigned 2026-12-16: a warm umber (dark) or vellum (light) surface from
+   the --code-* tokens instead of a near-black panel, IBM Plex Mono with italic
+   comments, Leopard's own syntax themes (primitives/code-themes.ts) and a
+   line-number gutter on blocks of four lines or more. */
 .markdown-body .cb-shell {
   position: relative;
-  margin: 0.75rem 0;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: #111113;
+  margin: 0.875rem 0;
+  border-radius: 10px;
+  border: 1px solid var(--code-border);
+  background: var(--code-surface);
+  color: var(--code-fg);
   overflow: hidden;
-  font-family: var(--font-mono);
-}
-.light .markdown-body .cb-shell {
-  border-color: rgba(0, 0, 0, 0.09);
-  background: #fafafa;
+  font-family: var(--font-code);
 }
 .markdown-body .cb-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 12px;
-  font-size: 11px;
+  padding: 6px 8px 6px 14px;
+  font-size: 12px;
   line-height: 1;
-  letter-spacing: 0.03em;
-  color: #787878;
-  background: rgba(255, 255, 255, 0.035);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-.light .markdown-body .cb-header {
-  color: #5a5a5a;
-  background: rgba(0, 0, 0, 0.03);
-  border-bottom-color: rgba(0, 0, 0, 0.07);
+  color: var(--code-muted);
+  background: var(--code-header);
+  border-bottom: 1px solid var(--code-border);
 }
 .markdown-body .cb-badge {
-  text-transform: lowercase;
-  letter-spacing: 0.04em;
   font-weight: 500;
-  opacity: 0.7;
+  font-style: italic;
 }
 .markdown-body .cb-btns {
   display: flex;
@@ -1152,9 +1162,9 @@ pre code {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px;
+  padding: 5px 7px;
   border-radius: 6px;
-  color: #787878;
+  color: var(--code-muted);
   cursor: pointer;
   background: transparent;
   border: 0;
@@ -1162,15 +1172,12 @@ pre code {
   transition: background 0.15s, color 0.15s;
 }
 .markdown-body .cb-btn:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: #e5e5e5;
+  background: var(--code-hover);
+  color: var(--code-fg);
 }
-.light .markdown-body .cb-btn {
-  color: #5a5a5a;
-}
-.light .markdown-body .cb-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: #171717;
+.markdown-body .cb-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 /* Run button: filled accent pill, not a ghost — the only colored element in
    the header. Signals "this code is executable." */
@@ -1194,8 +1201,9 @@ pre code {
   color: #6b4400;
 }
 .markdown-body .cb-body {
-  padding: 12px 14px;
+  padding: 14px 16px 14px 16px;
   overflow-x: auto;
+  counter-reset: cb-line;
 }
 .markdown-body .cb-collapsed {
   padding: 0;
@@ -1210,11 +1218,11 @@ pre code {
 }
 .markdown-body .cb-plain {
   margin: 0 !important;
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-code) !important;
   font-size: 13px !important;
-  line-height: 1.6 !important;
+  line-height: 1.65 !important;
   white-space: pre !important;
-  color: #d5d5d5;
+  color: var(--code-fg);
   background: transparent;
 }
 .markdown-body .cb-plain code {
@@ -1222,8 +1230,32 @@ pre code {
   background: transparent;
   color: inherit;
 }
-.light .markdown-body .cb-plain {
-  color: #1a1a1a;
+.markdown-body .cb-plain .line {
+  display: block;
+}
+.markdown-body .cb-plain .line:empty {
+  min-height: 0.5em;
+  line-height: 0.5;
+}
+.markdown-body .cb-numbered {
+  padding-left: 10px;
+}
+.markdown-body .cb-numbered .line {
+  counter-increment: cb-line;
+}
+.markdown-body .cb-numbered .line::before {
+  content: counter(cb-line);
+  display: inline-block;
+  width: var(--cb-gutter, 2ch);
+  margin-right: 18px;
+  text-align: right;
+  color: var(--code-gutter);
+  font-style: normal;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.markdown-body .cb-numbered .line:empty::before {
+  content: none;
 }
 .markdown-body .cb-mermaid {
   display: flex;
