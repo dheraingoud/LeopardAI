@@ -42,6 +42,7 @@ import { ReviewableDiff, type DiffHunk, type HunkDecision } from "./reviewable-d
 import { useShikiHtml } from "./primitives/shiki-highlighter";
 import { tailBoundedRemend } from "@/lib/remend";
 import { useSmoothReveal } from "./use-smooth-reveal";
+import { loadMermaid, purgeMermaidErrors, renderMermaid } from "./mermaid-render";
 
 function sanitizeSvg(code: string): string {
   if (typeof window === "undefined") return "";
@@ -797,85 +798,6 @@ function FlowBlock({ code }: { code: string }) {
   );
 }
 
-// Shared mermaid import — one promise for the whole session. Without this the
-// 250ms-debounced render paid a fresh dynamic-import round trip per attempt
-// and the first diagram appeared seconds late (operator 2026-09-04).
-let mermaidPromise: Promise<typeof import("mermaid")> | null = null;
-const loadMermaid = () => (mermaidPromise ??= import("mermaid"));
-
-// Mermaid appends its "Syntax error in text" bomb graphic to <body> on every
-// failed parse — one per attempt, including salvage retries (`d<id>`,
-// `d<id>-salvageN`). Remove all of them for a given render id, plus any
-// orphaned error element still floating under <body>.
-function purgeMermaidErrors(id: string) {
-  if (typeof document === "undefined") return;
-  document
-    .querySelectorAll(
-      `#${id}, #d${id}, [id^="d${id}-salvage"], body > div[aria-roledescription="error"], body > .mermaid[aria-roledescription="error"]`,
-    )
-    .forEach((n) => n.remove());
-}
-
-// Salvage pass: models often stream a valid diagram followed by a broken tail
-// line (e.g. a `class a,b,c` with no className). If the full source fails,
-// drop trailing lines until it parses — a slightly-less-decorated diagram beats
-// "couldn't be rendered" for an otherwise-good flowchart.
-async function renderMermaid(
-  id: string,
-  code: string,
-  dark: boolean,
-): Promise<string> {
-  // Import + render can BOTH hang/fail (a 404 on the mermaid chunk after a
-  // dev build swap left cards on "rendering diagram…" forever, audit
-  // 2026-10-09 RCA). Bound the whole thing; failure → softfail path.
-  const mermaid = (await Promise.race([
-    loadMermaid(),
-    new Promise<never>((_, rej) =>
-      setTimeout(() => rej(new Error("mermaid import/render timeout")), 10_000),
-    ),
-  ])).default;
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: "base",
-    securityLevel: "loose",
-    themeVariables: dark ? MERMAID_DARK : MERMAID_LIGHT,
-    flowchart: {
-      curve: "basis",
-      htmlLabels: false,
-      padding: 12,
-      nodeSpacing: 36,
-      rankSpacing: 44,
-    },
-    fontFamily: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
-  });
-  try {
-    // Mermaid renders model TEXT into its own SVG — the <style> block is
-    // mermaid's theme, not model-supplied markup, so it must NOT go through
-    // the style-stripping svg-fence sanitizer (that stripped the theme and
-    // the diagram rendered as black boxes, 2026-10-11 regression).
-    return (await mermaid.render(id, code)).svg;
-  } catch (err) {
-    // Only worth retrying when there's something to drop.
-    // Salvage: drop trailing lines one at a time until the diagram parses
-    // (models often stream a valid chart + a broken tail like a classless
-    // `class a,b,c` line). Cap at 5 drops so we don't eat the diagram.
-    let trimmed = code;
-    for (let drop = 0; drop < 5; drop++) {
-      const lines = trimmed.split("\n");
-      if (lines.length <= 3) break;
-      trimmed = lines.slice(0, -1).join("\n").trimEnd();
-      if (!trimmed) break;
-      try {
-        return (await mermaid.render(`${id}-salvage${drop}`, trimmed)).svg;
-      } catch {
-        /* try one line shorter */
-      }
-    }
-    console.warn("[mermaid] render failed:", (err as Error)?.message?.slice(0, 200), "\ncode:", code.slice(0, 400));
-    throw err;
-  }
-}
-
 function MermaidBlock({ code, streaming }: { code: string; streaming: boolean }) {
   const rawId = useId();
   const id = `mmd-${rawId.replace(/[^a-zA-Z0-9-]/g, "")}`;
@@ -1098,51 +1020,3 @@ function SettledReviewableDiff({
     />
   );
 }
-
-const MERMAID_BASE: Record<string, string> = {
-  fontSize: "15px",
-};
-const MERMAID_DARK: Record<string, string> = {
-  ...MERMAID_BASE,
-  primaryColor: "#7c2d12",
-  primaryTextColor: "#ffedd5",
-  primaryBorderColor: "#f59e0b",
-  lineColor: "#f59e0b",
-  secondaryColor: "#3f3f46",
-  secondaryTextColor: "#fafafa",
-  tertiaryColor: "#166534",
-  tertiaryTextColor: "#dcfce7",
-  textColor: "#e4e4e7",
-  clusterBkg: "#18181b",
-  clusterBorder: "#52525b",
-  actorBkg: "#27272a",
-  actorBorder: "#f59e0b",
-  actorTextColor: "#fafafa",
-  actorLineColor: "#71717a",
-  noteBkgColor: "#78350f",
-  noteTextColor: "#fef3c7",
-  noteBorderColor: "#f59e0b",
-  edgeLabelBackground: "#18181b",
-};
-const MERMAID_LIGHT: Record<string, string> = {
-  ...MERMAID_BASE,
-  primaryColor: "#fde68a",
-  primaryTextColor: "#7c2d12",
-  primaryBorderColor: "#d97706",
-  lineColor: "#b45309",
-  secondaryColor: "#e5e7eb",
-  secondaryTextColor: "#111827",
-  tertiaryColor: "#bbf7d0",
-  tertiaryTextColor: "#14532d",
-  textColor: "#1f2937",
-  clusterBkg: "#fffaf0",
-  clusterBorder: "#d6c6a3",
-  actorBkg: "#ffffff",
-  actorBorder: "#d97706",
-  actorTextColor: "#111827",
-  actorLineColor: "#9ca3af",
-  noteBkgColor: "#fef3c7",
-  noteTextColor: "#78350f",
-  noteBorderColor: "#d97706",
-  edgeLabelBackground: "#fffaf0",
-};

@@ -17,10 +17,11 @@ import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { purgeMermaidErrors, renderMermaid } from "./mermaid-render";
 
 // Mermaid diagram element. beautiful-mermaid is
-// not a Leopard dependency, so rendering re-bases on Leopard's own mermaid
-// pipeline (the dynamic-import + theme approach from streaming-text.tsx). The
+// not a Leopard dependency, so rendering uses Leopard's own mermaid
+// pipeline (the shared import, theme and render in ./mermaid-render). The
 // exported API is unchanged: MermaidDiagram { code, className, streaming } and
 // MermaidZoom. The CSP style-extraction (MermaidSvg) from the source is dropped
 // because mermaid (not beautiful-mermaid) already scopes its styles.
@@ -49,111 +50,6 @@ const isIncompleteDiagram = (code: string, svg: string) => {
   );
 };
 
-// --- Leopard mermaid pipeline (from streaming-text.tsx) ---
-let mermaidPromise: Promise<typeof import("mermaid")> | null = null;
-const loadMermaid = () => (mermaidPromise ??= import("mermaid"));
-
-function purgeMermaidErrors(id: string) {
-  if (typeof document === "undefined") return;
-  document
-    .querySelectorAll(
-      `#${id}, #d${id}, [id^="d${id}-salvage"], body > div[aria-roledescription="error"], body > .mermaid[aria-roledescription="error"]`,
-    )
-    .forEach((n) => n.remove());
-}
-
-async function renderMermaid(
-  id: string,
-  code: string,
-  dark: boolean,
-): Promise<string> {
-  const mermaid = (
-    await Promise.race([
-      loadMermaid(),
-      new Promise<never>((_, rej) =>
-        setTimeout(() => rej(new Error("mermaid import/render timeout")), 10_000),
-      ),
-    ])
-  ).default;
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: "base",
-    securityLevel: "loose",
-    themeVariables: dark ? MERMAID_DARK : MERMAID_LIGHT,
-    flowchart: {
-      curve: "basis",
-      htmlLabels: false,
-      padding: 12,
-      nodeSpacing: 36,
-      rankSpacing: 44,
-    },
-    fontFamily: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
-  });
-  try {
-    return (await mermaid.render(id, code)).svg;
-  } catch (err) {
-    let trimmed = code;
-    for (let drop = 0; drop < 5; drop++) {
-      const lines = trimmed.split("\n");
-      if (lines.length <= 3) break;
-      trimmed = lines.slice(0, -1).join("\n").trimEnd();
-      if (!trimmed) break;
-      try {
-        return (await mermaid.render(`${id}-salvage${drop}`, trimmed)).svg;
-      } catch {
-        /* try one line shorter */
-      }
-    }
-    throw err;
-  }
-}
-
-const MERMAID_BASE: Record<string, string> = { fontSize: "15px" };
-const MERMAID_DARK: Record<string, string> = {
-  ...MERMAID_BASE,
-  primaryColor: "#7c2d12",
-  primaryTextColor: "#ffedd5",
-  primaryBorderColor: "#f59e0b",
-  lineColor: "#f59e0b",
-  secondaryColor: "#3f3f46",
-  secondaryTextColor: "#fafafa",
-  tertiaryColor: "#166534",
-  tertiaryTextColor: "#dcfce7",
-  textColor: "#e4e4e7",
-  clusterBkg: "#18181b",
-  clusterBorder: "#52525b",
-  actorBkg: "#27272a",
-  actorBorder: "#f59e0b",
-  actorTextColor: "#fafafa",
-  actorLineColor: "#71717a",
-  noteBkgColor: "#78350f",
-  noteTextColor: "#fef3c7",
-  noteBorderColor: "#f59e0b",
-  edgeLabelBackground: "#18181b",
-};
-const MERMAID_LIGHT: Record<string, string> = {
-  ...MERMAID_BASE,
-  primaryColor: "#fde68a",
-  primaryTextColor: "#7c2d12",
-  primaryBorderColor: "#d97706",
-  lineColor: "#b45309",
-  secondaryColor: "#e5e7eb",
-  secondaryTextColor: "#111827",
-  tertiaryColor: "#bbf7d0",
-  tertiaryTextColor: "#14532d",
-  textColor: "#1f2937",
-  clusterBkg: "#fffaf0",
-  clusterBorder: "#d6c6a3",
-  actorBkg: "#ffffff",
-  actorBorder: "#d97706",
-  actorTextColor: "#111827",
-  actorLineColor: "#9ca3af",
-  noteBkgColor: "#fef3c7",
-  noteTextColor: "#78350f",
-  noteBorderColor: "#d97706",
-  edgeLabelBackground: "#fffaf0",
-};
-// --- end Leopard mermaid pipeline ---
 
 type MermaidSvgProps = Omit<
   ComponentProps<"div">,
