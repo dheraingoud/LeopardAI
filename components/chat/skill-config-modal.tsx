@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { SkillConfig } from "@/lib/skill-config";
-import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { skillSlug, type SkillConfig } from "@/lib/skill-config";
+import { parseSkillFile, userSkillFrom } from "@/lib/skills/format";
 import {
   subscribeSkills,
   getSkillsSnapshot,
@@ -18,6 +20,7 @@ import {
   deleteUserSkill,
   updateSkillBody,
   resetSkillOverride,
+  skillErrorMessage,
 } from "@/lib/skill-store";
 import { useSyncExternalStore } from "react";
 
@@ -41,9 +44,13 @@ export function SkillConfigModal({ open, onClose }: Props) {
   const [body, setBody] = useState("");
   const [filename, setFilename] = useState<string | undefined>(undefined);
   const [formOpen, setFormOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const canSave = name.trim().length > 0 && body.trim().length > 0;
+  const preview = canSave ? userSkillFrom(name.trim(), body.trim()) : null;
+  const builtin = skills.filter((s) => s.permanent);
+  const mine = skills.filter((s) => !s.permanent);
 
   const resetForm = () => {
     setName("");
@@ -51,10 +58,11 @@ export function SkillConfigModal({ open, onClose }: Props) {
     setFilename(undefined);
   };
 
-  const failed = (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not save the skill");
+  const failed = (err: unknown) => setError(skillErrorMessage(err));
 
   const addSkill = async () => {
     if (!canSave) return;
+    setError(null);
     try {
       await addUserSkill(name.trim(), body.trim());
       resetForm();
@@ -67,6 +75,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
   const toggleSkill = (id: string) => {
     const target = skills.find((s) => s.id === id);
     if (!target) return;
+    setError(null);
     setSkillEnabled(id, !target.enabled).catch(failed);
   };
 
@@ -81,7 +90,9 @@ export function SkillConfigModal({ open, onClose }: Props) {
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result ?? "");
-      if (!name.trim()) setName(f.name.replace(/\.[^.]+$/, ""));
+      const parsed = parseSkillFile(text);
+      if (parsed.ok) setName(parsed.skill.title);
+      else if (!name.trim()) setName(f.name.replace(/\.[^.]+$/, ""));
       setBody(text);
       setFilename(f.name);
       if (fileRef.current) fileRef.current.value = "";
@@ -129,27 +140,35 @@ export function SkillConfigModal({ open, onClose }: Props) {
 
             {/* Body */}
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
-              {skills.length === 0 ? (
-                <div className="py-16 text-center">
-                  <p className="text-[13px] dark:text-[#737373] light:text-[#808080]">
-                    No skills yet.
-                  </p>
-                  <p className="mt-1 text-[11px] font-mono dark:text-[#505050] light:text-[#a8a8a8]">
-                    Add one so the model can follow it on demand.
-                  </p>
-                </div>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {skills.map((s) => (
-                    <SkillRow
-                      key={s.id}
-                      skill={s}
-                      onToggle={toggleSkill}
-                      onRemove={removeSkill}
-                    />
-                  ))}
-                </ul>
+              {error && (
+                <Alert variant="destructive" className="mb-3 dark:bg-red-500/[0.06] light:bg-red-500/[0.05] dark:border-red-500/30 light:border-red-500/30">
+                  <AlertDescription className="text-[12px]">{error}</AlertDescription>
+                </Alert>
               )}
+              {builtin.length > 0 && (
+                <section className="mb-4">
+                  <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">Built-in</p>
+                  <ul className="flex flex-col gap-2">
+                    {builtin.map((s) => (
+                      <SkillRow key={s.id} skill={s} onToggle={toggleSkill} onRemove={removeSkill} />
+                    ))}
+                  </ul>
+                </section>
+              )}
+              <section>
+                <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">Your skills</p>
+                {mine.length === 0 ? (
+                  <p className="rounded-xl border border-dashed px-3.5 py-4 text-[12px] dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#737373] light:text-[#808080]">
+                    None yet. Add one by typing it, pasting a SKILL.md or loading a file.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {mine.map((s) => (
+                      <SkillRow key={s.id} skill={s} onToggle={toggleSkill} onRemove={removeSkill} />
+                    ))}
+                  </ul>
+                )}
+              </section>
 
               <AnimatePresence initial={false}>
                 {formOpen && (
@@ -182,12 +201,20 @@ export function SkillConfigModal({ open, onClose }: Props) {
                         <Upload className="h-3 w-3" />
                         {filename ? `loaded ${filename}` : "load from file"}
                       </Button>
+                      {preview && (
+                        <p data-slot="skill-preview" className="mt-2 text-[11px] dark:text-[#8a8a8a] light:text-[#707070]">
+                          Saves as <span className="font-mono dark:text-[#ffb400] light:text-[#d49600]">/{preview.name}</span>
+                          {" · "}
+                          <span className="line-clamp-2 inline">{preview.description}</span>
+                        </p>
+                      )}
 
                       <div className="mt-3 flex items-center justify-end gap-2">
                         <Button
                           variant="ghost"
                           onClick={() => {
                             setFormOpen(false);
+                            setError(null);
                             resetForm();
                           }}
                           className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black transition-colors"
@@ -279,7 +306,7 @@ function SkillRow({
           : "dark:border-white/[0.04] light:border-black/[0.04] dark:bg-black/20 light:bg-black/[0.01]",
       )}
     >
-      <div className="flex items-center gap-3 px-3.5 py-3">
+      <div className="flex items-start gap-3 px-3.5 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
@@ -298,11 +325,6 @@ function SkillRow({
             >
               {skill.name}
             </p>
-            {skill.permanent && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wide dark:text-[#ffb400]/[0.85] light:text-[#d49600] dark:bg-[#ffb400]/[0.08] light:bg-[#d49600]/[0.1]">
-                permanent
-              </span>
-            )}
             {skill.overridden && (
               <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wide dark:text-[#7ecbff]/[0.9] light:text-[#0070f3] dark:bg-[#7ecbff]/[0.08] light:bg-[#0070f3]/[0.1]">
                 edited
@@ -310,8 +332,13 @@ function SkillRow({
             )}
           </div>
           <p className="mt-0.5 pl-3.5 text-[10.5px] font-mono truncate dark:text-[#5a5a5a] light:text-[#999999]">
-            {skill.filename ?? `/${skill.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
+            /{skillSlug(skill)}
           </p>
+          {skill.description && (
+            <p className="mt-1 pl-3.5 text-[11.5px] line-clamp-2 dark:text-[#8a8a8a] light:text-[#707070]">
+              {skill.description}
+            </p>
+          )}
         </div>
         <Button
           variant="ghost"
@@ -331,20 +358,12 @@ function SkillRow({
         >
           edit
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onToggle(skill.id)}
-          title={skill.enabled ? "Disable" : "Enable"}
-          className={cn(
-            "h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors",
-            skill.enabled
-              ? "dark:text-[#ffb400] light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.08] hover:light:bg-[#d49600]/[0.08]"
-              : "dark:text-[#666666] light:text-[#909090] hover:dark:text-white hover:light:text-black",
-          )}
-        >
-          {skill.enabled ? "on" : "off"}
-        </Button>
+        <Switch
+          checked={skill.enabled}
+          onCheckedChange={() => onToggle(skill.id)}
+          aria-label={`${skill.enabled ? "Turn off" : "Turn on"} ${skill.name}`}
+          className="data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.12] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white"
+        />
         {!skill.permanent && (
           <Button
             variant="ghost"

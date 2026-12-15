@@ -24,7 +24,7 @@ import {
   type SkillConfig,
   type UserSkillRow,
 } from "@/lib/skill-config";
-import { userSkillFrom, type UserSkillInput } from "@/lib/skills/format";
+import { parseSkillFile, userSkillFrom, type UserSkillInput } from "@/lib/skills/format";
 
 export type SkillsWriter = {
   save: (skill: UserSkillInput) => Promise<unknown> | void;
@@ -95,7 +95,21 @@ function userRow(id: string): UserSkillRow | undefined {
 
 /** Add a skill from a title and pasted text (a SKILL.md keeps its own name). */
 export async function addUserSkill(title: string, text: string): Promise<void> {
-  await writer?.save(userSkillFrom(title, text));
+  const parsed = parseSkillFile(text);
+  if (!parsed.ok && text.trimStart().startsWith("---")) {
+    throw new Error(`This looks like a SKILL.md, but ${parsed.error.charAt(0).toLowerCase()}${parsed.error.slice(1)}`);
+  }
+  const skill = userSkillFrom(title, text);
+  if (userRows.some((s) => s.name === skill.name)) {
+    throw new Error(`You already have a skill called /${skill.name}. Edit that one or pick another name.`);
+  }
+  await writer?.save(skill);
+}
+
+/** A save error as the user should read it: the Convex request wrapper removed. */
+export function skillErrorMessage(err: unknown): string {
+  if (!(err instanceof Error)) return "Could not save the skill.";
+  return err.message.match(/Uncaught Error: (.+)/)?.[1]?.trim() ?? err.message;
 }
 
 /** Switch any skill on or off: library toggles live in prefs, user skills in Convex. */
