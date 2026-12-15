@@ -85,8 +85,7 @@ import { LeopardGenerativeUI } from "./leopard/generative-ui/renderer";
 import { generativeUiNode } from "@/lib/ai/generative-ui-tree";
 import { liveSpec } from "@/lib/ai/surface-patch";
 import { getActiveModels } from "@/lib/ai/models";
-import { documentCardStatus, rendersAskUserChip, selectRenderableToolParts } from "@/lib/chat/tool-parts";
-import { HUNG_APPROVAL_ERROR } from "@/lib/ai/tool-part-state";
+import { HUNG_APPROVAL_ERROR, documentCardStatus, rendersAskUserChip, selectRenderableToolParts } from "@/lib/tools/parts";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Φ7 (action buttons). All "real" — wiring goes to the chat SDK + persistence,

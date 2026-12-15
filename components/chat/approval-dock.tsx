@@ -6,7 +6,7 @@ import { useActiveChat } from "@/hooks/use-active-chat";
 import { ApprovalCard } from "./leopard/approval-card";
 import { AskUserFlow } from "./leopard/ask-user-card";
 import { PermissionGrant } from "./leopard/permission-grant";
-import type { PendingApprovalGate } from "@/lib/ai/approval-gates";
+import type { PendingApprovalGate } from "@/lib/tools/parts";
 
 /**
  * ApprovalDock — while tool calls await user approval, the composer zone

@@ -21,7 +21,7 @@ import {
 } from "@/lib/chat/db";
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
-import { spentTools } from "./tool-parts";
+import { spentTools } from "@/lib/tools/parts";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
 import { getTextFromUIMessage } from "./title";
 import { approvalPolicy } from "@/lib/tools/approval";

@@ -15,7 +15,7 @@ import { getMessageText } from "./message";
 import { Messages } from "./messages";
 import { Composer } from "./leopard/composer";
 import { ApprovalDock } from "./approval-dock";
-import { approvalGatesFromParts } from "@/lib/ai/approval-gates";
+import { approvalGatesFromParts } from "@/lib/tools/parts";
 import { ArtifactPanel } from "./artifact-panel";
 import { GenerationLoader } from "./leopard/loading-state";
 import { ConversationSearch, type SearchHit } from "./leopard/conversation-search";
