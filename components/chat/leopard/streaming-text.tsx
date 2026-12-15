@@ -2,7 +2,7 @@
 
 // Leopard StreamingText — fork of the kit streaming/markdown renderer, merged
 // with leopard's full pipeline: shiki dual-theme highlighting (settled blocks
-// only), mermaid (live, debounced, natural-size), KaTeX math (settled only),
+// only), mermaid (live while streaming, natural-size), KaTeX math (settled only),
 // DOMPurify'd svg fences, fence-aware block memoization, 48ms streaming
 // throttle, amber tail + single caret. Owns NO scroll logic (messages.tsx).
 
@@ -42,7 +42,7 @@ import { ReviewableDiff, type DiffHunk, type HunkDecision } from "./reviewable-d
 import { useShikiHtml } from "./primitives/shiki-highlighter";
 import { tailBoundedRemend } from "@/lib/remend";
 import { useSmoothReveal } from "./use-smooth-reveal";
-import { loadMermaid, purgeMermaidErrors, renderMermaid } from "./mermaid-render";
+import { liveMermaidSource, loadMermaid, purgeMermaidErrors, queueMermaidRender } from "./mermaid-render";
 
 function sanitizeSvg(code: string): string {
   if (typeof window === "undefined") return "";
@@ -680,7 +680,7 @@ function SvgBlock({ code }: { code: string }) {
   );
 }
 
-// Mermaid: live render with 250ms debounce; partial code keeps the last good
+// Mermaid: live render from finished lines while streaming; partial code keeps the last good
 // SVG; failed FINAL code shows a quiet "view source" fallback; error graphics
 // mermaid appends to <body> are purged; wide diagrams render at natural size
 // in a horizontal scroll container.
@@ -798,6 +798,8 @@ function FlowBlock({ code }: { code: string }) {
   );
 }
 
+const LIVE_GAP_MS = 300;
+
 function MermaidBlock({ code, streaming }: { code: string; streaming: boolean }) {
   const rawId = useId();
   const id = `mmd-${rawId.replace(/[^a-zA-Z0-9-]/g, "")}`;
@@ -810,6 +812,22 @@ function MermaidBlock({ code, streaming }: { code: string; streaming: boolean })
   // Keep the last good SVG across a failed re-render — mid-stream a broken
   // partial must never blank an already-drawn diagram.
   const lastGoodRef = useRef<string | null>(null);
+  // Live drawing paces renders from the START of the last one (at most one
+  // every LIVE_GAP_MS) rather than debouncing: a debounce restarts on every
+  // revealed character, so it never fired until the stream stopped.
+  const source = liveMermaidSource(code, streaming);
+  const busyRef = useRef(false);
+  const lastStartRef = useRef(0);
+  const triedRef = useRef("");
+  const seqRef = useRef(0);
+  const [renderTick, setRenderTick] = useState(0);
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
   useEffect(() => {
     const prev = prevCodeRef.current;
     const isExtension = code.startsWith(prev) && code.length >= prev.length;
@@ -818,46 +836,50 @@ function MermaidBlock({ code, streaming }: { code: string; streaming: boolean })
       lastGoodRef.current = null;
     }
     prevCodeRef.current = code;
-    let active = true;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const render = async () => {
-      // Empty/whitespace fence (audit 2026-10-09): mermaid.render can RESOLVE
-      // with an empty svg string for empty input — falsy, so the card sat on
-      // "rendering diagram…" forever. Treat empty input as an immediate
-      // soft-fail (view-source fallback) once settled.
-      if (!code.trim()) {
-        if (!streaming) setSoftFailed(true);
-        return;
-      }
+  }, [code, streaming]);
+  useEffect(() => {
+    const key = `${dark}|${streaming}|${source}`;
+    if (triedRef.current === key || busyRef.current) return;
+    // Empty/whitespace fence (audit 2026-10-09): mermaid.render can RESOLVE
+    // with an empty svg string for empty input — falsy, so the card sat on
+    // "rendering diagram…" forever. Treat empty input as an immediate
+    // soft-fail (view-source fallback) once settled.
+    if (!source.trim()) {
+      if (!streaming) setSoftFailed(true);
+      return;
+    }
+    const wait = streaming ? Math.max(0, lastStartRef.current + LIVE_GAP_MS - Date.now()) : 0;
+    const timer = setTimeout(async () => {
+      busyRef.current = true;
+      lastStartRef.current = Date.now();
+      triedRef.current = key;
+      const seq = ++seqRef.current;
+      const attemptId = `${id}-${seq}`;
       try {
-        const out = await renderMermaid(id, code, dark);
-        if (active) {
-          if (out && out.trim()) {
-            setSvg(out);
-            lastGoodRef.current = out;
-            setSoftFailed(false);
-          } else if (!streaming && !lastGoodRef.current) {
-            setSoftFailed(true);
-          }
+        const out = await queueMermaidRender(attemptId, source, dark);
+        if (out && out.trim()) {
+          lastGoodRef.current = out;
+          setSvg(out);
+          setSoftFailed(false);
+        } else if (!streaming && !lastGoodRef.current) {
+          setSoftFailed(true);
         }
       } catch {
         // On failure keep showing the last good render (streaming partials
         // fail constantly). Only when NOTHING ever rendered do we soft-fail.
-        if (active && !lastGoodRef.current && !streaming) setSoftFailed(true);
+        if (!lastGoodRef.current && !streaming) setSoftFailed(true);
       } finally {
         // Purge mermaid's error bombs after EVERY attempt, success included:
         // a failed partial appends a "Syntax error in text" graphic to <body>,
         // and when a LATER attempt succeeds the catch path never runs — the
         // stale bomb stayed on screen forever (operator 2026-09-05).
-        purgeMermaidErrors(id);
+        purgeMermaidErrors(attemptId);
+        busyRef.current = false;
+        if (aliveRef.current) setRenderTick((t) => t + 1);
       }
-    };
-    timer = setTimeout(render, 250);
-    return () => {
-      active = false;
-      if (timer) clearTimeout(timer);
-    };
-  }, [code, dark, id, streaming]);
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [source, dark, id, streaming, renderTick]);
 
   const naturalDims = useMemo(() => {
     if (!svg) return null;

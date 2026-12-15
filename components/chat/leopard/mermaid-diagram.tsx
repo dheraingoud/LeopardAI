@@ -17,7 +17,7 @@ import { useTheme } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { purgeMermaidErrors, renderMermaid } from "./mermaid-render";
+import { purgeMermaidErrors, queueMermaidRender } from "./mermaid-render";
 
 // Mermaid diagram element. beautiful-mermaid is
 // not a Leopard dependency, so rendering uses Leopard's own mermaid
@@ -259,11 +259,6 @@ function MermaidZoom({ svg, children }: MermaidZoomProps) {
 }
 
 let renderSeq = 0;
-// Mermaid v12 writes into a body-level sandbox div keyed by render id and
-// reads it back synchronously-ish — overlapping renders (StrictMode double
-// effect, two diagram widgets) can remove each other's sandbox mid-render
-// ("firstChild of null"). Serialize all renders through one chain.
-let renderQueue: Promise<string> = Promise.resolve("");
 
 const MermaidDiagramImpl: FC<MermaidDiagramProps> = ({
   code,
@@ -297,8 +292,7 @@ const MermaidDiagramImpl: FC<MermaidDiagramProps> = ({
         // Serialize mermaid renders — v12's render writes a body-level
         // sandbox div then reads it back; overlapping renders on ANY id can
         // empty each other's nodes ("firstChild of null").
-        renderQueue = renderQueue.then(() => renderMermaid(attemptId, code, dark));
-        const svg = await renderQueue;
+        const svg = await queueMermaidRender(attemptId, code, dark);
         if (!active) return;
         if (svg && svg.trim() && !isIncompleteDiagram(code, svg)) {
           setResult({ svg, error: null });

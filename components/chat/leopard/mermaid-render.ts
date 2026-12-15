@@ -21,6 +21,27 @@ export function purgeMermaidErrors(id: string) {
     .forEach((n) => n.remove());
 }
 
+// While a fence streams, draw only its finished lines, and nothing until a
+// statement follows the diagram header.
+export function liveMermaidSource(code: string, streaming: boolean): string {
+  if (!streaming) return code;
+  const cut = code.lastIndexOf("\n");
+  if (cut < 0) return "";
+  const done = code.slice(0, cut).trimEnd();
+  const statements = done.split("\n").filter((l) => l.trim() && !l.trim().startsWith("%%"));
+  return statements.length >= 2 ? done : "";
+}
+
+// Mermaid v12 writes into a body-level sandbox div keyed by render id and
+// reads it back; overlapping renders (two diagrams, a live fence and a
+// widget) can empty each other's sandbox mid-render. Serialize them all.
+let renderQueue: Promise<unknown> = Promise.resolve();
+export function queueMermaidRender(id: string, code: string, dark: boolean): Promise<string> {
+  const run = renderQueue.then(() => renderMermaid(id, code, dark));
+  renderQueue = run.catch(() => undefined);
+  return run;
+}
+
 // Salvage pass: models often stream a valid diagram followed by a broken tail
 // line (e.g. a `class a,b,c` with no className). If the full source fails,
 // drop trailing lines until it parses — a slightly-less-decorated diagram beats
