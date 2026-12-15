@@ -83,20 +83,17 @@ function stripUnsupportedFileParts<T extends { role?: string; content?: unknown 
   const allow = new Set<string>(accepted);
   return msgs.map((m) => {
     if (m.role !== "user" || !Array.isArray(m.content)) return m;
-    const kept = (m.content as Array<{ type?: string; mediaType?: string }>).filter(
-      (p) =>
-        p?.type !== "file" ||
-        !/^(image|video)\//.test(p.mediaType ?? "") ||
-        allow.has((p.mediaType ?? "").split("/")[0]),
-    );
-    if (kept.length === m.content.length) return m;
-    return {
-      ...m,
-      content:
-        kept.length > 0
-          ? kept
-          : [{ type: "text", text: "[attachment omitted: model cannot read this media]" }],
-    };
+    let changed = false;
+    const content = (m.content as Array<{ type?: string; mediaType?: string }>).map((p) => {
+      const kind = (p?.mediaType ?? "").split("/")[0];
+      if (p?.type !== "file" || !/^(image|video)$/.test(kind) || allow.has(kind)) return p;
+      changed = true;
+      return {
+        type: "text",
+        text: `[The user attached ${kind === "video" ? "a video" : "an image"} that you cannot see. Tell them to pick a vision model so it can be read.]`,
+      };
+    });
+    return changed ? { ...m, content } : m;
   });
 }
 

@@ -3,14 +3,17 @@
  * endpoint (/api/files/upload never existed; probing it wasted ~13s per file
  * on a dev-server 500). Data URLs survive the trip to the model — a blob:
  * object URL would die server-side ("URL scheme must be http, https, or data").
+ * Images are shrunk to INLINE_IMAGE_MAX_BYTES because NVIDIA's hosted API takes
+ * inline base64 images only under 180 KB.
  */
 export type UploadedFile = { url: string; name: string; mediaType: string };
 
 export const MAX_ATTACHMENT_BYTES = 3_000_000;
 
-const MAX_IMAGE_EDGE = 1600;
-const IMAGE_JPEG_QUALITY = 0.82;
-const IMAGE_REENCODE_ABOVE_BYTES = 600_000;
+export const INLINE_IMAGE_MAX_BYTES = 130_000;
+
+const IMAGE_EDGES = [1600, 1280, 1024, 768, 512];
+const IMAGE_QUALITIES = [0.82, 0.65];
 
 function fileToDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -33,21 +36,24 @@ async function shrinkImage(
   }
   try {
     const edge = Math.max(bitmap.width, bitmap.height);
-    if (edge <= MAX_IMAGE_EDGE && file.size <= IMAGE_REENCODE_ABOVE_BYTES) return null;
-    const scale = Math.min(1, MAX_IMAGE_EDGE / edge);
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
+    if (edge <= IMAGE_EDGES[0] && file.size <= INLINE_IMAGE_MAX_BYTES) return null;
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", IMAGE_JPEG_QUALITY),
-    );
+    let blob: Blob | null = null;
+    for (const target of IMAGE_EDGES) {
+      const scale = Math.min(1, target / edge);
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of IMAGE_QUALITIES) {
+        blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob && blob.size <= INLINE_IMAGE_MAX_BYTES) break;
+      }
+      if (blob && blob.size <= INLINE_IMAGE_MAX_BYTES) break;
+    }
     if (!blob) return null;
     const base = file.name.replace(/\.[^.]+$/, "");
     return { blob, name: `${base || "image"}.jpg`, mediaType: "image/jpeg" };
