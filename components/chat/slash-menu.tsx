@@ -5,6 +5,7 @@ import {
   Code2Icon,
   NetworkIcon,
   GaugeIcon,
+  PlugIcon,
   ImageIcon,
   SlashIcon,
   SmartphoneIcon,
@@ -37,11 +38,11 @@ function skillIcon(slug: string, name: string): LucideIcon {
  * Slash-command menu — Leopard's composer command
  * menu (ComposerMenu / ComposerCommandItem shape, 2026-10-09): a floating card
  * above the composer, one row per `/command` (icon + /name + description + ↵ on the
- * active row), keyboard-driven. Built-in skills come first; when the user has
- * their own, each group gets a small label.
+ * active row), keyboard-driven. Built-in skills come first, then the user's own,
+ * then prompts from their MCP servers; when more than one group shows, each gets a small label.
  * The parent owns input/open/activeIndex/keyboard handling; selecting a row
  * turns it into a chip in the composer, and the send puts `/<slug>` in front of
- * the text (read by getInvokedSkillBodies).
+ * the text (read by getInvokedSkillBodies, and by lib/mcp/prompts.ts on the server for MCP prompts).
  */
 
 export { getSlashMatches } from "@/lib/slash-matches";
@@ -79,7 +80,7 @@ export function SlashMenu({
   onSelect: (match: SlashMatch) => void;
   query?: string;
 }) {
-  const grouped = matches.some((m) => m.group === "user") && matches.some((m) => m.group === "builtin");
+  const grouped = new Set(matches.map((m) => m.group)).size > 1;
   return (
     <div
       data-slot="slash-menu"
@@ -98,12 +99,12 @@ export function SlashMenu({
       )}
       {matches.map((match, i) => {
         const active = i === activeIndex;
-        const Icon = skillIcon(match.slug, match.skill.name);
+        const Icon = match.group === "mcp" ? PlugIcon : skillIcon(match.slug, match.name);
         const label = grouped && matches[i - 1]?.group !== match.group
-          ? match.group === "builtin" ? "Built-in" : "Your skills"
+          ? match.group === "builtin" ? "Built-in" : match.group === "user" ? "Your skills" : "MCP prompts"
           : null;
         return (
-          <Fragment key={match.skill.id}>
+          <Fragment key={match.id}>
           {label && (
             <div role="presentation" className="px-2.5 pt-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-foreground/40">
               {label}

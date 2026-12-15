@@ -1,12 +1,21 @@
 // Checks one MCP server for real: connects, lists its tools and closes, within a time limit.
-// The result is what the servers panel shows and what the per-tool switches are built from.
+// The result is what the servers panel shows and what the per-tool switches are built from. Its prompts
+// (if the server has any) are what the / menu offers next to skills.
 import { createMCPClient, type MCPClient } from "@ai-sdk/mcp";
 import type { McpConnectConfig } from "./format";
 import { checkConnect } from "./safety";
 import { transportFor } from "./connect";
 
 export type McpToolInfo = { name: string; description?: string };
-export type McpCheck = { status: "ok" | "failed"; checkedAt: number; error?: string; needsSignIn?: boolean; tools?: McpToolInfo[] };
+export type McpPromptInfo = { name: string; description?: string; arguments?: { name: string; description?: string; required?: boolean }[] };
+export type McpCheck = {
+  status: "ok" | "failed";
+  checkedAt: number;
+  error?: string;
+  needsSignIn?: boolean;
+  tools?: McpToolInfo[];
+  prompts?: McpPromptInfo[];
+};
 
 const MAX_TOOLS = 200;
 const MAX_DESCRIPTION = 300;
@@ -47,7 +56,21 @@ export async function probeServer(
       name: t.name,
       ...(t.description ? { description: t.description.slice(0, MAX_DESCRIPTION) } : {}),
     }));
-    return { status: "ok", checkedAt, tools };
+    const listed = await Promise.race([client.experimental_listPrompts({ options: { signal: controller.signal } }), deadline]).catch(() => null);
+    const prompts = (listed?.prompts ?? []).slice(0, MAX_TOOLS).map((p) => ({
+      name: p.name,
+      ...(p.description ? { description: p.description.slice(0, MAX_DESCRIPTION) } : {}),
+      ...(p.arguments?.length
+        ? {
+            arguments: p.arguments.map((a) => ({
+              name: a.name,
+              ...(a.description ? { description: a.description.slice(0, MAX_DESCRIPTION) } : {}),
+              ...(a.required !== undefined ? { required: a.required } : {}),
+            })),
+          }
+        : {}),
+    }));
+    return { status: "ok", checkedAt, tools, ...(prompts.length ? { prompts } : {}) };
   } catch (err) {
     const error = plainError(err, timedOut);
     return { status: "failed", checkedAt, error, ...(/HTTP 401/.test(error) ? { needsSignIn: true } : {}) };

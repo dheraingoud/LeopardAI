@@ -5,35 +5,45 @@ import { skillSlug, type SkillConfig } from "./skill-config.ts";
 import { firstLine } from "./skills/format.ts";
 
 export type SlashMatch = {
-  skill: SkillConfig;
+  id: string;
+  name: string;
   slug: string;
   description: string;
-  group: "builtin" | "user";
+  group: "builtin" | "user" | "mcp";
 };
+
+export type SlashPrompt = { server: string; name: string; description?: string };
 
 export function getSlashMatches(
   value: string,
   skills: readonly SkillConfig[] | undefined,
+  prompts: readonly SlashPrompt[] = [],
 ): SlashMatch[] {
-  if (!skills || !value.startsWith("/")) return [];
+  if (!value.startsWith("/")) return [];
   const query = value.slice(1).toLowerCase();
-  const matches = skills
+  const fromSkills = (skills ?? [])
     .filter((s) => s.enabled)
     .map((s): SlashMatch => ({
-      skill: s,
+      id: s.id,
+      name: s.name,
       slug: skillSlug(s),
       description: s.description?.trim() || firstLine(s.body),
       group: s.permanent ? "builtin" : "user",
-    }))
-    .filter(({ skill, slug }) => {
-      if (!query) return true;
-      return (
-        skill.name.toLowerCase().startsWith(query) || slug.startsWith(query)
-      );
+    }));
+  const fromPrompts = prompts
+    .filter((p) => /^[\w-]+$/.test(p.name))
+    .map((p): SlashMatch => {
+      const slug = `mcp__${p.server}__${p.name}`;
+      return { id: slug, name: p.name, slug, description: p.description?.trim() || `Prompt from ${p.server}`, group: "mcp" };
     });
+  const matches = [...fromSkills, ...fromPrompts].filter(({ name, slug }) => {
+    if (!query) return true;
+    return name.toLowerCase().startsWith(query) || slug.startsWith(query);
+  });
   return [
     ...matches.filter((m) => m.group === "builtin"),
     ...matches.filter((m) => m.group === "user"),
+    ...matches.filter((m) => m.group === "mcp"),
   ];
 }
 

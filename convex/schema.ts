@@ -24,6 +24,15 @@ export const mcpCheck = v.object({
   error: v.optional(v.string()),
   needsSignIn: v.optional(v.boolean()),
   tools: v.optional(v.array(v.object({ name: v.string(), description: v.optional(v.string()) }))),
+  prompts: v.optional(
+    v.array(
+      v.object({
+        name: v.string(),
+        description: v.optional(v.string()),
+        arguments: v.optional(v.array(v.object({ name: v.string(), description: v.optional(v.string()), required: v.optional(v.boolean()) }))),
+      }),
+    ),
+  ),
 });
 
 export default defineSchema({

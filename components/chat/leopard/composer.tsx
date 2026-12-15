@@ -12,6 +12,7 @@ import { ChatContextPanel } from "./chat-context-panel";
 import { MemoryChips } from "./memory-chips";
 import { ResearchPanel } from "../research-panel";
 import { McpServerPanel } from "./mcp-server-panel";
+import { useMcpPrompts } from "@/hooks/use-mcp-servers";
 import { SkillConfigModal } from "@/components/chat/skill-config-modal";
 import { uploadFile } from "@/lib/upload";
 import { isCompositionKey } from "@/lib/is-composition-key";
@@ -372,6 +373,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
 
   // Slash/@ popovers: open is derived from input; Esc suppresses until the next keystroke.
   const skills = useSyncExternalStore(subscribeSkills, getSkillsSnapshot);
+  const mcpPrompts = useMcpPrompts();
   const chatTitles = useRecentChatTitles();
   const [activeIndex, setActiveIndex] = useState(0);
   const [dismissed, setDismissed] = useState<"slash" | "mention" | null>(null);
@@ -396,8 +398,8 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     return "";
   }, [input]);
   const slashMatches = useMemo(
-    () => getSlashMatches(slashValue, skills),
-    [slashValue, skills],
+    () => getSlashMatches(slashValue, skills, mcpPrompts),
+    [slashValue, skills, mcpPrompts],
   );
   // Keep the menu open while a slash query is typed, even on zero matches —
   // vanishing on no-match read as a broken palette (audit 2026-10-09: "/diag"
@@ -753,12 +755,16 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                 key={slug}
                 className="flex items-center gap-1.5 rounded-lg border py-1 pl-2 pr-1 dark:border-[#ffb400]/25 light:border-[#d49600]/30 dark:bg-[#ffb400]/[0.06] light:bg-[#d49600]/[0.06]"
               >
-                <SparklesIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                {slug.startsWith("mcp__") ? (
+                  <PlugIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                ) : (
+                  <SparklesIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                )}
                 <span className="text-[11.5px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">/{slug}</span>
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Remove skill ${slug}`}
+                  aria-label={`Remove ${slug.startsWith("mcp__") ? "prompt" : "skill"} ${slug}`}
                   className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent dark:text-[#a3a3a3]/70 dark:hover:text-[#e5e5e5] light:text-[#525252]/70 light:hover:text-[#262626]"
                   onClick={() => setPicked((p) => p.filter((s) => s !== slug))}
                 >

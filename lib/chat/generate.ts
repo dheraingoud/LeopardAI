@@ -9,6 +9,7 @@ import { getLanguageModel } from "@/lib/ai/providers";
 import { repairToolCall } from "@/lib/tools/repair";
 import { isSemanticMemoryEnabled } from "@/lib/ai/embeddings";
 import { loadMcpTools } from "@/lib/mcp/connect";
+import { resolvePromptPicks } from "@/lib/mcp/prompts";
 import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
 import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
@@ -81,6 +82,7 @@ export async function generateReply({
 
   const lastUser = history.findLast((m) => m.role === "user");
   const query = lastUser ? getTextFromUIMessage(lastUser) : "";
+  const mcpPrompts = await resolvePromptPicks(servers, query);
   const memories =
     process.env.LEOPARD_MEMORY !== "0"
       ? isSemanticMemoryEnabled()
@@ -95,7 +97,7 @@ export async function generateReply({
       availableTools: Object.keys(tools),
       memories,
       userSkills,
-      skills: body.skills?.filter((s) => s.trim().length > 0).slice(0, 20),
+      skills: [...(body.skills ?? []), ...mcpPrompts].filter((s) => s.trim().length > 0).slice(0, 20),
       styleDirective: resolveOutputStyleDirective({ style: body.styleRequested }),
       chatContext: [notesBlock(chatContext?.notes), summaryBlock(summary)].filter(Boolean).join("\n\n"),
     });

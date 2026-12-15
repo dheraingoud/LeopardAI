@@ -4,13 +4,15 @@
 // rows carry only header names. Moves any servers still stored in their prefs into the mcpServers table once.
 // test() asks /api/mcp/check to connect for real; the stored result comes back on the row. signIn() opens the
 // server's own sign-in page in a popup; the callback stores the tokens and the row turns signedIn.
-import { useEffect, useRef } from "react";
+// useMcpPrompts() lists the prompts of the servers that are on and last checked fine, for the / menu.
+import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useUserId } from "@/hooks/use-user-prefs";
 import type { McpServerInput } from "@/lib/mcp/format";
 import type { McpCheck } from "@/lib/mcp/probe";
+import type { SlashPrompt } from "@/lib/slash-matches";
 
 export type McpServerRow = McpServerInput & {
   _id: Id<"mcpServers">;
@@ -75,4 +77,16 @@ export function useMcpServers() {
       return body as McpCheck;
     },
   };
+}
+
+export function useMcpPrompts(): SlashPrompt[] {
+  const userId = useUserId();
+  const rows = useQuery(api.mcpServers.listMine, userId ? { userId } : "skip") as McpServerRow[] | undefined;
+  return useMemo(
+    () =>
+      (rows ?? [])
+        .filter((r) => r.enabled && r.check?.status === "ok")
+        .flatMap((r) => (r.check?.prompts ?? []).map((p) => ({ server: r.name, name: p.name, description: p.description }))),
+    [rows],
+  );
 }
