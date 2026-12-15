@@ -10,13 +10,17 @@
  *
  * Surface area:
  *   url        — the URL to fetch (must be http/https)
- *   max_bytes  — capped read size so a giant page doesn't blow the prompt
- *                window; default 40_000 (~ one screen of reading text)
+ *   max_bytes  — cap on the readable text returned, so a giant page doesn't
+ *                blow the prompt window; default 50_000. Up to RAW_MAX_BYTES
+ *                of raw HTML is read first, so a page whose <head> is full of
+ *                inline CSS still reaches its article.
  *
- * Returns a JSON shape with `content` (text/plain, HTML stripped) and
- * `truncated` (boolean — true if the upstream body exceeded max_bytes so the
- * model can ask for a follow-up tool call that points deeper at a specific
- * section). On HTTP error, returns {error} so the model can react with text
+ * Returns a JSON shape with `content` (readable text from page-text.ts:
+ * title, description, main region with headings and lists, no CSS or
+ * scripts), `images` (content images with alt text; page-images.ts hands
+ * them to vision models) and `truncated` (boolean — true if the text exceeded
+ * max_bytes so the model can ask for a follow-up tool call that points deeper
+ * at a specific section). On HTTP error, returns {error} so the model can react with text
  * rather than letting the tool throw and break the loop.
  *
  * Sandbox notes:
@@ -33,74 +37,12 @@ import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
 import type { ChatMessage } from "@/lib/types";
 import { fetchPublic } from "./safe-fetch";
+import { htmlToPage, type PageImage } from "./page-text";
 import { redactUrlForDisplay } from "@/lib/redact";
 
 const MAX_BYTES_DEFAULT = 50_000;
+const RAW_MAX_BYTES = 1_500_000;
 const FETCH_TIMEOUT_MS = 10_000;
-
-// HTML entity decoder: uses Buffer.from() at module load to guarantee the
-// regex source contains LITERAL HTML-entity text bytes. The Write tool's
-// HTML entity decode was escaping & to literal & so we went back to
-// string concatenation with explicit char codes.
-//
-// Order matters: amp MUST decode FIRST. Otherwise lt (escaped
-// less-than) double-decodes to literal < instead of the intended <.
-// The regexes match the literal HTML-entity text — not the leading
-// ampersand alone — so lt collapses to < in a single pass.
-const AMP = String.fromCharCode(38);
-const LT = String.fromCharCode(60);
-const GT = String.fromCharCode(62);
-const DQ = String.fromCharCode(34);
-const SQ = String.fromCharCode(39);
-const SP = String.fromCharCode(32);
-
-function makeEntry(name: string, replacement: string): [RegExp, string] {
-  // Path-for-: amp_lt_gt_quot_apos_nbsp
-  const pattern = "/" + AMP + name + ";/g";
-  return [new RegExp(pattern, "g"), replacement];
-}
-
-// Build the entity lists. Entities we don't ship here: amp surrogate pair
-// (only used twice — rare), curly quote entities (model doesn't care).
-const HTML_ENTITIES: Array<[RegExp, string]> = [
-  makeEntry("amp", AMP),
-  makeEntry("lt", LT),
-  makeEntry("gt", GT),
-  makeEntry("quot", DQ),
-  makeEntry("apos", SQ),
-  makeEntry("nbsp", SP),
-];
-
-/**
- * Strip frameworks' noisy shell to a clean reading surface, then tags →
- * text. Beyond script/style, drops the boilerplate that dominates Next.js /
- * SPA pages (nav, header, footer, aside, iFrames, hidden RSC payloads, inline
- * JSON) so a 200 KB appliance page degrades to a few KB of the actual
- * content the model cares about — no more "truncated at ~200KB due to
- * framework serialization" in answers. Cheap regex passes over a bounded
- * input; not a sanitiser (server-side only).
- */
-function htmlToText(raw: string): string {
-  // Remove whole noise subtrees before any tag stripping so their inner text
-  // (nav labels, cookie banners, hidden RSC JSON) never becomes "content".
-  const drop = [
-    /<script[\s\S]*?<\/script>/gi,
-    /<style[\s\S]*?<\/style>/gi,
-    /<noscript[\s\S]*?<\/noscript>/gi,
-    /<template[\s\S]*?<\/template>/gi,
-    /<!--[\s\S]*?-->/g,
-    /<(nav|header|footer|aside|iframe)[\s>][\s\S]*?<\/\1>/gi,
-    // Next.js RSC / framework wire data are dumped as hidden text nodes /
-    // divs consumed by the client — strip them. (script/style already gone;
-    // these catch the JSON blobs Next embeds as visible body text.)
-    /<[^>]*data-rsc-collection[^>]*>[\s\S]*?<\/div>/gi,
-  ];
-  let s = raw;
-  for (const re of drop) s = s.replace(re, "");
-  s = s.replace(/<[^>]+>/g, " ");
-  for (const [re, sub] of HTML_ENTITIES) s = s.replace(re, sub);
-  return s.replace(/\s+/g, " ").trim();
-}
 
 type WebFetchProps = {
   // Optional: subagents (orchestrator) call this with no stream — the tool
@@ -131,7 +73,7 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
         .min(1024)
         .max(120_000)
         .optional()
-        .describe("Cap on response body size in bytes (default 40000)."),
+        .describe("Cap on the readable text returned, in characters (default 50000)."),
     }),
     execute: async (
       { url, max_bytes = MAX_BYTES_DEFAULT },
@@ -163,6 +105,7 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
       // names that resolve to one, denylisted hosts and (if
       // LEOPARD_FETCH_ALLOWLIST is set) unlisted ones, on every redirect hop.
       let res: Response;
+      let finalUrl = parsed.href;
       try {
         const got = await fetchPublic(parsed, {
           headers: {
@@ -178,6 +121,7 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
           return { error: "host_blocked", url: redactUrlForDisplay(url), reason: got.reason };
         }
         res = got.response;
+        finalUrl = got.url.href;
       } catch (e) {
         clearTimeout(t);
         return {
@@ -194,6 +138,16 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
         return { error: "http_error", url, status };
       }
 
+      if (/^image\//i.test(ctype)) {
+        await res.body?.cancel().catch(() => {});
+        const images: PageImage[] = [{ url: finalUrl, alt: "" }];
+        return { url: redactUrlForDisplay(url), status, content_type: ctype, truncated: false, images, content: `<web_content source="${redactUrlForDisplay(url)}">\nThis URL is an image.\n</web_content>` };
+      }
+      if (ctype && !/text\/|json|xml|javascript|markdown|csv|yaml/i.test(ctype)) {
+        await res.body?.cancel().catch(() => {});
+        return { error: "unsupported_content", url, content_type: ctype, note: "This URL is a binary file (such as a PDF or a download), which webFetch cannot read as text." };
+      }
+
       // Read with a hard cap — stream-mode read so a giant body doesn't OOM
       // even if Content-Length is missing or lies.
       const reader = res.body?.getReader();
@@ -201,18 +155,15 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
       const decoder = new TextDecoder("utf-8", { fatal: false });
       let received = 0;
       let buf = "";
-      let truncated = false;
-      // Read enough to fill max_bytes OR see EOF.
+      let rawCut = false;
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         received += value.byteLength;
-        if (received > max_bytes) {
-          // Take what fits, then bail.
-          const over = received - max_bytes;
-          const slice = value.subarray(0, value.byteLength - over);
-          buf += decoder.decode(slice, { stream: true });
-          truncated = true;
+        if (received > RAW_MAX_BYTES) {
+          const over = received - RAW_MAX_BYTES;
+          buf += decoder.decode(value.subarray(0, value.byteLength - over), { stream: true });
+          rawCut = true;
           try {
             await reader.cancel();
           } catch {}
@@ -222,8 +173,14 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
       }
       reader.releaseLock();
 
-      const looksLikeHtml = /<[a-z][^>]*>/i.test(buf) || /text\/html/.test(ctype);
-      const clean = looksLikeHtml ? htmlToText(buf) : buf;
+      const looksLikeHtml = /text\/html|xhtml/.test(ctype) || (!ctype && /<html|<body|<p[\s>]/i.test(buf));
+      const page = looksLikeHtml ? htmlToPage(buf, finalUrl) : null;
+      const full = page
+        ? [page.title && `Title: ${page.title}`, page.description && `Description: ${page.description}`, page.text].filter(Boolean).join("\n\n")
+        : buf;
+      const truncated = rawCut || full.length > max_bytes;
+      const clean = full.slice(0, max_bytes);
+      const images = page?.images ?? [];
 
       // Prompt-injection guard (docs/mcp.md): mark fetched content as UNTRUSTED
       // DATA via provenance delimiters so the model (which is told in the system
@@ -239,6 +196,10 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
         content_type: ctype,
         bytes_read: received,
         truncated,
+        ...(images.length ? { images } : {}),
+        ...(page && page.text.length < 200
+          ? { thin: "The page has almost no readable text in its HTML. It probably builds its content with JavaScript, so say so, and try a search or another page rather than guessing from this one." }
+          : {}),
         ...(truncated
           ? {
               note:

@@ -7,6 +7,7 @@ import { getCapabilities, getModelById, nimReasoningProviderOptions } from "@/li
 import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-tiers";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
+import { loadPageImage, pageImagesMessage } from "@/lib/tools/web-fetch/page-images";
 import { repairToolCall } from "@/lib/tools/repair";
 import { isSemanticMemoryEnabled } from "@/lib/ai/embeddings";
 import { loadMcpTools } from "@/lib/mcp/connect";
@@ -141,6 +142,11 @@ export async function generateReply({
     }
     const level = resolveLevelFor(config?.reasoningConfig, body.reasoning as never);
     const accepts = config?.supportsVision ? (config.visionModalities ?? ["image"]) : [];
+    const images = new Map<string, ReturnType<typeof loadPageImage>>();
+    const loadImage = (url: string) => {
+      if (!images.has(url)) images.set(url, loadPageImage(url, signal));
+      return images.get(url)!;
+    };
     const messages: ModelMessage[] = [
       ...stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
       ...(partial ? cutOffReply(partial) : []),
@@ -152,10 +158,12 @@ export async function generateReply({
       tools,
       activeTools,
       repairToolCall,
-      prepareStep: ((step: Parameters<typeof guardStep>[0] & { stepNumber: number }) => {
+      prepareStep: (async (step: Parameters<typeof guardStep>[0] & { stepNumber: number; messages: ModelMessage[] }) => {
         const guard = guardStep(step);
         const effort = stepEffort(config?.reasoningConfig, level, { stepNumber: step.stepNumber, final: guard.toolChoice === "none" });
-        return effort === level ? guard : { ...guard, providerOptions: nimReasoningProviderOptions(config, effort) };
+        const prepared = effort === level ? guard : { ...guard, providerOptions: nimReasoningProviderOptions(config, effort) };
+        const pageImages = accepts.includes("image") ? await pageImagesMessage(step.messages, loadImage) : null;
+        return pageImages ? { ...prepared, messages: [...step.messages, pageImages] } : prepared;
       }) as never,
       stopWhen: stopAfterMaxSteps,
       maxOutputTokens: outputReserve,
