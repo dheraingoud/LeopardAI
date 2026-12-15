@@ -1,6 +1,6 @@
-// Builds the model request for one turn and returns its UI stream, with one pre-content fallback.
+// Builds the model request for one turn and returns its UI stream, with one fallback model that takes over or continues a cut-off reply.
 
-import { streamText, toUIMessageStream, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
+import { streamText, toUIMessageStream, type ModelMessage, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
 
 import { getCapabilities, getModelById, nimReasoningProviderOptions } from "@/lib/ai/models";
 import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-tiers";
@@ -127,7 +127,7 @@ export async function generateReply({
     ),
   }, mcp.autoApprove);
   let answered = modelId;
-  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => () => {
+  const attempts = buildFallbackModelChain(modelId, { max: 2 }).map((attemptId, attempt) => (partial?: string) => {
     const config = getModelById(attemptId);
     answered = attemptId;
     if (attempt > 0) {
@@ -142,7 +142,10 @@ export async function generateReply({
     const result = streamText({
       model: getLanguageModel(attemptId),
       instructions,
-      messages: stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
+      messages: [
+        ...stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
+        ...(partial ? cutOffReply(partial) : []),
+      ],
       tools,
       activeTools,
       repairToolCall,
@@ -186,4 +189,11 @@ export async function generateReply({
     close: () => mcp.close(),
     answeredBy: () => answered,
   };
+}
+
+export function cutOffReply(partial: string): ModelMessage[] {
+  return [
+    { role: "assistant", content: partial },
+    { role: "user", content: "Your reply above was cut off by a connection error. Continue it from exactly where it stopped, without repeating any of it or mentioning the error." },
+  ];
 }

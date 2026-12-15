@@ -3,10 +3,10 @@
  *
  * AI SDK v7 has NO native cross-model failover (verified against ai@7.0.66:
  * `customProvider({ fallbackProvider })` is interface inheritance, not error
- * dispatch; `maxRetries` re-runs the SAME model). Leopard's harder-robustness
- * lever is the backgroundServe retry loop — it already builds a FRESH streamText
- * per attempt and only retries a CONTENT-FREE, terminal attempt (never re-runs a
- * turn whose text/tool output already committed → no duplicate side effects).
+ * dispatch; `maxRetries` re-runs the SAME model). Leopard's retry is
+ * `streamWithFallback` in lib/chat/fallback-stream.ts — it builds a FRESH
+ * streamText per attempt, switches model before any content, and continues a
+ * reply cut off mid-text only when no tool ran (no duplicate side effects).
  *
  * This module supplies the two pieces the route needs to turn that retry into a
  * real cross-model failover:

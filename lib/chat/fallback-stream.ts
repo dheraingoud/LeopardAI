@@ -1,11 +1,12 @@
-// The only retry in the chat pipeline: try the next model while nothing has reached the user.
+// The chat pipeline's retries: the next model takes over while nothing has reached the user,
+// or continues a reply cut off mid-text, as long as no tool has run in it.
 
-type Chunk = { type: string; errorText?: string; reason?: string };
+type Chunk = { type: string; errorText?: string; reason?: string; delta?: string };
 
 const CONTENT = /^(text-delta|reasoning-delta|tool-|source-|file$)/;
 
 export function streamWithFallback<C extends Chunk>(
-  attempts: Array<() => ReadableStream<C>>,
+  attempts: Array<(partial?: string) => ReadableStream<C>>,
   isRetryable: (errorText: string) => boolean,
 ): ReadableStream<C> {
   let cancelled = false;
@@ -13,29 +14,37 @@ export function streamWithFallback<C extends Chunk>(
 
   return new ReadableStream<C>({
     async start(controller) {
+      let partial: string | undefined;
       for (let i = 0; i < attempts.length && !cancelled; i++) {
         const canRetry = i < attempts.length - 1;
+        const continuing = partial !== undefined;
         const held: C[] = [];
-        let committed = false;
+        let committed = continuing;
+        let text = partial ?? "";
+        let toolRan = false;
         const flush = () => {
           committed = true;
           for (const chunk of held.splice(0)) controller.enqueue(chunk);
         };
+        const canContinue = (failure: string) => committed && canRetry && !toolRan && text.trim() !== "" && isRetryable(failure);
         try {
-          active = attempts[i]().getReader();
+          active = attempts[i](partial).getReader();
           let retry = false;
           while (!cancelled) {
             const { done, value } = await active.read();
             if (done) break;
-            if (committed) {
-              controller.enqueue(value);
-              continue;
-            }
             const failure = value.type === "error" ? value.errorText : value.type === "abort" ? value.reason : undefined;
-            if (failure !== undefined && canRetry && isRetryable(failure)) {
+            if (failure !== undefined && (canContinue(failure) || (!committed && canRetry && isRetryable(failure)))) {
+              partial = committed ? text : undefined;
               retry = true;
               await active.cancel().catch(() => {});
               break;
+            }
+            if (value.type.startsWith("tool-")) toolRan = true;
+            if (value.type === "text-delta") text += value.delta ?? "";
+            if (committed) {
+              if (!(continuing && value.type === "start")) controller.enqueue(value);
+              continue;
             }
             held.push(value);
             if (value.type === "error" || CONTENT.test(value.type)) flush();
@@ -44,8 +53,15 @@ export function streamWithFallback<C extends Chunk>(
           flush();
           break;
         } catch (error) {
-          const text = error instanceof Error ? error.message : String(error);
-          if (!committed && canRetry && isRetryable(text)) continue;
+          const message = error instanceof Error ? error.message : String(error);
+          if (!committed && canRetry && isRetryable(message)) {
+            partial = undefined;
+            continue;
+          }
+          if (canContinue(message)) {
+            partial = text;
+            continue;
+          }
           if (!cancelled) controller.error(error);
           return;
         }

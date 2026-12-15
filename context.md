@@ -204,6 +204,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 
 ### When a model fails (branch `polish`)
 - In the browser, a model the health check marks down is swapped for the default model before sending, with a notice naming both (`rerouteWhenDown` in `lib/ai/models.ts`). When the down model is the default itself, nothing is swapped and no notice shows.
+- On the server, `streamWithFallback` in `lib/chat/fallback-stream.ts` runs up to two models from `buildFallbackModelChain`. If the first fails before anything reaches the user, the second answers from scratch. If it fails after some text has streamed and no tool has run in the reply, the second model continues it: `cutOffReply` in `generate.ts` adds the text so far as an assistant message plus a short user note asking it to carry on without repeating, and the stream drops the second model's `start` chunk so the reply stays one message. A failure after a tool ran, or one that is not worth retrying (auth, rate limit, bad request), still shows the error card. Either switch sends `data-fallback`, which shows the model notice. The mock NIM's `[mock:midstream-error]` drops the line after some text; the e2e test checks the reply is completed with both parts.
 
 ---
 
@@ -274,7 +275,7 @@ It also fails on any export outside `app/`, `convex/` and `leopard-ui/` that not
 ## 8. How to verify
 
 - Typecheck: `npx tsc --noEmit` (the build ignores type errors, so always run this).
-- Unit tests: `npm test`. Expect 384 passed across 97 files. If `next start` fails with the port in use, an old `next-server` is still holding 3002 and serving the old build; stop it first. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so run the e2e tests against a production server: `npx next build`, then `next start -p 3002` with the same `NODE_OPTIONS` and `MOCK_NIM_URL` as the dev server, then `LEOPARD_URL=http://127.0.0.1:3002 npm test`. The skills.sh tests also need `node tests/mocks/skills-sh-server.mjs` (port 4020) and the app started with `SKILLS_SH_URL=http://127.0.0.1:4020/api/v1 VERCEL_OIDC_TOKEN=test-oidc`; they skip when the mock is not running. Tests live in the untracked `tests/` folder and import real `lib/` source.
+- Unit tests: `npm test`. Expect 388 passed across 98 files. If `next start` fails with the port in use, an old `next-server` is still holding 3002 and serving the old build; stop it first. The webpack dev server here returns a stray 500 about 1 request in 20 (a Next dev manifest read), so run the e2e tests against a production server: `npx next build`, then `next start -p 3002` with the same `NODE_OPTIONS` and `MOCK_NIM_URL` as the dev server, then `LEOPARD_URL=http://127.0.0.1:3002 npm test`. The skills.sh tests also need `node tests/mocks/skills-sh-server.mjs` (port 4020) and the app started with `SKILLS_SH_URL=http://127.0.0.1:4020/api/v1 VERCEL_OIDC_TOKEN=test-oidc`; they skip when the mock is not running. Tests live in the untracked `tests/` folder and import real `lib/` source.
 - Live server probes, with 3001 running: `node --experimental-strip-types tests/e2e-core-<name>.mjs` for `basic`, `hard`, `gates`, `short`, `snapshot`, `doc`. They test the server, not the page. The doc probe fails about 1 run in 6 (no closing text).
 - Build: `npx next build`. The first run currently exits with a Next.js security notice and the second passes; the planned upgrade should fix this.
 - Browser on `http://localhost:3001`:
@@ -341,7 +342,7 @@ If `main` is pushed before Convex prod is deployed, production chat breaks until
 
 ## 12. Not yet tested
 
-- Live server-side model fallback (unit-tested only).
+- Live server-side model fallback and mid-reply continuation (tested with the mock model only).
 - Image generation (dormant; NIM has no image models).
 - Production auth (Clerk is bypassed locally).
 - A floating chat title that overlaps content (looks older than this work).
