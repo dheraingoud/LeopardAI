@@ -1,9 +1,9 @@
-// Names a chat from its first user message.
+// Names a chat from its first user message: the title model first, then the utility model, then the message's first words.
 
 import { generateText, type UIMessage } from "ai";
 
-import { getTitleModelConfig, nimReasoningProviderOptions } from "@/lib/ai/models";
-import { getTitleModel } from "@/lib/ai/providers";
+import { getTitleModelConfig, getUtilityModel, nimReasoningProviderOptions } from "@/lib/ai/models";
+import { getTitleModel, getUtilityLanguageModel } from "@/lib/ai/providers";
 import { withUpstreamSlot } from "@/lib/ai/upstream-slot";
 import { titlePrompt } from "@/lib/ai/prompts";
 import { cleanGeneratedTitle, fallbackTitleFrom, needsTitle } from "@/lib/ai/chat-title";
@@ -31,19 +31,27 @@ async function generateTitleFromUserMessage(message: UIMessage): Promise<string>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 400);
-  try {
-    const { text } = await withUpstreamSlot(() => generateText({
-      model: getTitleModel(),
-      instructions: titlePrompt,
-      prompt: input,
-      providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
-      abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
-    }));
-    return cleanGeneratedTitle(text, input);
-  } catch (error) {
-    console.warn("[title] model failed, using the message's first words:", String(error).slice(0, 300));
-    return fallbackTitleFrom(input);
+  const models = [
+    { name: "title", model: getTitleModel, options: () => nimReasoningProviderOptions(getTitleModelConfig(), "off") },
+    { name: "utility", model: getUtilityLanguageModel, options: () => nimReasoningProviderOptions(getUtilityModel(), "off") },
+  ];
+  for (const { name, model, options } of models) {
+    try {
+      const { text } = await withUpstreamSlot(() => generateText({
+        model: model(),
+        instructions: titlePrompt,
+        prompt: input,
+        providerOptions: options(),
+        abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
+      }));
+      return cleanGeneratedTitle(text, input);
+    } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      console.warn(`[title] ${name} model failed${status ? ` (${status})` : ""}:`, String(error).slice(0, 300));
+    }
   }
+  console.warn("[title] using the message's first words");
+  return fallbackTitleFrom(input);
 }
 
 async function titleForTurn(input: {

@@ -35,9 +35,10 @@ import { getDefaultChatModel, getModelById, getTitleModelConfig, getUtilityModel
 
 // NIM direct (OpenAI-compatible). The apiKey comes from the rotator pool
 // (lib/ai/nim-keys) — NOT read once at module load. A custom fetch injects the
-// current best key per request and reports 401/403 (dead) / 429/5xx (backoff)
+// current best key per request and reports 401 (dead) / 429/5xx (backoff)
 // back to the pool, so a single dead key no longer takes inference down
-// (2026-10-05 incident). If no key is configured the provider still
+// (2026-10-05 incident). A 403 is left out: NIM answers 403 for a model the key
+// may not use, and marking the key dead then broke every other model too. If no key is configured the provider still
 // constructs and streamText surfaces the 401, mapped by onError.
 import { currentNimKey, reportNimKeyFailure } from "@/lib/ai/nim-keys";
 
@@ -47,7 +48,7 @@ const nimFetch: typeof fetch = async (input, init) => {
   if (key) headers.set("Authorization", `Bearer ${key}`);
   const res = await fetch(input, { ...init, headers });
   // Only report on a definitive answer (a response came back at all).
-  if (key && (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500)) {
+  if (key && (res.status === 401 || res.status === 429 || res.status >= 500)) {
     reportNimKeyFailure(key, res.status);
   }
   return res;
