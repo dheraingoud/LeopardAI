@@ -22,6 +22,7 @@ export const mcpCheck = v.object({
   status: v.union(v.literal("ok"), v.literal("failed")),
   checkedAt: v.number(),
   error: v.optional(v.string()),
+  needsSignIn: v.optional(v.boolean()),
   tools: v.optional(v.array(v.object({ name: v.string(), description: v.optional(v.string()) }))),
 });
 
@@ -245,11 +246,14 @@ export default defineSchema({
     check: v.optional(mcpCheck),
     disabledTools: v.optional(v.array(v.string())),
     autoApproveTools: v.optional(v.array(v.string())),
+    oauth: v.optional(v.string()),
+    oauthState: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_user", ["userId"])
-    .index("by_user_name", ["userId", "name"]),
+    .index("by_user_name", ["userId", "name"])
+    .index("by_oauth_state", ["oauthState"]),
 
   // Φ-skill-library · retired: built-in skills now live in lib/skills/builtin
   // and reach the client through /api/skills. The table stays so rows already

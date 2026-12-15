@@ -1,12 +1,13 @@
 // The user's MCP servers: owner-scoped by the userId the client or route passes. Header values stay on the server;
 // listMine returns only their names. importLegacy moves the old userPrefs.mcpServers list into this table once.
 // recordCheck keeps the last connection check on the row; any edit clears it. setToolPrefs turns one tool off
-// or lets it run without asking; the route reads both lists through listEnabledForUser.
+// or lets it run without asking; the route reads both lists through listEnabledForUser. Sign-in state (oauth, a JSON
+// string of tokens and client registration) stays on the server: listMine says only whether the user is signed in.
 import { v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { mcpCheck } from "./schema";
 import type { Id } from "./_generated/dataModel";
-import { checkServer, MCP_TRANSPORTS, type McpServerInput } from "../lib/mcp/format";
+import { checkServer, isSignedIn, MCP_TRANSPORTS, type McpServerInput } from "../lib/mcp/format";
 
 const transport = v.union(v.literal("http"), v.literal("sse"), v.literal("stdio"));
 
@@ -22,6 +23,7 @@ const row = v.object({
   check: v.optional(mcpCheck),
   disabledTools: v.optional(v.array(v.string())),
   autoApproveTools: v.optional(v.array(v.string())),
+  signedIn: v.boolean(),
 });
 
 async function byName(ctx: MutationCtx, userId: string, name: string) {
@@ -52,8 +54,9 @@ export const listMine = query({
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt, check, disabledTools, autoApproveTools }) => ({
+      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt, check, disabledTools, autoApproveTools, oauth }) => ({
         _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt, check, disabledTools, autoApproveTools,
+        signedIn: isSignedIn(oauth),
       }));
   },
 });
@@ -77,8 +80,9 @@ export const save = mutation({
     const now = Date.now();
     const headerPatch = headers === undefined ? {} : { headers: Object.keys(headers).length ? headers : undefined };
     if (id) {
-      await owned(ctx, userId, id);
-      await ctx.db.patch(id, { ...fields, ...headerPatch, ...(enabled === undefined ? {} : { enabled }), check: undefined, updatedAt: now });
+      const doc = await owned(ctx, userId, id);
+      const moved = doc.url !== fields.url ? { oauth: undefined, oauthState: undefined } : {};
+      await ctx.db.patch(id, { ...fields, ...headerPatch, ...moved, ...(enabled === undefined ? {} : { enabled }), check: undefined, updatedAt: now });
       return id;
     }
     return ctx.db.insert("mcpServers", {
@@ -149,14 +153,16 @@ export const listEnabledForUser = internalQuery({
     headers: v.optional(v.record(v.string(), v.string())),
     disabledTools: v.optional(v.array(v.string())),
     autoApproveTools: v.optional(v.array(v.string())),
+    id: v.id("mcpServers"),
+    oauth: v.optional(v.string()),
   })),
   handler: async (ctx, { userId }) => {
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
       .filter((r) => r.enabled)
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ name, transport, url, command, headers, disabledTools, autoApproveTools }) => ({
-        name, transport, url, command, headers, disabledTools, autoApproveTools,
+      .map(({ _id, name, transport, url, command, headers, disabledTools, autoApproveTools, oauth }) => ({
+        name, transport, url, command, headers, disabledTools, autoApproveTools, id: _id, oauth,
       }));
   },
 });
@@ -167,6 +173,7 @@ const connectRow = v.object({
   url: v.optional(v.string()),
   command: v.optional(v.string()),
   headers: v.optional(v.record(v.string(), v.string())),
+  oauth: v.optional(v.string()),
 });
 
 export const getForUser = internalQuery({
@@ -175,8 +182,8 @@ export const getForUser = internalQuery({
   handler: async (ctx, { userId, id }) => {
     const doc = await ctx.db.get(id);
     if (!doc || doc.userId !== userId) return null;
-    const { name, transport, url, command, headers } = doc;
-    return { name, transport, url, command, headers };
+    const { name, transport, url, command, headers, oauth } = doc;
+    return { name, transport, url, command, headers, oauth };
   },
 });
 
@@ -206,6 +213,35 @@ export const setToolPrefs = mutation({
       ...(autoApprove === undefined ? {} : { autoApproveTools: toggle(doc.autoApproveTools, tool, autoApprove) }),
       updatedAt: Date.now(),
     });
+    return null;
+  },
+});
+
+export const saveOAuth = internalMutation({
+  args: { userId: v.string(), id: v.id("mcpServers"), oauth: v.string(), state: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, { userId, id, oauth, state }) => {
+    await owned(ctx, userId, id);
+    await ctx.db.patch(id, { oauth, oauthState: state });
+    return null;
+  },
+});
+
+export const findOAuthState = internalQuery({
+  args: { state: v.string() },
+  returns: v.union(v.object({ userId: v.string(), id: v.id("mcpServers") }), v.null()),
+  handler: async (ctx, { state }) => {
+    const doc = await ctx.db.query("mcpServers").withIndex("by_oauth_state", (q) => q.eq("oauthState", state)).first();
+    return doc ? { userId: doc.userId, id: doc._id } : null;
+  },
+});
+
+export const signOut = mutation({
+  args: { userId: v.string(), id: v.id("mcpServers") },
+  returns: v.null(),
+  handler: async (ctx, { userId, id }) => {
+    await owned(ctx, userId, id);
+    await ctx.db.patch(id, { oauth: undefined, oauthState: undefined, check: undefined, updatedAt: Date.now() });
     return null;
   },
 });

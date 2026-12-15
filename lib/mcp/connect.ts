@@ -11,7 +11,9 @@
 //     lib/mcp/safety.ts first: public https only, stdio only in a local run
 //     (next dev, or LEOPARD_MCP_LOCAL=1). A tool the user turned off
 //     (disabledTools) is never loaded; autoApproveTools come back in
-//     `autoApprove` so the route lets them run without asking.
+//     `autoApprove` so the route lets them run without asking. A server the
+//     user signed in to carries `oauth` and connects with lib/mcp/oauth.ts,
+//     which refreshes an expired token and saves the new one.
 //   - Naming: tools surface as `mcp__<server>__<tool>` so approval rules can
 //     scope them wholesale (e.g. TOOL_APPROVAL_RULES="^mcp__=deny") and the
 //     audit trail records which server a tool came from.
@@ -29,9 +31,11 @@
 import { createMCPClient, type MCPClient, type ListToolsResult } from "@ai-sdk/mcp";
 import { Experimental_StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
 import { checkConnect } from "./safety";
+import { StoredOAuth } from "./oauth";
+import type { McpOAuthLink } from "./format";
 
 export type McpServerConfig = (
-  | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string> }
+  | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string>; oauth?: McpOAuthLink }
   | { name: string; type: "stdio"; command: string; args?: string[]; env?: Record<string, string> }
 ) & { disabledTools?: string[]; autoApproveTools?: string[] };
 
@@ -106,7 +110,12 @@ export function parseMcpServers(envValue: string | undefined): McpServerConfig[]
 export function transportFor(server: McpServerConfig) {
   return server.type === "stdio"
     ? new Experimental_StdioMCPTransport({ command: server.command, args: server.args, env: server.env })
-    : { type: server.type, url: server.url, ...(server.headers ? { headers: server.headers } : {}) };
+    : {
+        type: server.type,
+        url: server.url,
+        ...(server.headers ? { headers: server.headers } : {}),
+        ...(server.oauth ? { authProvider: new StoredOAuth(server.oauth) } : {}),
+      };
 }
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

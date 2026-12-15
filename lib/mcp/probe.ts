@@ -6,7 +6,7 @@ import { checkConnect } from "./safety";
 import { transportFor } from "./connect";
 
 export type McpToolInfo = { name: string; description?: string };
-export type McpCheck = { status: "ok" | "failed"; checkedAt: number; error?: string; tools?: McpToolInfo[] };
+export type McpCheck = { status: "ok" | "failed"; checkedAt: number; error?: string; needsSignIn?: boolean; tools?: McpToolInfo[] };
 
 const MAX_TOOLS = 200;
 const MAX_DESCRIPTION = 300;
@@ -14,7 +14,7 @@ const MAX_DESCRIPTION = 300;
 function plainError(err: unknown, timedOut: boolean): string {
   if (timedOut) return "The server didn't answer in time.";
   const text = err instanceof Error ? err.message : String(err);
-  if (/\b401\b|unauthori[sz]ed/i.test(text)) return "The server asked for sign-in (HTTP 401). Check its headers.";
+  if (/\b401\b|unauthori[sz]ed/i.test(text)) return "The server asked for sign-in (HTTP 401). Sign in, or check its headers.";
   if (/\b403\b|forbidden/i.test(text)) return "The server refused access (HTTP 403).";
   if (/ECONNREFUSED|fetch failed|ENOTFOUND|EAI_AGAIN/i.test(text)) return "Leopard couldn't reach the server.";
   const status = /\bHTTP (\d{3})\b/.exec(text);
@@ -49,7 +49,8 @@ export async function probeServer(
     }));
     return { status: "ok", checkedAt, tools };
   } catch (err) {
-    return { status: "failed", checkedAt, error: plainError(err, timedOut) };
+    const error = plainError(err, timedOut);
+    return { status: "failed", checkedAt, error, ...(/HTTP 401/.test(error) ? { needsSignIn: true } : {}) };
   } finally {
     clearTimeout(timer);
     await client?.close().catch(() => {});

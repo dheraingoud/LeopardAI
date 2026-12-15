@@ -15,10 +15,21 @@ export type McpServerView = Omit<McpServerInput, "headers"> & { headerNames?: st
 
 export type McpToolPrefs = { disabledTools?: string[]; autoApproveTools?: string[] };
 
+export type McpOAuthLink = { data: string; save(data: string, state?: string): Promise<void> };
+
 export type McpConnectConfig = (
-  | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string> }
+  | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string>; oauth?: McpOAuthLink }
   | { name: string; type: "stdio"; command: string; args?: string[] }
 ) & McpToolPrefs;
+
+export function isSignedIn(oauth: string | undefined): boolean {
+  if (!oauth) return false;
+  try {
+    return !!(JSON.parse(oauth) as { tokens?: { access_token?: string } }).tokens?.access_token;
+  } catch {
+    return false;
+  }
+}
 
 export const MCP_TRANSPORTS: McpTransport[] = ["http", "sse", "stdio"];
 

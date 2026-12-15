@@ -3,7 +3,7 @@
 import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
 import { EMBED_MODEL_DEFAULT, embedTexts, isSemanticMemoryEnabled, rankMemoriesByQuery } from "@/lib/ai/embeddings";
-import { toConnectConfig, type McpConnectConfig, type McpServerInput } from "@/lib/mcp/format";
+import { toConnectConfig, type McpConnectConfig, type McpServerInput, type McpToolPrefs } from "@/lib/mcp/format";
 import type { McpCheck } from "@/lib/mcp/probe";
 
 export type GenerationStatus = "streaming" | "completed";
@@ -215,12 +215,41 @@ export type UserMemory = {
   embedModel?: string;
 };
 
+type McpRow = McpServerInput & McpToolPrefs & { oauth?: string };
+
+export function mcpOAuthSaver(userId: string, id: string) {
+  return async (oauth: string, state?: string) => {
+    const c = convexClient();
+    if (!c) return;
+    try {
+      await c.mutation(internal.mcpServers.saveOAuth as never, { userId, id, oauth, state } as never);
+    } catch (err) {
+      logWarn("mcp sign-in save failed", err);
+    }
+  };
+}
+
+function withSignIn(userId: string, id: string, row: McpRow): McpConnectConfig {
+  const config = toConnectConfig(row);
+  return config.type !== "stdio" && row.oauth ? { ...config, oauth: { data: row.oauth, save: mcpOAuthSaver(userId, id) } } : config;
+}
+
+export async function findMcpOAuthState(state: string): Promise<{ userId: string; id: string } | null> {
+  const c = convexClient();
+  if (!c) return null;
+  try {
+    return (await c.query(internal.mcpServers.findOAuthState as never, { state } as never)) as { userId: string; id: string } | null;
+  } catch {
+    return null;
+  }
+}
+
 export async function listUserMcpServers(userId: string): Promise<McpConnectConfig[]> {
   const c = convexClient();
   if (!c) return [];
   try {
-    const rows = (await c.query(internal.mcpServers.listEnabledForUser as never, { userId } as never)) as McpServerInput[];
-    return rows.map(toConnectConfig);
+    const rows = (await c.query(internal.mcpServers.listEnabledForUser as never, { userId } as never)) as Array<McpRow & { id: string }>;
+    return rows.map((row) => withSignIn(userId, row.id, row));
   } catch (err) {
     logWarn("mcp config recall failed", err);
     return [];
@@ -231,8 +260,8 @@ export async function getUserMcpServer(userId: string, id: string): Promise<McpC
   const c = convexClient();
   if (!c) return null;
   try {
-    const row = (await c.query(internal.mcpServers.getForUser as never, { userId, id } as never)) as McpServerInput | null;
-    return row ? toConnectConfig(row) : null;
+    const row = (await c.query(internal.mcpServers.getForUser as never, { userId, id } as never)) as McpRow | null;
+    return row ? withSignIn(userId, id, row) : null;
   } catch {
     return null;
   }

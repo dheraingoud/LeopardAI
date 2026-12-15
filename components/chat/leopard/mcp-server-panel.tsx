@@ -18,7 +18,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // Forked server-panel rows inside the Leopard modal shell. Each row's dot shows its last real
 // connection check (stored on the row by /api/mcp/check); Test runs a new one. Under a
-// connected server each tool can be turned off or set to run without asking.
+// connected server each tool can be turned off or set to run without asking. A remote server that asked
+// for sign-in shows Sign in, which opens its own sign-in page; a signed-in one shows Sign out.
 
 type CheckState = "ok" | "failed" | "unchecked" | "checking";
 
@@ -50,6 +51,8 @@ function ServerRow({
   onRemove,
   onTest,
   onToolPrefs,
+  onSignIn,
+  onSignOut,
   checking,
 }: {
   server: McpServerRow;
@@ -59,6 +62,8 @@ function ServerRow({
   onRemove: (id: string) => void;
   onTest: (id: string) => void;
   onToolPrefs: (id: string, tool: string, prefs: { enabled?: boolean; autoApprove?: boolean }) => void;
+  onSignIn: (id: string) => void;
+  onSignOut: (id: string) => void;
   checking: boolean;
 }) {
   const state = checkState(server, checking);
@@ -183,6 +188,27 @@ function ServerRow({
             >
               {checking ? "testing" : "test"}
             </Button>
+            {server.signedIn ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onSignOut(server._id)}
+                aria-label={`Sign out of ${server.name}`}
+                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#6a6a6a] hover:dark:text-white hover:light:text-black"
+              >
+                sign out
+              </Button>
+            ) : server.transport !== "stdio" && server.check?.needsSignIn ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onSignIn(server._id)}
+                aria-label={`Sign in to ${server.name}`}
+                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#ffb400] light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.08] hover:light:bg-[#d49600]/[0.08]"
+              >
+                sign in
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               size="icon-sm"
@@ -204,7 +230,7 @@ type Draft = { name: string; transport: McpTransport; url: string; command: stri
 const EMPTY_DRAFT: Draft = { name: "", transport: "http", url: "", command: "" };
 
 function PanelBody() {
-  const { servers, save, setEnabled, remove, test, setToolPrefs } = useMcpServers();
+  const { servers, save, setEnabled, remove, test, setToolPrefs, signIn, signOut } = useMcpServers();
   const [testing, setTesting] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | undefined>(undefined);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -372,6 +398,14 @@ function PanelBody() {
                       onToolPrefs={(id, tool, prefs) => {
                         const row = servers.find((s) => s._id === id);
                         if (row) void run(() => setToolPrefs(row._id, tool, prefs));
+                      }}
+                      onSignIn={(id) => {
+                        const row = servers.find((s) => s._id === id);
+                        if (row) void run(() => signIn(row._id));
+                      }}
+                      onSignOut={(id) => {
+                        const row = servers.find((s) => s._id === id);
+                        if (row) void run(() => signOut(row._id));
                       }}
                       checking={testing === s._id}
                     />
