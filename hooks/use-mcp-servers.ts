@@ -2,14 +2,16 @@
 
 // The user's MCP servers from Convex, with the writes the servers panel needs. Header values never come back;
 // rows carry only header names. Moves any servers still stored in their prefs into the mcpServers table once.
+// test() asks /api/mcp/check to connect for real; the stored result comes back on the row.
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useUserId } from "@/hooks/use-user-prefs";
 import type { McpServerInput } from "@/lib/mcp/format";
+import type { McpCheck } from "@/lib/mcp/probe";
 
-export type McpServerRow = McpServerInput & { _id: Id<"mcpServers">; headerNames: string[]; enabled: boolean };
+export type McpServerRow = McpServerInput & { _id: Id<"mcpServers">; headerNames: string[]; enabled: boolean; check?: McpCheck };
 
 export function useMcpServers() {
   const userId = useUserId();
@@ -39,5 +41,11 @@ export function useMcpServers() {
     save: (server: McpServerInput & { id?: Id<"mcpServers">; enabled?: boolean }) => saveRow({ userId: need(), ...server }),
     setEnabled: (id: Id<"mcpServers">, enabled: boolean) => setEnabledRow({ userId: need(), id, enabled }),
     remove: (id: Id<"mcpServers">) => removeRow({ userId: need(), id }),
+    test: async (id: Id<"mcpServers">): Promise<McpCheck> => {
+      const res = await fetch("/api/mcp/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error ?? "Leopard couldn't check that server.");
+      return body as McpCheck;
+    },
   };
 }

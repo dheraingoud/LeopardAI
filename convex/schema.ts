@@ -18,6 +18,13 @@ import { v } from "convex/values";
 // (docs deleted by migration before this schema is pushed).
 // ═══════════════════════════════════════════════════════════════════════
 
+export const mcpCheck = v.object({
+  status: v.union(v.literal("ok"), v.literal("failed")),
+  checkedAt: v.number(),
+  error: v.optional(v.string()),
+  tools: v.optional(v.array(v.object({ name: v.string(), description: v.optional(v.string()) }))),
+});
+
 export default defineSchema({
   users: defineTable({
     clerkId: v.string(),
@@ -235,6 +242,7 @@ export default defineSchema({
     command: v.optional(v.string()),
     headers: v.optional(v.record(v.string(), v.string())),
     enabled: v.boolean(),
+    check: v.optional(mcpCheck),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

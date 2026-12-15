@@ -97,6 +97,12 @@ export function parseMcpServers(envValue: string | undefined): McpServerConfig[]
   return out.length ? out : null;
 }
 
+export function transportFor(server: McpServerConfig) {
+  return server.type === "stdio"
+    ? new Experimental_StdioMCPTransport({ command: server.command, args: server.args, env: server.env })
+    : { type: server.type, url: server.url, ...(server.headers ? { headers: server.headers } : {}) };
+}
+
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
@@ -175,19 +181,7 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
     let client: MCPClient | null = null;
     try {
       const startedAt = Date.now();
-      const transport =
-        server.type === "stdio"
-          ? new Experimental_StdioMCPTransport({
-              command: server.command,
-              args: server.args,
-              env: server.env,
-            })
-          : {
-              type: server.type,
-              url: server.url,
-              ...(server.headers ? { headers: server.headers } : {}),
-            };
-      client = await withTimeout(createMCPClient({ transport, maxRetries: 2 }), "connecting", startedAt, server.name);
+      client = await withTimeout(createMCPClient({ transport: transportFor(server), maxRetries: 2 }), "connecting", startedAt, server.name);
 
       let defs: ListToolsResult;
       try {

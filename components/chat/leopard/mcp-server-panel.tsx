@@ -16,27 +16,30 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
-// Forked server-panel rows inside the Leopard modal shell. Fail-closed probe:
-// without NEXT_PUBLIC_ENABLE_MCP_PROBE every dot is neutral "unprobed" — we
-// never claim reachability without a handshake. Disabled servers never probe.
+// Forked server-panel rows inside the Leopard modal shell. Each row's dot shows its last real
+// connection check (stored on the row by /api/mcp/check); Test runs a new one.
 
-type ProbeState = "awaiting" | "failed" | "unprobed";
+type CheckState = "ok" | "failed" | "unchecked" | "checking";
 
-function probeState(server: McpServerRow): ProbeState {
-  if (process.env.NEXT_PUBLIC_ENABLE_MCP_PROBE !== "1") return "unprobed";
-  if (!server.enabled) return "unprobed";
-  const wellFormed =
-    server.transport !== "stdio"
-      ? /^https?:\/\//i.test(server.url ?? "")
-      : (server.command ?? "").trim().length > 0;
-  return wellFormed ? "awaiting" : "failed";
+function checkState(server: McpServerRow, checking: boolean): CheckState {
+  if (checking) return "checking";
+  return server.check?.status ?? "unchecked";
 }
 
-const DOT: Record<ProbeState, { dot: string; label: string }> = {
-  awaiting: { dot: "bg-[#ffb400]", label: "awaiting connection probe" },
-  failed: { dot: "bg-red-500", label: "connection failed — fix the endpoint" },
-  unprobed: { dot: "dark:bg-[#404040] light:bg-[#c0c0c0]", label: "not probed — no live connection check" },
+const DOT: Record<CheckState, string> = {
+  ok: "bg-emerald-500",
+  failed: "bg-red-500",
+  unchecked: "dark:bg-[#404040] light:bg-[#c0c0c0]",
+  checking: "bg-[#ffb400] animate-pulse motion-reduce:animate-none",
 };
+
+function checkLabel(server: McpServerRow, state: CheckState): string {
+  if (state === "checking") return "Checking the connection";
+  if (state === "unchecked") return "Not checked yet";
+  if (state === "failed") return `Couldn't connect: ${server.check?.error ?? "unknown error"}`;
+  const n = server.check?.tools?.length ?? 0;
+  return `Connected, ${n} ${n === 1 ? "tool" : "tools"}`;
+}
 
 function ServerRow({
   server,
@@ -44,14 +47,19 @@ function ServerRow({
   onExpand,
   onToggle,
   onRemove,
+  onTest,
+  checking,
 }: {
   server: McpServerRow;
   expanded: boolean;
   onExpand: (id: string) => void;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
+  onTest: (id: string) => void;
+  checking: boolean;
 }) {
-  const state = probeState(server);
+  const state = checkState(server, checking);
+  const label = checkLabel(server, state);
   const endpoint = server.transport === "stdio" ? server.command : server.url;
   return (
     <div className="flex flex-col">
@@ -77,8 +85,8 @@ function ServerRow({
           {server.name}
         </span>
         <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#9a9a9a]")}>{server.transport}</span>
-        <span role="status" title={DOT[state].label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state].dot)} />
-        <span className="sr-only">{DOT[state].label}</span>
+        <span title={label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state])} />
+        <span className="sr-only">{label}</span>
       </button>
 
       {expanded && (
@@ -88,6 +96,21 @@ function ServerRow({
               {server.transport}: {endpoint}
             </span>
           )}
+          <span
+            role="status"
+            data-slot="mcp-check"
+            className={cn(
+              "text-[12px] leading-snug",
+              state === "failed" ? "dark:text-red-400 light:text-red-600" : "dark:text-[#8a8a8a] light:text-[#6a6a6a]",
+            )}
+          >
+            {label}
+            {state === "ok" && server.check?.tools?.length ? (
+              <span className={cn(mono, "block truncate dark:text-[#5a5a5a] light:text-[#9a9a9a]")}>
+                {server.check.tools.map((t) => t.name).join(", ")}
+              </span>
+            ) : null}
+          </span>
           {server.headerNames.length > 0 && (
             <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#606060] light:text-[#8a8a8a]")}>
               {server.headerNames.map((h) => `${h}: ••••`).join(", ")}
@@ -106,6 +129,16 @@ function ServerRow({
               )}
             >
               {server.enabled ? "on" : "off"}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={checking}
+              onClick={() => onTest(server._id)}
+              aria-label={`Test ${server.name}`}
+              className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#6a6a6a] hover:dark:text-white hover:light:text-black"
+            >
+              {checking ? "testing" : "test"}
             </Button>
             <Button
               variant="ghost"
@@ -128,7 +161,8 @@ type Draft = { name: string; transport: McpTransport; url: string; command: stri
 const EMPTY_DRAFT: Draft = { name: "", transport: "http", url: "", command: "" };
 
 function PanelBody() {
-  const { servers, save, setEnabled, remove } = useMcpServers();
+  const { servers, save, setEnabled, remove, test } = useMcpServers();
+  const [testing, setTesting] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | undefined>(undefined);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [showHeaders, setShowHeaders] = useState(false);
@@ -171,6 +205,14 @@ function PanelBody() {
   const toggleServer = (id: string) => {
     const row = servers.find((s) => s._id === id);
     if (row) void run(() => setEnabled(row._id, !row.enabled));
+  };
+
+  const testServer = async (id: string) => {
+    const row = servers.find((s) => s._id === id);
+    if (!row) return;
+    setTesting(id);
+    await run(() => test(row._id));
+    setTesting(null);
   };
 
   // Destructive: removal is gated by ConfirmDialog — trash icon only arms it.
@@ -283,6 +325,8 @@ function PanelBody() {
                       onExpand={(id) => setExpandedId((cur) => (cur === id ? undefined : id))}
                       onToggle={toggleServer}
                       onRemove={(id) => setPendingRemove(id)}
+                      onTest={(id) => void testServer(id)}
+                      checking={testing === s._id}
                     />
                   ))}
                 </div>

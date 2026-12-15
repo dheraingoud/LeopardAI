@@ -4,6 +4,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
 import { EMBED_MODEL_DEFAULT, embedTexts, isSemanticMemoryEnabled, rankMemoriesByQuery } from "@/lib/ai/embeddings";
 import { toConnectConfig, type McpConnectConfig, type McpServerInput } from "@/lib/mcp/format";
+import type { McpCheck } from "@/lib/mcp/probe";
 
 export type GenerationStatus = "streaming" | "completed";
 
@@ -223,6 +224,27 @@ export async function listUserMcpServers(userId: string): Promise<McpConnectConf
   } catch (err) {
     logWarn("mcp config recall failed", err);
     return [];
+  }
+}
+
+export async function getUserMcpServer(userId: string, id: string): Promise<McpConnectConfig | null> {
+  const c = convexClient();
+  if (!c) return null;
+  try {
+    const row = (await c.query(internal.mcpServers.getForUser as never, { userId, id } as never)) as McpServerInput | null;
+    return row ? toConnectConfig(row) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function recordMcpCheck(userId: string, id: string, check: McpCheck): Promise<void> {
+  const c = convexClient();
+  if (!c) return;
+  try {
+    await c.mutation(internal.mcpServers.recordCheck as never, { userId, id, check } as never);
+  } catch (err) {
+    logWarn("mcp check save failed", err);
   }
 }
 

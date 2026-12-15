@@ -1,7 +1,9 @@
 // The user's MCP servers: owner-scoped by the userId the client or route passes. Header values stay on the server;
 // listMine returns only their names. importLegacy moves the old userPrefs.mcpServers list into this table once.
+// recordCheck keeps the last connection check on the row; any edit clears it.
 import { v } from "convex/values";
-import { internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
+import { mcpCheck } from "./schema";
 import type { Id } from "./_generated/dataModel";
 import { checkServer, MCP_TRANSPORTS, type McpServerInput } from "../lib/mcp/format";
 
@@ -16,6 +18,7 @@ const row = v.object({
   headerNames: v.array(v.string()),
   enabled: v.boolean(),
   updatedAt: v.number(),
+  check: v.optional(mcpCheck),
 });
 
 async function byName(ctx: MutationCtx, userId: string, name: string) {
@@ -46,8 +49,8 @@ export const listMine = query({
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt }) => ({
-        _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt,
+      .map(({ _id, name, transport, url, command, headers, enabled, updatedAt, check }) => ({
+        _id, name, transport, url, command, headerNames: Object.keys(headers ?? {}), enabled, updatedAt, check,
       }));
   },
 });
@@ -72,7 +75,7 @@ export const save = mutation({
     const headerPatch = headers === undefined ? {} : { headers: Object.keys(headers).length ? headers : undefined };
     if (id) {
       await owned(ctx, userId, id);
-      await ctx.db.patch(id, { ...fields, ...headerPatch, ...(enabled === undefined ? {} : { enabled }), updatedAt: now });
+      await ctx.db.patch(id, { ...fields, ...headerPatch, ...(enabled === undefined ? {} : { enabled }), check: undefined, updatedAt: now });
       return id;
     }
     return ctx.db.insert("mcpServers", {
@@ -148,5 +151,34 @@ export const listEnabledForUser = internalQuery({
       .filter((r) => r.enabled)
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(({ name, transport, url, command, headers }) => ({ name, transport, url, command, headers }));
+  },
+});
+
+const connectRow = v.object({
+  name: v.string(),
+  transport,
+  url: v.optional(v.string()),
+  command: v.optional(v.string()),
+  headers: v.optional(v.record(v.string(), v.string())),
+});
+
+export const getForUser = internalQuery({
+  args: { userId: v.string(), id: v.id("mcpServers") },
+  returns: v.union(connectRow, v.null()),
+  handler: async (ctx, { userId, id }) => {
+    const doc = await ctx.db.get(id);
+    if (!doc || doc.userId !== userId) return null;
+    const { name, transport, url, command, headers } = doc;
+    return { name, transport, url, command, headers };
+  },
+});
+
+export const recordCheck = internalMutation({
+  args: { userId: v.string(), id: v.id("mcpServers"), check: mcpCheck },
+  returns: v.null(),
+  handler: async (ctx, { userId, id, check }) => {
+    await owned(ctx, userId, id);
+    await ctx.db.patch(id, { check });
+    return null;
   },
 });
