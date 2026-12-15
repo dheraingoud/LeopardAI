@@ -154,14 +154,14 @@ export function resolveLevelFor(
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 const RESPONSE_TOKEN_RESERVE: Record<string, number> = {
-  off: 4096,
-  none: 4096,
-  minimal: 6144,
-  low: 6144,
-  on: 8192,
-  medium: 8192,
-  high: 12288,
-  xhigh: 14336,
+  off: 8192,
+  none: 8192,
+  minimal: 16384,
+  low: 16384,
+  on: 16384,
+  medium: 16384,
+  high: 16384,
+  xhigh: 16384,
   max: 16384,
 };
 

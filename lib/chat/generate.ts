@@ -183,13 +183,13 @@ export async function generateReply({
         onError: userFacingError,
         originalMessages: continuation ? history : undefined,
       }) as ReadableStream<UIMessageChunk>;
-    return answerIfSilent(ui(result.stream), async () => {
+    return answerIfSilent(ui(result.stream), async (why) => {
       const gathered = await result.responseMessages;
       const effort = stepEffort(config?.reasoningConfig, level, { stepNumber: 1, final: true });
       const pass = streamText({
         model: getLanguageModel(attemptId),
         instructions: `${instructions}\n\n${SYNTHESIS_NUDGE}`,
-        messages: [...messages, ...gathered, { role: "user", content: SILENT_TURN_NUDGE }],
+        messages: [...messages, ...gathered, { role: "user", content: why === "cut-off" ? LENGTH_CUT_NUDGE : SILENT_TURN_NUDGE }],
         maxOutputTokens: outputReserve,
         abortSignal: signal,
         timeout: { firstChunkMs: FIRST_CHUNK_MS, chunkMs: CHUNK_GAP_MS },
@@ -211,6 +211,9 @@ export async function generateReply({
     answeredBy: () => answered,
   };
 }
+
+const LENGTH_CUT_NUDGE =
+  "Your reply above was cut off by the length limit. Continue it from exactly where it stopped, without repeating any of it or mentioning the cut.";
 
 const SILENT_TURN_NUDGE =
   "You finished thinking and using tools but wrote no answer. Answer my last message now from what you gathered above.";
