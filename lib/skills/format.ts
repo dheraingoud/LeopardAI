@@ -70,7 +70,7 @@ export function skillNameFrom(text: string): string {
   return text.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") || "skill";
 }
 
-function firstLine(body: string): string {
+export function firstLine(body: string): string {
   const line = body
     .split("\n")
     .map((l) => l.replace(/^[>*\-\s]+/, "").replace(/[*_`]/g, "").trim())

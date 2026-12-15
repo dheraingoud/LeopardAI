@@ -12,6 +12,7 @@ import {
   TableIcon,
   type LucideIcon,
 } from "lucide-react";
+import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 import { Kbd } from "@/components/ui/kbd";
 import { field, floating } from "./leopard/surfaces";
@@ -35,22 +36,16 @@ function skillIcon(slug: string, name: string): LucideIcon {
 /**
  * Slash-command menu — Leopard's composer command
  * menu (ComposerMenu / ComposerCommandItem shape, 2026-10-09): a floating card
- * above the composer, one row per `/command` (icon + /name + blurb + ↵ on the
- * active row), keyboard-driven. No header/legend — the look is quieter.
+ * above the composer, one row per `/command` (icon + /name + description + ↵ on the
+ * active row), keyboard-driven. Built-in skills come first; when the user has
+ * their own, each group gets a small label.
  * The parent owns input/open/activeIndex/keyboard handling; selecting a row
- * places `/<slug> ` in the textarea (parsed server-side by getInvokedSkillBodies).
+ * turns it into a chip in the composer, and the send puts `/<slug>` in front of
+ * the text (read by getInvokedSkillBodies).
  */
 
 export { getSlashMatches } from "@/lib/slash-matches";
 export type { SlashMatch };
-
-/** One short line: first sentence of the body, hard-capped. */
-function blurb(body: string | undefined): string {
-  if (!body) return "";
-  const flat = body.replace(/\s+/g, " ").trim();
-  const sentence = flat.split(/(?<=[.!?])\s/)[0] ?? flat;
-  return sentence.length > 110 ? `${sentence.slice(0, 107)}…` : sentence;
-}
 
 /** Render `text` with the leading `query` match highlighted (amber, like the
  *  active row's slash icon). Case-insensitive prefix match; falls back to a
@@ -84,6 +79,7 @@ export function SlashMenu({
   onSelect: (match: SlashMatch) => void;
   query?: string;
 }) {
+  const grouped = matches.some((m) => m.group === "user") && matches.some((m) => m.group === "builtin");
   return (
     <div
       data-slot="slash-menu"
@@ -91,52 +87,62 @@ export function SlashMenu({
       aria-label="Commands"
       className={cn(
         floating,
-        "absolute bottom-full start-0 z-30 mb-2 flex w-80 max-w-[calc(100vw-2rem)] max-h-[min(420px,60dvh)] overflow-y-auto flex-col gap-0.5 rounded-2xl p-1.5",
+        "absolute bottom-full start-0 z-30 mb-2 flex w-96 max-w-[calc(100vw-2rem)] max-h-[min(420px,60dvh)] overflow-y-auto flex-col gap-0.5 rounded-2xl p-1.5",
         "origin-bottom-left transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
       )}
     >
       {matches.length === 0 && (
         <div className="px-3.5 py-5 text-center text-[12.5px] text-foreground/45">
-          No matching commands
+          No matching skills
         </div>
       )}
       {matches.map((match, i) => {
         const active = i === activeIndex;
-        const desc = blurb(match.skill.body);
         const Icon = skillIcon(match.slug, match.skill.name);
+        const label = grouped && matches[i - 1]?.group !== match.group
+          ? match.group === "builtin" ? "Built-in" : "Your skills"
+          : null;
         return (
+          <Fragment key={match.skill.id}>
+          {label && (
+            <div role="presentation" className="px-2.5 pt-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-foreground/40">
+              {label}
+            </div>
+          )}
           <button
-            key={match.skill.id}
             type="button"
             role="option"
             aria-selected={active}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelect(match)}
             className={cn(
-              "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13.5px] transition-colors",
+              "flex w-full items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-start text-[13.5px] transition-colors",
               active ? field : "hover:bg-foreground/[0.04]",
             )}
           >
             <Icon
               className={cn(
-                "size-3.5 shrink-0",
+                "mt-0.5 size-3.5 shrink-0",
                 active
                   ? "dark:text-[#ffb400] light:text-[#d49600]"
                   : "text-foreground/35",
               )}
             />
-            <span className="font-medium">
-              <HighlightedSlug text={`/${match.slug}`} query={query} />
-            </span>
-            {desc && (
-              <span className="text-foreground/45 flex-1 truncate text-start text-xs">
-                {desc}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="font-medium">
+                <HighlightedSlug text={`/${match.slug}`} query={query} />
               </span>
-            )}
+              {match.description && (
+                <span className="line-clamp-2 text-xs text-foreground/45">
+                  {match.description}
+                </span>
+              )}
+            </span>
             {active && (
               <Kbd className="shrink-0 text-foreground/45">↵</Kbd>
             )}
           </button>
+          </Fragment>
         );
       })}
     </div>

@@ -22,6 +22,7 @@ import { useModelHealth } from "@/hooks/use-model-health";
 import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { getSkillsSnapshot, subscribeSkills } from "@/lib/skill-store";
 import { getSlashMatches, SlashMenu, type SlashMatch } from "../slash-menu";
+import { dropSlashFragment, withPickedSkills } from "@/lib/slash-matches";
 import { MentionMenu, useRecentChatTitles } from "../mention-menu";
 import {
   Attachment,
@@ -374,6 +375,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   const chatTitles = useRecentChatTitles();
   const [activeIndex, setActiveIndex] = useState(0);
   const [dismissed, setDismissed] = useState<"slash" | "mention" | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
 
   // Slash/@ trigger detection: the slash
   // menu used to open ONLY with `/` at position 0 — typing "explain /brain"
@@ -388,7 +390,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
       if (SLASH_WS_RE.test(ch)) return "";
       if (up.startsWith("/", i)) {
         if (i > 0 && !SLASH_WS_RE.test(up[i - 1])) continue;
-        return /^\/\w*$/.test(up.slice(i)) ? up.slice(i) : "";
+        return /^\/[\w-]*$/.test(up.slice(i)) ? up.slice(i) : "";
       }
     }
     return "";
@@ -449,7 +451,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   // (QA M5: the button used to sit inert/disabled through the whole retry).
   const isStreaming =
     status === "submitted" || status === "streaming" || serverStreaming || retrying;
-  const hasContent = input.trim().length > 0 || attachments.length > 0;
+  const hasContent = input.trim().length > 0 || attachments.length > 0 || picked.length > 0;
   const selectedHealth = useModelHealth((s) => s.byId[currentModelId]);
   const modelDown = selectedHealth?.status === "down";
   const canSend = hasContent && !isStreaming && !uploading;
@@ -536,12 +538,13 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
 
   const handleSubmit = (e?: FormEvent) => {
     e?.preventDefault();
-    const text = input.trim();
+    const text = withPickedSkills(input.trim(), picked);
     // Mid-run send: hold the text and auto-send when the run finishes.
     if (isStreaming) {
       if (text) {
         enqueue(text);
         setInput("");
+        setPicked([]);
         setDraft("");
       }
       return;
@@ -556,6 +559,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     const parts = [...fileParts, ...(text ? [{ type: "text" as const, text }] : [])];
     justSentRef.current = true;
     setInput("");
+    setPicked([]);
     setAttachments([]);
     setDraft("");
     if (modelDown) {
@@ -623,7 +627,10 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     });
   };
 
-  const selectSlash = (match: SlashMatch) => insertAndRefocus(`/${match.slug} `);
+  const selectSlash = (match: SlashMatch) => {
+    setPicked((p) => (p.includes(match.slug) ? p : [...p, match.slug]));
+    insertAndRefocus(dropSlashFragment(input));
+  };
   const selectMention = (title: string) => insertAndRefocus(applyMention(input, title));
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -638,7 +645,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
       // content) is menu scaffolding, not a draft — leaving it meant the next
       // session's draft-restore prefixed the user's message with a stray "/"
       // (2026-10-12 live: "/In one short paragraph…" sent).
-      if (slashOpen && /^\/\w*$/.test(input)) setInput("");
+      if (slashOpen && /^\/[\w-]*$/.test(input)) setInput("");
       return;
     }
     // Escape with NO menu open → blur the composer (VS Code / Linear idiom —
@@ -646,6 +653,11 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     if (e.key === "Escape") {
       e.preventDefault();
       textareaRef.current?.blur();
+      return;
+    }
+    if (e.key === "Backspace" && picked.length > 0 && e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === 0) {
+      e.preventDefault();
+      setPicked((p) => p.slice(0, -1));
       return;
     }
     if (menuOpen && count > 0) {
@@ -729,6 +741,28 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   onClick={() => removeQueued(q.id)}
                 >
                   ×
+                </Button>
+              </span>
+            ))}
+          </div>
+        )}
+        {picked.length > 0 && (
+          <div data-slot="composer-skills" className="mb-3 flex flex-wrap items-center gap-2">
+            {picked.map((slug) => (
+              <span
+                key={slug}
+                className="flex items-center gap-1.5 rounded-lg border py-1 pl-2 pr-1 dark:border-[#ffb400]/25 light:border-[#d49600]/30 dark:bg-[#ffb400]/[0.06] light:bg-[#d49600]/[0.06]"
+              >
+                <SparklesIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                <span className="text-[11.5px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">/{slug}</span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={`Remove skill ${slug}`}
+                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent dark:text-[#a3a3a3]/70 dark:hover:text-[#e5e5e5] light:text-[#525252]/70 light:hover:text-[#262626]"
+                  onClick={() => setPicked((p) => p.filter((s) => s !== slug))}
+                >
+                  <XIcon className="size-3" />
                 </Button>
               </span>
             ))}
