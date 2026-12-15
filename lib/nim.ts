@@ -7,7 +7,9 @@
  *   nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3.5-super-vl-120b-a12b,
  *   google/diffusiongemma-26b-a4b-it, meta/muse-glimmer-30b,
  *   poolside-laguna-xs-2.1, google/gemma-4-31b-it,
- *   deepseek-ai/deepseek-v4.1-flash, z-ai/glm-5.3-flash.
+ *   deepseek-ai/deepseek-v4.1-flash, z-ai/glm-5.3-flash,
+ *   moonshotai/kimi-k3.1-pro, qwen/qwen4-35b-a3b (added 2026-12-15 from their
+ *   build.nvidia.com cards).
  * inkling + step-3.7-flash removed 2026-08-31 (broken routing / NIM 404).
  * glm-5.2 removed 2026-08-24 (deprecated — no longer in /v1/models).
  * kimi-k3 + glm-5.3 removed 2026-10-15 (operator: retire from picker).
@@ -412,6 +414,44 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
       effortLevels: ["low", "medium", "high", "xhigh", "max"],
       defaultEffort: "high",
     },
+  },
+  // moonshotai/kimi-k3.1-pro added 2026-12-15 (operator). Values from the
+  // build.nvidia.com card, not a live probe (the API is unreachable from the
+  // build sandbox): 1M context, text + image in, function calling, reasoning via
+  // reasoning_effort ("low" in the card sample, "max" in its benchmarks). No
+  // documented off, so offSupported:false floors the slider at "low".
+  "moonshotai/kimi-k3.1-pro": {
+    id: "moonshotai/kimi-k3.1-pro",
+    displayName: "Kimi K3.1 Pro",
+    speedTier: 1.5,
+    type: "vlm",
+    supportsVision: true,
+    visionModalities: ["image"],
+    supportsTools: true,
+    contextWindow: 1_048_576,
+    reasoning: {
+      enabled: true,
+      toggleable: true,
+      param: "effort",
+      effortLevels: ["low", "max"],
+      defaultEffort: "low",
+      offSupported: false,
+    },
+  },
+  // qwen/qwen4-35b-a3b added 2026-12-15 (operator). Values from the
+  // build.nvidia.com card, not a live probe: 1M context, text + image in,
+  // function calling, thinking via chat_template_kwargs.enable_thinking. The
+  // card lists a partner endpoint only, so a free key may be refused.
+  "qwen/qwen4-35b-a3b": {
+    id: "qwen/qwen4-35b-a3b",
+    displayName: "Qwen 4 35B",
+    speedTier: 1,
+    type: "vlm",
+    supportsVision: true,
+    visionModalities: ["image"],
+    supportsTools: true,
+    contextWindow: 1_000_000,
+    reasoning: { enabled: true, toggleable: true, param: "enable_thinking", defaultEffort: "on" },
   },
   // stepfun-ai/step-3.7-flash REMOVED 2026-08-31 (operator: broken — NIM 404).
   "google/diffusiongemma-26b-a4b-it": {
