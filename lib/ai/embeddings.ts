@@ -9,7 +9,7 @@
  * Model: `NIM_EMBED_MODEL`, default `baai/bge-m3` (1024D, unified
  * integrate.api.nvidia.com/v1/embeddings, no instruction prefix required,
  * multilingual). Pure + DI (baseUrl/apiKey/model/fetch) so it unit-tests offline.
- * Fail-closed: the caller gates on LEOPARD_SEMANTIC_MEMORY=1; any embed/rank
+ * On whenever NVIDIA_API_KEY is set, unless LEOPARD_SEMANTIC_MEMORY=0; any embed/rank
  * failure must fall back to the existing ordered (pinned+newest) recall — never
  * fails a turn.
  */
@@ -25,7 +25,7 @@ export type EmbedDeps = {
 };
 
 export function isSemanticMemoryEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.LEOPARD_SEMANTIC_MEMORY === "1" && !!env.NVIDIA_API_KEY;
+  return env.LEOPARD_SEMANTIC_MEMORY !== "0" && !!env.NVIDIA_API_KEY;
 }
 
 /** Embed texts → L2-normalized float vectors (NIM returns normalized; we

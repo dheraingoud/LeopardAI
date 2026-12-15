@@ -11,7 +11,7 @@ import { spawnResearch, listResearchJobs } from "@/lib/ai/research/worker";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-const ENABLED = process.env.LEOPARD_DEEP_RESEARCH === "1";
+const ENABLED = process.env.LEOPARD_DEEP_RESEARCH !== "0";
 
 /** Recent jobs for the research panel (in-memory registry, newest first). */
 export async function GET() {

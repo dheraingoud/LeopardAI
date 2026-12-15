@@ -8,8 +8,7 @@
 // renders the final markdown report when one lands. The worker runs on the
 // server and survives a page reload; the panel simply re-fetches state.
 //
-// Gating mirrors the other compos fature toggles: renders nothing unless
-// NEXT_PUBLIC_LEOPARD_DEEP_RESEARCH=1 or the URL carries ?research=1.
+// On by default; NEXT_PUBLIC_LEOPARD_DEEP_RESEARCH=0 hides it.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@clerk/nextjs";
@@ -45,9 +44,7 @@ interface Job {
 }
 
 const UI_ENABLED =
-  process.env.NEXT_PUBLIC_LEOPARD_DEEP_RESEARCH === "1" ||
-  (typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("research") === "1");
+  process.env.NEXT_PUBLIC_LEOPARD_DEEP_RESEARCH !== "0";
 
 export function ResearchPanel() {
   const { session } = useSession();

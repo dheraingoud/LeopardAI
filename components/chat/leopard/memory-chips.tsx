@@ -12,12 +12,10 @@ import { field, ghostButton, mono, paper } from "./surfaces";
 
 // Composer memory chip → popover of forked chips, one per remembered fact,
 // each with one-click forget. Same Convex userMemory store the route injects
-// into the system prompt. Hidden unless NEXT_PUBLIC_LEOPARD_MEMORY=1 or ?mem=1.
+// into the system prompt. On by default; NEXT_PUBLIC_LEOPARD_MEMORY=0 hides it.
 
 const UI_ENABLED =
-  process.env.NEXT_PUBLIC_LEOPARD_MEMORY === "1" ||
-  (typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("mem") === "1");
+  process.env.NEXT_PUBLIC_LEOPARD_MEMORY !== "0";
 
 export function MemoryChips() {
   const { user } = useUser();

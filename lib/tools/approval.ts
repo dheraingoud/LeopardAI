@@ -47,7 +47,7 @@ export function approvalPolicy(
   onDecision: (toolName: string, decision: string, reason?: string) => void,
   spent: { names: string[]; callIds: Set<string> },
 ) {
-  if (process.env.ENABLE_TOOL_APPROVAL !== "1") return undefined;
+  if (process.env.ENABLE_TOOL_APPROVAL === "0") return undefined;
   const rules = parseApprovalRules(process.env.TOOL_APPROVAL_RULES);
   const policy = process.env.TOOL_APPROVAL_POLICY;
   if (policy === "allow" && rules.length === 0) return undefined;

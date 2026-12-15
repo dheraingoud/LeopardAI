@@ -189,7 +189,7 @@ export default defineSchema({
     .index("by_chat", ["chatId"]),
 
   // Φ-docs · per-user long-term memory (recall loop). One row per recalled fact.
-  // Route injects these into the system prompt (LEOPARD_MEMORY=1); a memory
+  // Route injects these into the system prompt (on unless LEOPARD_MEMORY=0); a memory
   // tool can add/remove them mid-conversation; the UI affordance lists the
   // count and lets the user delete. Pinned facts float to the top. Index by
   // user + recency so recall pulls newest-first (pinned first).

@@ -1,5 +1,5 @@
-// Where the user's MCP servers may connect: public https servers only, unless LEOPARD_MCP_LOCAL=1 marks a local run,
-// which also allows stdio and plain http. Every address a host name resolves to is checked, not just the first.
+// Where the user's MCP servers may connect: public https servers only, except in a local run (next dev, or
+// LEOPARD_MCP_LOCAL=1; =0 turns it off), which also allows stdio and plain http. Every address a host name resolves to is checked, not just the first.
 import { isIP } from "node:net";
 import { isPrivateAddress, isPrivateName, resolveAll } from "@/lib/private-address";
 import type { McpConnectConfig } from "./format";
@@ -7,7 +7,9 @@ import type { McpConnectConfig } from "./format";
 export { isPrivateAddress };
 
 export function mcpLocalMode(env: Record<string, string | undefined> = process.env): boolean {
-  return env.LEOPARD_MCP_LOCAL === "1";
+  if (env.LEOPARD_MCP_LOCAL === "1") return true;
+  if (env.LEOPARD_MCP_LOCAL === "0") return false;
+  return env.NODE_ENV === "development";
 }
 
 export async function checkConnect(

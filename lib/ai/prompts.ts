@@ -201,7 +201,7 @@ export function systemPrompt({
   supportsTools: boolean;
   /** Actual tool names registered this turn — the model must not assume others. */
   availableTools?: string[];
-  /** Per-user long-term facts (LEOPARD_MEMORY=1). Injected as trusted recall. */
+  /** Per-user long-term facts (on unless LEOPARD_MEMORY=0). Injected as trusted recall. */
   memories?: Array<{ text: string; pinned?: boolean; updatedAt?: number }>;
   /** The user's own enabled skills; they join the catalog after the built-ins. */
   userSkills?: Array<{ name: string; description: string }>;

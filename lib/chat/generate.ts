@@ -7,6 +7,7 @@ import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-t
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
 import { repairToolCall } from "@/lib/tools/repair";
+import { isSemanticMemoryEnabled } from "@/lib/ai/embeddings";
 import { loadMcpTools } from "@/lib/mcp/connect";
 import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
@@ -81,8 +82,8 @@ export async function generateReply({
   const lastUser = history.findLast((m) => m.role === "user");
   const query = lastUser ? getTextFromUIMessage(lastUser) : "";
   const memories =
-    process.env.LEOPARD_MEMORY === "1"
-      ? process.env.LEOPARD_SEMANTIC_MEMORY === "1"
+    process.env.LEOPARD_MEMORY !== "0"
+      ? isSemanticMemoryEnabled()
         ? await semanticRankMemories({ userId, query })
         : await listUserMemories(userId)
       : undefined;

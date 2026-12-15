@@ -35,9 +35,9 @@ export function turnTools({
     ...(webFetchEnabled ? { webFetch: webFetch({ dataStream: writer } as never) } : {}),
     webSearch: webSearch(),
     askUser: ask,
-    ...(process.env.LEOPARD_MEMORY === "1" ? memoryTools({ userId }) : {}),
-    ...(process.env.LEOPARD_DEEP_RESEARCH === "1" ? researchTools({ userId, modelId }) : {}),
-    ...(process.env.LEOPARD_MULTI_AGENTS === "1"
+    ...(process.env.LEOPARD_MEMORY !== "0" ? memoryTools({ userId }) : {}),
+    ...(process.env.LEOPARD_DEEP_RESEARCH !== "0" ? researchTools({ userId, modelId }) : {}),
+    ...(process.env.LEOPARD_MULTI_AGENTS !== "0"
       ? agentsTools({ dataStream: writer as never, userId, abortSignal: signal })
       : {}),
     createDocument: createDocument({ dataStream: writer as never, modelId, userId }),

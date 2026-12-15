@@ -5,9 +5,9 @@
 // fetch via the orchestrator's loop); the master keeps everything
 // user-visible — final text, code, artifacts.
 //
-// The tool name carries NO low-risk prefix, so under ENABLE_TOOL_APPROVAL it
-// lands on the AskCard (Allow/Deny) before anything spawns. Env-gated via
-// LEOPARD_MULTI_AGENTS=1.
+// The tool name carries NO low-risk prefix, so with tool approval on (the default) it
+// lands on the AskCard (Allow/Deny) before anything spawns. On by default;
+// LEOPARD_MULTI_AGENTS=0 turns it off.
 
 import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";

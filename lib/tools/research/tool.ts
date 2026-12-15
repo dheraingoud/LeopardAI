@@ -6,8 +6,8 @@
 // the background (surviving a page reload), and only the final markdown report
 // comes back as the tool result. Envelope, never throws.
 //
-// Gating rides the same operator switch as the REST API (LEOPARD_DEEP_RESEARCH
-// =1); the route only mounts this tool when that flag is set, and treats it as
+// Gating rides the same operator switch as the REST API: on by default,
+// LEOPARD_DEEP_RESEARCH=0 turns both off. The route treats it as
 // low-risk (auto-approve unless TOOL_APPROVAL_RULES explicitly deny).
 
 import { tool } from "ai";
