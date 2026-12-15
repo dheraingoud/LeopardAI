@@ -27,7 +27,7 @@ import {
 import { parseSkillFile, userSkillFrom, type UserSkillInput } from "@/lib/skills/format";
 
 export type SkillsWriter = {
-  save: (skill: UserSkillInput) => Promise<unknown> | void;
+  save: (skill: UserSkillInput & { source?: "user" | "skills.sh"; sourceRef?: string }) => Promise<unknown> | void;
   setEnabled: (name: string, enabled: boolean) => Promise<unknown> | void;
   remove: (name: string) => Promise<unknown> | void;
 };
@@ -104,6 +104,17 @@ export async function addUserSkill(title: string, text: string): Promise<void> {
     throw new Error(`You already have a skill called /${skill.name}. Edit that one or pick another name.`);
   }
   await writer?.save(skill);
+}
+
+/** Add a skill found on skills.sh, as checked by /api/skills/registry/<id>. */
+export async function installRegistrySkill(found: { id: string; installable: boolean; reason?: string; skill?: UserSkillInput }): Promise<void> {
+  if (!found.installable || !found.skill) throw new Error(found.reason ?? "This skill can't be added.");
+  const skill = found.skill;
+  if (userRows.some((s) => s.sourceRef === found.id)) throw new Error(`/${skill.name} is already installed.`);
+  if (userRows.some((s) => s.name === skill.name)) {
+    throw new Error(`You already have a skill called /${skill.name}. Remove it first to install this one.`);
+  }
+  await writer?.save({ ...skill, source: "skills.sh", sourceRef: found.id });
 }
 
 /** A save error as the user should read it: the Convex request wrapper removed. */

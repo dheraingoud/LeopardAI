@@ -41,7 +41,7 @@ export type LibrarySkill = {
 };
 
 /** A user skill row as it comes back from Convex `userSkills.listMine`. */
-export type UserSkillRow = UserSkillInput & { enabled: boolean };
+export type UserSkillRow = UserSkillInput & { enabled: boolean; source?: "user" | "skills.sh"; sourceRef?: string };
 
 function asRecord<T>(value: unknown): Record<string, T> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};

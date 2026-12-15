@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SkillRegistryPanel } from "@/components/chat/skill-registry-panel";
 import { skillSlug, type SkillConfig } from "@/lib/skill-config";
 import { parseSkillFile, userSkillFrom } from "@/lib/skills/format";
 import {
@@ -44,6 +45,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
   const [body, setBody] = useState("");
   const [filename, setFilename] = useState<string | undefined>(undefined);
   const [formOpen, setFormOpen] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -145,6 +147,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                   <AlertDescription className="text-[12px]">{error}</AlertDescription>
                 </Alert>
               )}
+              {browseOpen && <SkillRegistryPanel />}
               {builtin.length > 0 && (
                 <section className="mb-4">
                   <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">Built-in</p>
@@ -245,6 +248,15 @@ export function SkillConfigModal({ open, onClose }: Props) {
               <p className="text-[10px] font-mono dark:text-[#505050] light:text-[#a0a0a0]">
                 {skills.filter((s) => s.enabled).length} enabled
               </p>
+              <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => setBrowseOpen((o) => !o)}
+                aria-pressed={browseOpen}
+                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
+              >
+                {browseOpen ? "close skills.sh" : "browse skills.sh"}
+              </Button>
               <Button
                 variant="ghost"
                 onClick={() => setFormOpen((o) => !o)}
@@ -253,6 +265,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                 <Plus className="h-3.5 w-3.5" />
                 {formOpen ? "close form" : "add skill"}
               </Button>
+              </div>
             </div>
           <input
             ref={fileRef}
