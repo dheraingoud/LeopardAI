@@ -1,4 +1,5 @@
-// Builds the model request for one turn and returns its UI stream, with one fallback model that takes over or continues a cut-off reply.
+// Builds the model request for one turn and returns its UI stream, with one fallback model that takes over or continues a cut-off reply,
+// and one tool-free answer pass when a turn ends with no visible answer.
 
 import { streamText, toUIMessageStream, type ModelMessage, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
 
@@ -24,11 +25,12 @@ import {
 } from "@/lib/chat/db";
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
+import { answerIfSilent } from "./answer-if-silent";
 import { spentTools } from "@/lib/tools/parts";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
 import { getTextFromUIMessage } from "./title";
 import { approvalPolicy } from "@/lib/tools/approval";
-import { guardStep, stopAfterMaxSteps } from "@/lib/tools/loop";
+import { SYNTHESIS_NUDGE, guardStep, stopAfterMaxSteps } from "@/lib/tools/loop";
 import { turnTools } from "@/lib/tools/turn";
 
 const FIRST_CHUNK_MS = 60_000;
@@ -139,13 +141,14 @@ export async function generateReply({
     }
     const level = resolveLevelFor(config?.reasoningConfig, body.reasoning as never);
     const accepts = config?.supportsVision ? (config.visionModalities ?? ["image"]) : [];
+    const messages: ModelMessage[] = [
+      ...stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
+      ...(partial ? cutOffReply(partial) : []),
+    ];
     const result = streamText({
       model: getLanguageModel(attemptId),
       instructions,
-      messages: [
-        ...stripUnsupportedFileParts(context.messages, accepts as ("image" | "video")[]),
-        ...(partial ? cutOffReply(partial) : []),
-      ],
+      messages,
       tools,
       activeTools,
       repairToolCall,
@@ -172,13 +175,31 @@ export async function generateReply({
       onToolExecutionEnd: (event: { toolCall?: { toolName?: string } }) =>
         audit("tool-execution", { toolName: String(event?.toolCall?.toolName ?? "") }),
     });
-    return toUIMessageStream({
-      stream: result.stream,
-      tools,
-      sendReasoning,
-      onError: userFacingError,
-      originalMessages: continuation ? history : undefined,
-    }) as ReadableStream<UIMessageChunk>;
+    const ui = (stream: typeof result.stream) =>
+      toUIMessageStream({
+        stream,
+        tools,
+        sendReasoning,
+        onError: userFacingError,
+        originalMessages: continuation ? history : undefined,
+      }) as ReadableStream<UIMessageChunk>;
+    return answerIfSilent(ui(result.stream), async () => {
+      const gathered = await result.responseMessages;
+      const effort = stepEffort(config?.reasoningConfig, level, { stepNumber: 1, final: true });
+      const pass = streamText({
+        model: getLanguageModel(attemptId),
+        instructions: `${instructions}\n\n${SYNTHESIS_NUDGE}`,
+        messages: [...messages, ...gathered, { role: "user", content: SILENT_TURN_NUDGE }],
+        maxOutputTokens: outputReserve,
+        abortSignal: signal,
+        timeout: { firstChunkMs: FIRST_CHUNK_MS, chunkMs: CHUNK_GAP_MS },
+        providerOptions: {
+          ...(config?.gatewayOrder ? { gateway: { order: config.gatewayOrder } } : {}),
+          ...nimReasoningProviderOptions(config, effort),
+        },
+      });
+      return ui(pass.stream);
+    }, stopped);
   });
 
   return {
@@ -190,6 +211,9 @@ export async function generateReply({
     answeredBy: () => answered,
   };
 }
+
+const SILENT_TURN_NUDGE =
+  "You finished thinking and using tools but wrote no answer. Answer my last message now from what you gathered above.";
 
 export function cutOffReply(partial: string): ModelMessage[] {
   return [

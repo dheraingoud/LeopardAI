@@ -6,7 +6,7 @@ import { getTitleModelConfig, nimReasoningProviderOptions } from "@/lib/ai/model
 import { getTitleModel } from "@/lib/ai/providers";
 import { withUpstreamSlot } from "@/lib/ai/upstream-slot";
 import { titlePrompt } from "@/lib/ai/prompts";
-import { cleanGeneratedTitle, needsTitle } from "@/lib/ai/chat-title";
+import { cleanGeneratedTitle, fallbackTitleFrom, needsTitle } from "@/lib/ai/chat-title";
 import { readChatTitle } from "@/lib/chat/db";
 
 const TITLE_TIMEOUT_MS = 10_000;
@@ -31,14 +31,19 @@ async function generateTitleFromUserMessage(message: UIMessage): Promise<string>
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 400);
-  const { text } = await withUpstreamSlot(() => generateText({
-    model: getTitleModel(),
-    instructions: titlePrompt,
-    prompt: input,
-    providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
-    abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
-  }));
-  return cleanGeneratedTitle(text, input);
+  try {
+    const { text } = await withUpstreamSlot(() => generateText({
+      model: getTitleModel(),
+      instructions: titlePrompt,
+      prompt: input,
+      providerOptions: nimReasoningProviderOptions(getTitleModelConfig(), "off"),
+      abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
+    }));
+    return cleanGeneratedTitle(text, input);
+  } catch (error) {
+    console.warn("[title] model failed, using the message's first words:", String(error).slice(0, 300));
+    return fallbackTitleFrom(input);
+  }
 }
 
 async function titleForTurn(input: {

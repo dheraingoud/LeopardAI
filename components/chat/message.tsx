@@ -121,11 +121,11 @@ import { HUNG_APPROVAL_ERROR, documentCardStatus, rendersAskUserChip, selectRend
  * block + markdown body + streaming cursor + hover copy + the doc card.
  */
 
-/** Concatenate all `text` parts of a UIMessage into a single string. */
+/** Concatenate all `text` parts of a UIMessage into a single string, leaving out leaked tool-call syntax. */
 export function getMessageText(message: ChatMessage): string {
   return message.parts
     .filter((p) => p.type === "text")
-    .map((p) => (p as { text: string }).text)
+    .map((p) => (p as { text: string }).text.replace(/<tool_call>[\s\S]*?(?:<\/tool_call>|$)/g, ""))
     .join("");
 }
 

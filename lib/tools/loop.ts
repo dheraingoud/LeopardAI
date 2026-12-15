@@ -3,7 +3,7 @@ import { stepCountIs } from "ai";
 import { isLookupTool } from "./catalog";
 import { lastInvalidToolCall, repeatedToolCallDirective, toolRetryDirective } from "./retry-guard";
 
-const SYNTHESIS_NUDGE =
+export const SYNTHESIS_NUDGE =
   "No more tool calls are available this turn. Write your complete answer now " +
   "from what you have already gathered. Do not emit tool-call syntax (no " +
   "<function=...>, no function_calls blocks, no JSON tool arguments) as text. " +
