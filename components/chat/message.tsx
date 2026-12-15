@@ -1152,7 +1152,8 @@ export const PreviewMessage = memo(function PreviewMessage({
     const out: SourceItem[] = [];
     const seen = new Set<string>();
     for (const s of segments) {
-      const tools = s.kind === "tool" && s.state === "complete" && isLookupTool(s.toolName) ? [s] : [];
+      const failed = typeof (s.kind === "tool" ? (s.output as { error?: unknown } | undefined)?.error : undefined) === "string";
+      const tools = s.kind === "tool" && s.state === "complete" && !failed && isLookupTool(s.toolName) ? [s] : [];
       for (const t of tools) {
         const o = t.output as
           | { results?: Array<{ url?: string; title?: string }>; url?: string }
