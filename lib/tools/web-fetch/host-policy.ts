@@ -1,4 +1,4 @@
-import { isIPv4 } from "node:net";
+import { isPrivateHost } from "@/lib/private-address";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SSRF gate for the webFetch tool (claude-code-docs/docs/permissions.md
@@ -6,8 +6,10 @@ import { isIPv4 } from "node:net";
 //
 // A public webFetch must never be able to reach the operator's internal
 // surface. We reject, in order:
-//   1. Private / loopback / link-local / CGNAT / ULA hosts (RFC1918, ::1,
-//      fe80::/10, 169.254/16, 100.64/10, 10/8, 172.16/12, 192.168/16, fc00::/7).
+//   1. Private / loopback / link-local / CGNAT / ULA / multicast / reserved
+//      hosts and local names, bracketed and IPv4-mapped IPv6 included
+//      (lib/private-address.ts). Names are resolved and redirects re-checked
+//      in safe-fetch.ts.
 //   2. Any host in the enforced LEOPARD_FETCH_DENYLIST (always blocks, wins over
 //      everything).
 //   3. If LEOPARD_FETCH_ALLOWLIST is set, any host not in it.
@@ -21,30 +23,6 @@ import { isIPv4 } from "node:net";
 // ═══════════════════════════════════════════════════════════════════════════
 
 export type HostVerdict = { allowed: boolean; reason?: string };
-
-function isPrivateIp(hostname: string): boolean {
-  if (hostname === "localhost") return true;
-  if (hostname.endsWith(".local") || hostname.endsWith(".localhost")) return true;
-  if (hostname === "::1") return true;
-  if (hostname.toLowerCase().startsWith("fe80:")) return true;
-  const l = hostname.toLowerCase();
-  if (l.startsWith("fc") || l.startsWith("fd")) {
-    // IPv6 ULA = fc00::/7 → first hex digit 8-f in the fc/fd range.
-    if (/^f[cd][0-9a-f]:/i.test(hostname)) return true;
-  }
-  if (isIPv4(hostname)) {
-    const parts = hostname.split(".").map(Number);
-    const [a, b] = parts;
-    if (a === 10) return true; // 10/8
-    if (a === 127) return true; // loopback
-    if (a === 169 && b === 254) return true; // link-local
-    if (a === 172 && b >= 16 && b <= 31) return true; // 172.16/12
-    if (a === 192 && b === 168) return true; // 192.168/16
-    if (a === 100 && b >= 64 && b <= 127) return true; // 100.64/10 CGNAT
-    if (a === 0) return true; // 0.0.0.0/8
-  }
-  return false;
-}
 
 function match(hostname: string, entries: string[]): boolean {
   const h = hostname.toLowerCase();
@@ -73,7 +51,7 @@ export function resolveFetchHostPolicy(
   const allowlist = splitEnv(opts?.allowlist ?? process.env.LEOPARD_FETCH_ALLOWLIST);
 
   // Always block internal/private — SSRF remote-host surface is the top threat.
-  if (isPrivateIp(hostname)) {
+  if (isPrivateHost(hostname)) {
     return { allowed: false, reason: "private_or_reserved_host" };
   }
 
@@ -87,13 +65,4 @@ export function resolveFetchHostPolicy(
   }
 
   return { allowed: true };
-}
-
-/** Simple hostname extraction from a URL string; null on unparseable. */
-export function hostFromUrl(url: string): string | null {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return null;
-  }
 }

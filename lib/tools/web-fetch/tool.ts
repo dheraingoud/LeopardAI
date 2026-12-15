@@ -24,19 +24,15 @@
  *     so a user-cancelled stream can abort the in-flight fetch (memory +
  *     socket cleanup). AbortSignal.any() composes both into one signal so a
  *     single source flows into fetch — no manual listener bookkeeping.
- *   - No SSRF allowlist — the route is gated by BYPASS_CLERK during dev;
- *     Phase 9 hardening adds a same-origin-or-public allowlist before
- *     public release so the tool can't be used to probe our internal
- *     endpoints.
+ *   - SSRF gate: safe-fetch.ts refuses private and reserved addresses, names
+ *     that resolve to one and every redirect hop that does, plus the
+ *     optional LEOPARD_FETCH_DENYLIST / LEOPARD_FETCH_ALLOWLIST.
  *   - Only http:https: URLs; rejects file:, data:, javascript: upfront.
  */
 import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
 import type { ChatMessage } from "@/lib/types";
-import {
-  hostFromUrl,
-  resolveFetchHostPolicy,
-} from "./host-policy";
+import { fetchPublic } from "./safe-fetch";
 import { redactUrlForDisplay } from "@/lib/redact";
 
 const MAX_BYTES_DEFAULT = 50_000;
@@ -151,15 +147,6 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
         return { error: "protocol_not_allowed", url, got: parsed.protocol };
       }
 
-      // SSRF gate (claude-code-docs perms/mcp): a public fetch tool must never
-      // reach private/internal hosts. Private/loopback/link-local + any
-      // denylisted host are refused; if LEOPARD_FETCH_ALLOWLIST is set, only
-      // matching hosts pass. Enforced BEFORE any network I/O.
-      const hostname = hostFromUrl(url) ?? "";
-      const verdict = resolveFetchHostPolicy(hostname);
-      if (!verdict.allowed) {
-        return { error: "host_blocked", url: redactUrlForDisplay(url), reason: verdict.reason };
-      }
 
       // Compose route abort + our 10s timeout into a single AbortSignal
       // (Node 20+) so one signal flows into fetch(). Eliminates manual
@@ -171,9 +158,13 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
         ? AbortSignal.any([timedCtrl.signal, routeSignal])
         : timedCtrl.signal;
 
+      // SSRF gate (claude-code-docs perms/mcp): a public fetch tool must never
+      // reach private/internal hosts. fetchPublic refuses private addresses,
+      // names that resolve to one, denylisted hosts and (if
+      // LEOPARD_FETCH_ALLOWLIST is set) unlisted ones, on every redirect hop.
       let res: Response;
       try {
-        res = await fetch(parsed, {
+        const got = await fetchPublic(parsed, {
           headers: {
             "User-Agent":
               "Mozilla/5.0 (compatible; Leopard/0.1; +https://leopard.chat)",
@@ -182,6 +173,11 @@ export const webFetch = ({ dataStream: _dataStream }: WebFetchProps) =>
           },
           signal: composed,
         });
+        if (!got.ok) {
+          clearTimeout(t);
+          return { error: "host_blocked", url: redactUrlForDisplay(url), reason: got.reason };
+        }
+        res = got.response;
       } catch (e) {
         clearTimeout(t);
         return {
