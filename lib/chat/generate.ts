@@ -6,7 +6,7 @@ import { getCapabilities, getModelById, nimReasoningProviderOptions } from "@/li
 import { outputReserveFor, resolveLevelFor, stepEffort } from "@/lib/ai/effort-tiers";
 import { systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
-import { repairToolCall } from "@/lib/ai/repair-tool-call";
+import { repairToolCall } from "@/lib/tools/repair";
 import { loadMcpTools } from "@/lib/ai/mcp";
 import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";

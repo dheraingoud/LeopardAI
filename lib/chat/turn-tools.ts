@@ -2,16 +2,16 @@
 
 import { stepCountIs, type ToolSet, type UIMessageStreamWriter } from "ai";
 
-import { webFetch } from "@/lib/ai/tools/web-fetch";
-import { webSearch } from "@/lib/ai/tools/web-search";
-import { createDocument } from "@/lib/ai/tools/create-document";
-import { renderWidget } from "@/lib/ai/tools/render-widget";
-import { presentUI } from "@/lib/ai/tools/present-ui";
-import { updateUI } from "@/lib/ai/tools/update-ui";
-import { askUser } from "@/lib/ai/tools/ask-user";
-import { memoryTools } from "@/lib/ai/tools/memory";
-import { researchTools } from "@/lib/ai/tools/research";
-import { agentsTools } from "@/lib/ai/tools/agents";
+import { webFetch } from "@/lib/tools/web-fetch/tool";
+import { webSearch } from "@/lib/tools/web-search/tool";
+import { createDocument } from "@/lib/tools/create-document/tool";
+import { renderWidget } from "@/lib/tools/render-widget/tool";
+import { presentUI } from "@/lib/tools/present-ui/tool";
+import { updateUI } from "@/lib/tools/update-ui/tool";
+import { askUser } from "@/lib/tools/ask-user/tool";
+import { memoryTools } from "@/lib/tools/memory/tool";
+import { researchTools } from "@/lib/tools/research/tool";
+import { agentsTools } from "@/lib/tools/agents/tool";
 import { parseApprovalRules, resolveApproval } from "@/lib/ai/tool-policy";
 import { lastInvalidToolCall, repeatedToolCallDirective, toolRetryDirective } from "@/lib/ai/tool-retry-guard";
 import { isLookupTool, isLowRiskTool, skipsApproval } from "@/lib/tools/catalog";

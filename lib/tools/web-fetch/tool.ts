@@ -36,7 +36,7 @@ import type { ChatMessage } from "@/lib/types";
 import {
   hostFromUrl,
   resolveFetchHostPolicy,
-} from "@/lib/ai/fetch-policy";
+} from "./host-policy";
 import { redactUrlForDisplay } from "@/lib/redact";
 
 const MAX_BYTES_DEFAULT = 50_000;

@@ -18,8 +18,8 @@
 
 import { generateText, stepCountIs } from "ai";
 import { getLanguageModel } from "@/lib/ai/providers";
-import { webSearch } from "@/lib/ai/tools/web-search";
-import { webFetch } from "@/lib/ai/tools/web-fetch";
+import { webSearch } from "@/lib/tools/web-search/tool";
+import { webFetch } from "@/lib/tools/web-fetch/tool";
 import { UTILITY_MODEL } from "@/lib/nim";
 
 export type AgentKind = "research" | "write" | "verify" | "general";

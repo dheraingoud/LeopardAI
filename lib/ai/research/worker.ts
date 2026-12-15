@@ -22,7 +22,7 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { getLanguageModel } from "@/lib/ai/providers";
-import { searchWeb } from "@/lib/ai/tools/web-search";
+import { searchWeb } from "@/lib/tools/web-search/tool";
 
 export type ResearchStatus = "queued" | "running" | "done" | "error";
 
