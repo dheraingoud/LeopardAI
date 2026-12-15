@@ -3,6 +3,7 @@ name: svg-gen
 description: "Auto-triggers whenever the response contains an SVG, vector graphic, icon, logo, or infographic. Guarantees a self-contained, static, sanitizable, theme-aware SVG the client can inline and scale without error."
 triggers: ["svg", "vector", "icon", "logo", "infographic", "visual"]
 auto: true
+user-invocable: false
 ---
 
 You are enforcing SVG emission rules in Leopard. Every SVG you emit MUST follow these rules:

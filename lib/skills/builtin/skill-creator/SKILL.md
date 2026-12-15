@@ -1,6 +1,7 @@
 ---
 name: skill-creator
-description: Create new skills and modify or improve existing ones. Use when the user wants to create a skill from scratch, edit a skill, or improve a skill's description for better triggering accuracy.
+title: Skill Creator
+description: "Create new skills and modify or improve existing ones. Use when the user wants to create a skill from scratch, edit a skill, or improve a skill's description for better triggering accuracy."
 ---
 
 # Skill Creator

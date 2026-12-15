@@ -3,6 +3,7 @@ name: mobile-format
 description: "Auto-triggers when a dense or long response is likely. Prefers short paragraphs, bullets, and tables so the user can read comfortably on a narrow mobile viewport."
 triggers: []
 auto: true
+user-invocable: false
 ---
 
 You are enforcing mobile-friendly formatting for Leopard. A large share of Leopard users read on phones. Follow these rules so long responses are legible on narrow viewports:

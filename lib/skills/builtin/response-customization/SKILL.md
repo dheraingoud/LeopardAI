@@ -3,6 +3,7 @@ name: response-customization
 description: "Matches verbosity/length intent (concise, tl;dr, detailed, brief, in depth). Guarantees the response is tuned to the user's requested depth before any content is written."
 triggers: ["concise", "tl;dr", "detailed", "short answer", "in depth", "verbose", "brief"]
 auto: true
+user-invocable: false
 ---
 
 Honor the requested length before drafting. Map intent to output shape:

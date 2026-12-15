@@ -3,6 +3,7 @@ name: mermaid-gen
 description: "Guarantees parser-safe mermaid generation: correct keyword headers, escaped labels, and complete single fences so the client never surfaces a syntax error."
 triggers: ["mermaid", "flowchart", "sequence diagram", "er diagram", "gantt", "pie chart"]
 auto: true
+user-invocable: false
 ---
 
 One fence per diagram: exactly ONE ```mermaid block, plain keyword header with no label text. Never split a diagram across fences; never truncate a fence — a broken fence trips the client parser like a syntax error.

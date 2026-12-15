@@ -1,6 +1,7 @@
 ---
 name: security-review
-description: AI-powered security scanner that reasons about code like a security researcher — tracing data flows, catching injection flaws, auth bugs, exposed secrets, weak crypto. Use when asked to scan code for vulnerabilities, check for SQL injection/XSS/command injection, audit security, or run /security-review.
+title: Security Review
+description: "AI-powered security scanner that reasons about code like a security researcher — tracing data flows, catching injection flaws, auth bugs, exposed secrets, weak crypto. Use when asked to scan code for vulnerabilities, check for SQL injection/XSS/command injection, audit security, or run /security-review."
 ---
 
 # Security Review

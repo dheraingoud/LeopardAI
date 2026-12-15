@@ -1,8 +1,9 @@
 ---
 name: diagram-clarity
 description: "Auto-triggers whenever the response contains a diagram (flowchart, sequence, class, state, gantt, pie). Guarantees well-formed single-fence mermaid so the client never surfaces a syntax error."
-triggers: ["```mermaid", "diagram", "flowchart", "sequence diagram", "class diagram", "ER", "gantt"]
+triggers: ["```mermaid", "diagram", "flowchart", "sequence diagram", "class diagram", "erDiagram", "gantt"]
 auto: true
+user-invocable: false
 ---
 
 You are enforcing diagram rendering guarantees in Leopard. There are TWO diagram renderers — pick deliberately, never mix them:

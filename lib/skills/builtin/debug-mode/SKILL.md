@@ -1,7 +1,7 @@
 ---
 name: debug-mode
 description: "Triggers when the user writes /debug. Root-cause focused — never symptoms-first."
-triggers: ["/debug", "debug this", "why is this", "help me debug"]
+triggers: ["/debug", "debug this"]
 auto: true
 ---
 

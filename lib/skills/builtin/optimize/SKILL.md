@@ -1,7 +1,7 @@
 ---
 name: optimize
 description: "Triggers when the user writes /optimize. Measure-before-decide performance work, always with a stated tradeoff."
-triggers: ["/optimize", "optimize this", "make this faster", "perf", "performance"]
+triggers: ["/optimize", "optimize this", "make this faster"]
 auto: true
 ---
 

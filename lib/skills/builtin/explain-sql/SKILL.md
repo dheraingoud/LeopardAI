@@ -1,7 +1,8 @@
 ---
 name: explain-sql
+title: Explain SQL
 description: "Triggers when the user writes /explain on a SQL query. Explains the query step-by-step, including data flow and which indexes it leverages or needs."
-triggers: ["/explain", "explain this query", "explain sql", "break down this query"]
+triggers: ["/explain", "explain this query", "explain sql"]
 auto: true
 ---
 

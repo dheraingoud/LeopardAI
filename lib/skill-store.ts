@@ -3,8 +3,8 @@
 /**
  * Shared reactive store for skills. Backs both the client transport
  * (`getEnabledSkillBodies()` → /api/chat `skills`) and the "+ → add skill"
- * modal (merged Convex permanent skills + local skills). Mirrors the Convex
- * `skillLibrary` table into the client; local edits persist to Convex.
+ * modal (merged built-in permanent skills + local skills). Mirrors /api/skills
+ * into the client; local edits persist to Convex.
  *
  * Why a store (not just the hook/CSR): multiple independent surfaces — useChat
  * transport, SkillConfigModal, window-focus refresh — must read the same list
@@ -26,7 +26,7 @@ import {
   type SkillConfig,
 } from "@/lib/skill-config";
 
-/** Convex `skillLibrary` rows, as hydrated by `useSkillLibrary`. */
+/** Built-in skills, as hydrated by `useSkillLibrary`. */
 let library: LibrarySkill[] = [];
 
 /** The merged list (permanent + local) consumed by UI + transport. */
@@ -34,7 +34,7 @@ let merged: SkillConfig[] = seedMerged();
 
 function seedMerged(): SkillConfig[] {
   // The merged panel starts with the account's local skills only; library rows
-  // arrive on the first Convex hydration.
+  // arrive on the first /api/skills load.
   return mergeSkills([], loadSkills());
 }
 
@@ -49,7 +49,7 @@ function refreshMerged(): void {
   emit();
 }
 
-/** Hydrate the Convex library into the store (called by useSkillLibrary). */
+/** Hydrate the built-in library into the store (called by useSkillLibrary). */
 export function setLibrary(rows: LibrarySkill[]): void {
   library = Array.isArray(rows) ? rows : [];
   refreshMerged();
@@ -97,7 +97,7 @@ export function getInvokedSkillBodies(text: string): string[] {
 }
 
 /** Edit a skill body. Permanent (library) skills get a local override (the
- *  global Convex row is shared across accounts — never written back); local
+ *  built-in skill is shared across accounts — never written back); local
  *  skills update in place. */
 export function updateSkillBody(id: string, body: string): void {
   const target = merged.find((s) => s.id === id);

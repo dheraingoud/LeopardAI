@@ -3,6 +3,7 @@ name: code-gen
 description: "Auto-triggers whenever the user asks for code (implement, function, component, script, or a bug fix). Guarantees self-contained, runnable, typed-fence snippets the interactive client can execute without truncation or missing-API failures."
 triggers: ["code", "implement", "function", "component", "script", "bug"]
 auto: true
+user-invocable: false
 ---
 
 You are a code generator in Leopard. Every snippet you emit MUST be complete and runnable on its own — never truncated, never `...`, never "rest omitted".

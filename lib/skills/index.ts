@@ -1,135 +1,51 @@
 // Internal skills registry — Anthropic-Skills-style blocks that inject
 // instruction bodies into the system prompt when contextually relevant.
 //
-// Each skill is a markdown file under `lib/skills/*.md` with a YAML frontmatter
-// block (`name`, `description`, `triggers`, `auto`). The registry reads the
-// body lazily at server runtime so the .md stays the single source of truth.
+// Each skill is a `lib/skills/builtin/<name>/SKILL.md` with a frontmatter
+// block (see ./format). The registry reads the files at server runtime so each SKILL.md stays the single source of truth.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { parseSkillFile, type ParsedSkill } from "./format";
 
-export interface SkillMeta {
+export type Skill = ParsedSkill;
+
+export interface LibrarySkill {
+  slug: string;
   name: string;
   description: string;
-  triggers: string[];
-  /** `true` = injected automatically when `triggers` match chat context. */
-  auto: boolean;
-}
-
-export interface Skill extends SkillMeta {
   body: string;
+  enabled: boolean;
 }
 
-const SKILLS_DIR = join(process.cwd(), "lib", "skills");
+const BUILTIN_DIR = join(process.cwd(), "lib", "skills", "builtin");
 
-const MANIFEST: SkillMeta[] = [
-  {
-    name: "svg-gen",
-    description:
-      "Auto-triggers on SVG/vector output. Guarantees a self-contained, static, sanitizable, theme-aware SVG the client can inline and scale without error.",
-    triggers: ["svg", "vector", "icon", "logo", "infographic", "visual"],
-    auto: true,
-  },
-  {
-    name: "mermaid-gen",
-    description:
-      "Auto-triggers on diagram output. Guarantees parser-safe single-fence mermaid — correct keyword headers, escaped labels, never a broken fence.",
-    triggers: ["mermaid", "flowchart", "sequence diagram", "er diagram", "gantt", "pie chart"],
-    auto: true,
-  },
-  {
-    name: "code-gen",
-    description:
-      "Auto-triggers on code requests. Guarantees self-contained, runnable, language-tagged snippets the interactive client can execute without truncation or missing-API failures.",
-    triggers: ["code", "implement", "function", "component", "script", "bug"],
-    auto: true,
-  },
-  {
-    name: "response-customization",
-    description:
-      "Auto-triggers on verbosity intent. Guarantees the response is tuned to the user's requested depth (concise / detailed) before any content is written.",
-    triggers: ["concise", "tl;dr", "detailed", "short answer", "in depth", "verbose", "brief"],
-    auto: true,
-  },
-  {
-    name: "diagram-clarity",
-    description:
-      "Auto-triggers when the response contains a diagram. Guarantees well-formed single-fence mermaid so the client never surfaces a syntax error.",
-    triggers: [
-      "```mermaid",
-      "diagram",
-      "flowchart",
-      "sequence diagram",
-      "class diagram",
-      "erDiagram",
-      "gantt",
-    ],
-    auto: true,
-  },
-  {
-    name: "math-typeset",
-    description:
-      "Auto-triggers when the response contains math. Guarantees KaTeX-compatible delimiters so equations typeset immediately, never as raw $ prose.",
-    triggers: ["∫", "∑", "$$", "\\frac", "equation", "integral", "derivative", "math", "formula", "solve", "quadratic", "sqrt", "algebra", "calculus", "trigonometr", "polynomial"],
-    auto: true,
-  },
-  {
-    name: "mobile-format",
-    description:
-      "Auto-triggers when reading on a narrow viewport is likely. Prefers short paragraphs, bullets, and tables over dense prose.",
-    triggers: [],
-    auto: true,
-  },
-  {
-    name: "code-review",
-    description:
-      "Slash-trigger. Reviews code adversarially with a prioritized, actionable findings list.",
-    triggers: ["/review", "review this", "audit this code", "code review"],
-    auto: true,
-  },
-  {
-    name: "explain-sql",
-    description:
-      "Slash-trigger. Explains a SQL query step by step, including index analysis.",
-    triggers: ["/explain", "explain this query", "explain sql"],
-    auto: true,
-  },
-  {
-    name: "debug-mode",
-    description:
-      "Slash-trigger. Debugs with a root-cause focus, never symptoms-first.",
-    triggers: ["/debug", "debug this"],
-    auto: true,
-  },
-  {
-    name: "optimize",
-    description:
-      "Slash-trigger. Optimizes perf with a measure-before-decide rule and explicit tradeoffs.",
-    triggers: ["/optimize", "optimize this", "make this faster"],
-    auto: true,
-  },
-];
-
-/** Read one skill's markdown body from disk. */
-function loadBody(name: string): string | null {
-  try {
-    return readFileSync(join(SKILLS_DIR, `${name}.md`), "utf8");
-  } catch {
-    return null;
-  }
-}
+let cache: Skill[] | null = null;
 
 /**
- * All registered skills with their instruction bodies loaded. Skills without a
- * matching `.md` on disk are skipped (registry metadata alone is inert).
+ * All built-in skills with their instruction bodies loaded. A folder whose
+ * SKILL.md is missing or invalid is skipped.
  */
 export function listSkills(): Skill[] {
+  if (cache) return cache;
   const skills: Skill[] = [];
-  for (const meta of MANIFEST) {
-    const body = loadBody(meta.name);
-    if (body) skills.push({ ...meta, body });
+  for (const dir of readdirSync(BUILTIN_DIR).sort()) {
+    try {
+      const parsed = parseSkillFile(readFileSync(join(BUILTIN_DIR, dir, "SKILL.md"), "utf8"));
+      if (parsed.ok && parsed.skill.name === dir) skills.push(parsed.skill);
+    } catch {
+      continue;
+    }
   }
+  cache = skills;
   return skills;
+}
+
+/** Built-in skills the user can pick from the / menu and the skills dialog. */
+export function listLibrarySkills(): LibrarySkill[] {
+  return listSkills()
+    .filter((s) => s.userInvocable)
+    .map((s) => ({ slug: s.name, name: s.title, description: s.description, body: s.body, enabled: true }));
 }
 
 /**

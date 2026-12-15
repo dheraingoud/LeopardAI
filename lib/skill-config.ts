@@ -7,8 +7,8 @@
  * Convex (`userPrefs.skills`).
  *
  * Two tiers:
- *  - LIBRARY skills — seeded in the global Convex `skillLibrary` table (same on
- *    every account). Permanent + non-removable, but toggleable per-install.
+ *  - LIBRARY skills — the built-ins in lib/skills/builtin, served by /api/skills
+ *    (same on every account). Permanent + non-removable, but toggleable per-install.
  *  - LOCAL skills — the user's own "+ → add skill" entries in Convex.
  * The UI merges them: library skills first (with a "Permanent" tag), then local.
  * Only ENABLED skills' bodies ride the /api/chat payload for injection.
@@ -29,17 +29,13 @@ export type SkillConfig = {
   overridden?: boolean;
 };
 
-/** A skill row as it comes back from the Convex `skillLibrary` table. */
+/** A built-in skill as it comes back from /api/skills. */
 export type LibrarySkill = {
-  _id: string;
   slug: string;
   name: string;
   description: string;
-  triggers: string[];
   body: string;
-  origin: string;
   enabled: boolean;
-  createdAt: number;
 };
 
 function asRecord<T>(value: unknown): Record<string, T> {
@@ -47,7 +43,7 @@ function asRecord<T>(value: unknown): Record<string, T> {
   return value as Record<string, T>;
 }
 
-/** Per-install body edits for PERMANENT (library) skills. The global Convex row
+/** Per-install body edits for PERMANENT (library) skills. The built-in skill
  *  is shared across accounts, so an edit can't write back to it — it's stored
  *  as a per-account override that wins on merge. slug → edited body. */
 export function loadSkillOverrides(): Record<string, string> {
@@ -77,7 +73,7 @@ export function saveSkills(skills: SkillConfig[]): void {
 
 /** Library-skill toggle state (slug → enabled), persisted per-account.
  *  Stored separately so it survives edits to the local skill list and so the
- *  Seeded set from Convex can never be removed — only flipped on/off. */
+ *  built-in set can never be removed — only flipped on/off. */
 export function loadPermanentToggles(): Record<string, boolean> {
   if (typeof window === "undefined") return {};
   return asRecord<boolean>(getPrefsSnapshot().permanentToggles);
@@ -94,7 +90,7 @@ export function nextSkillId(): string {
   return `skill-${Date.now().toString(36)}-${_seq}`;
 }
 
-/** Merge Convex library skills (permanent) with the user's local skills.
+/** Merge built-in library skills (permanent) with the user's local skills.
  *  Library skills come first, flagged permanent; enabled = table default
  *  overridden by any saved per-install toggle. Local skills keep their own
  *  enabled state (defaulting on). */

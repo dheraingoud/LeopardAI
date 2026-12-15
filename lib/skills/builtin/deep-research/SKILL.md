@@ -1,6 +1,7 @@
 ---
 name: deep-research
-description: Systematic multi-angle web research instead of single superficial searches. Use for "what is X", "explain X", "compare X and Y", "research X", or before content generation that needs real-world information. A single search is never enough.
+title: Deep Research
+description: "Systematic multi-angle web research instead of single superficial searches. Use for \"what is X\", \"explain X\", \"compare X and Y\", \"research X\", or before content generation that needs real-world information. A single search is never enough."
 ---
 
 # Deep Research

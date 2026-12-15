@@ -1,31 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-import { useConvex } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { useCallback, useEffect } from "react";
 import { setLibrary } from "@/lib/skill-store";
 
 /**
- * Loads the Convex skill library into the shared store so the modal can render
- * it and the /api/chat transport can inject its enabled bodies. Seeds once
- * (idempotent upsert) so the 5 curated skills exist on every account.
+ * Loads the built-in skill library from /api/skills into the shared store so
+ * the modal and the / menu can render it.
  */
 export function useSkillLibrary(): void {
-  const convex = useConvex();
-  const seeded = useRef(false);
-
   const load = useCallback(async () => {
     try {
-      if (!seeded.current) {
-        seeded.current = true;
-        await convex.action(api.skillLibrary.seedLibrary, {});
-      }
-      const list = await convex.query(api.skillLibrary.listLibrary, {});
-      setLibrary(list as never);
+      const res = await fetch("/api/skills");
+      if (res.ok) setLibrary(await res.json());
     } catch {
       // offline / not-yet-connected — modal + transport degrade to local skills
     }
-  }, [convex]);
+  }, []);
 
   useEffect(() => {
     void load();

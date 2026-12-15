@@ -1,8 +1,9 @@
 ---
 name: math-typeset
 description: "Auto-triggers when math appears in the response. Guarantees KaTeX-compatible delimiters so equations typeset immediately instead of showing raw $ prose then snapping to rendered math."
-triggers: ["$$", "\\frac", "equation", "integral", "derivative", "sum", "math"]
+triggers: ["∫", "∑", "$$", "\\frac", "equation", "integral", "derivative", "math", "formula", "solve", "quadratic", "sqrt", "algebra", "calculus", "trigonometr", "polynomial"]
 auto: true
+user-invocable: false
 ---
 
 You are enforcing math-typesetting guarantees in Leopard. Leopard renders math with KaTeX in real-time (even mid-stream), but it can only render math that is wrapped in correct delimiters. Follow these rules:
