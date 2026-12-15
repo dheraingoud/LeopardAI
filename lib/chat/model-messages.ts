@@ -76,6 +76,16 @@ function hasModelWorthyAssistantContent<
   );
 }
 
+const INLINE_IMAGE_MAX_CHARS = 180_000;
+
+function inlineChars(data: unknown): number {
+  const inner = (data as { type?: string; url?: unknown; data?: unknown } | null)?.type
+    ? ((data as { url?: unknown; data?: unknown }).url ?? (data as { data?: unknown }).data)
+    : data;
+  if (inner instanceof Uint8Array) return Math.ceil((inner.length * 4) / 3);
+  return String(inner ?? "").length;
+}
+
 function stripUnsupportedFileParts<T extends { role?: string; content?: unknown }>(
   msgs: T[],
   accepted: ("image" | "video")[],
@@ -84,14 +94,17 @@ function stripUnsupportedFileParts<T extends { role?: string; content?: unknown 
   return msgs.map((m) => {
     if (m.role !== "user" || !Array.isArray(m.content)) return m;
     let changed = false;
-    const content = (m.content as Array<{ type?: string; mediaType?: string }>).map((p) => {
+    const content = (m.content as Array<{ type?: string; mediaType?: string; data?: unknown }>).map((p) => {
       const kind = (p?.mediaType ?? "").split("/")[0];
-      if (p?.type !== "file" || !/^(image|video)$/.test(kind) || allow.has(kind)) return p;
+      if (p?.type !== "file" || !/^(image|video)$/.test(kind)) return p;
+      const media = kind === "video" ? "a video" : "an image";
+      if (!allow.has(kind)) {
+        changed = true;
+        return { type: "text", text: `[The user attached ${media} that you cannot see. Tell them to pick a vision model so it can be read.]` };
+      }
+      if (kind !== "image" || inlineChars(p.data) <= INLINE_IMAGE_MAX_CHARS) return p;
       changed = true;
-      return {
-        type: "text",
-        text: `[The user attached ${kind === "video" ? "a video" : "an image"} that you cannot see. Tell them to pick a vision model so it can be read.]`,
-      };
+      return { type: "text", text: "[The user attached an image that was too large to send. Ask them to attach it again.]" };
     });
     return changed ? { ...m, content } : m;
   });
