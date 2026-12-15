@@ -7,7 +7,8 @@
 //     entry per server: { name, type: 'http'|'sse', url, headers? } or
 //     { name, type: 'stdio', command, args?, env? }.
 //     The user's own servers (the Convex mcpServers table) are passed in by
-//     the chat route and merge in after the env list.
+//     the chat route and merge in after the env list. They must pass
+//     lib/mcp/safety.ts first: public https only, stdio only when LEOPARD_MCP_LOCAL=1.
 //   - Naming: tools surface as `mcp__<server>__<tool>` so approval rules can
 //     scope them wholesale (e.g. TOOL_APPROVAL_RULES="^mcp__=deny") and the
 //     audit trail records which server a tool came from.
@@ -24,6 +25,7 @@
 
 import { createMCPClient, type MCPClient, type ListToolsResult } from "@ai-sdk/mcp";
 import { Experimental_StdioMCPTransport } from "@ai-sdk/mcp/mcp-stdio";
+import { checkConnect } from "./safety";
 
 export type McpServerConfig =
   | { name: string; type: "http" | "sse"; url: string; headers?: Record<string, string> }
@@ -163,6 +165,13 @@ export async function loadMcpTools(extra: McpServerConfig[] = []): Promise<McpHa
   };
 
   for (const server of servers) {
+    if (!seen.has(server.name)) {
+      const refused = await checkConnect(server);
+      if (refused) {
+        logWarn(`MCP server '${server.name}' refused: ${refused}`);
+        continue;
+      }
+    }
     let client: MCPClient | null = null;
     try {
       const startedAt = Date.now();

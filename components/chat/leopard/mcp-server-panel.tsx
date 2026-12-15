@@ -433,6 +433,11 @@ function PanelBody() {
                               className={cn(inputCls, "mt-2")}
                             />
                           )}
+                          {draft.transport === "stdio" && (
+                            <p data-slot="mcp-stdio-note" className="mt-1.5 text-[11px] dark:text-[#808080] light:text-[#707070]">
+                              Stdio servers run a program on Leopard&apos;s server, so they only work when Leopard runs locally.
+                            </p>
+                          )}
                           {draft.transport !== "stdio" && (
                             <div className="mt-2">
                               <Button
