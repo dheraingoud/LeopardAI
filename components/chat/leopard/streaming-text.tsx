@@ -883,7 +883,7 @@ function MermaidBlock({ code, streaming }: { code: string; streaming: boolean })
 
   const naturalDims = useMemo(() => {
     if (!svg) return null;
-    const m = svg.match(/viewBox="([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)"/);
+    const m = svg.match(/viewBox="(-?[\d.]+)\s+(-?[\d.]+)\s+([\d.]+)\s+([\d.]+)"/);
     if (!m) return null;
     const w = parseFloat(m[3]);
     const h = parseFloat(m[4]);

@@ -1,6 +1,8 @@
 // One Mermaid setup for every diagram view: the shared lazy import of the npm `mermaid`
-// package, Leopard's amber theme, a render that drops broken trailing lines until the
-// diagram parses, and cleanup of the error graphics Mermaid leaves under <body>.
+// package, Leopard's amber theme, a render that repairs common model mistakes and drops
+// broken trailing lines until the diagram parses, and cleanup of Mermaid's error graphics.
+
+import { repairMermaid } from "./mermaid-repair";
 
 // Shared mermaid import — one promise for the whole session. Without this the
 // 250ms-debounced render paid a fresh dynamic-import round trip per attempt
@@ -72,33 +74,70 @@ export async function renderMermaid(
       nodeSpacing: 36,
       rankSpacing: 44,
     },
+    gantt: { useWidth: 720, axisFormat: "%b %d" },
     fontFamily: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
   });
+  const draw = (renderId: string, source: string) =>
+    /^\s*block(-beta)?\b/m.test(source)
+      ? withDomSafeJson(() => mermaid.render(renderId, source))
+      : mermaid.render(renderId, source);
   try {
     // Mermaid renders model TEXT into its own SVG — the <style> block is
     // mermaid's theme, not model-supplied markup, so it must NOT go through
     // the style-stripping svg-fence sanitizer (that stripped the theme and
     // the diagram rendered as black boxes, 2026-10-11 regression).
-    return (await mermaid.render(id, code)).svg;
+    return (await draw(id, code)).svg;
   } catch (err) {
+    const repaired = repairMermaid(code);
+    if (repaired !== code) {
+      try {
+        return (await draw(`${id}-repaired`, repaired)).svg;
+      } catch {
+        /* fall through to dropping lines */
+      }
+    }
     // Only worth retrying when there's something to drop.
     // Salvage: drop trailing lines one at a time until the diagram parses
     // (models often stream a valid chart + a broken tail like a classless
     // `class a,b,c` line). Cap at 5 drops so we don't eat the diagram.
-    let trimmed = code;
+    let trimmed = repaired;
     for (let drop = 0; drop < 5; drop++) {
       const lines = trimmed.split("\n");
       if (lines.length <= 3) break;
       trimmed = lines.slice(0, -1).join("\n").trimEnd();
       if (!trimmed) break;
       try {
-        return (await mermaid.render(`${id}-salvage${drop}`, trimmed)).svg;
+        return (await draw(`${id}-salvage${drop}`, trimmed)).svg;
       } catch {
         /* try one line shorter */
       }
     }
     console.warn("[mermaid] render failed:", (err as Error)?.message?.slice(0, 200), "\ncode:", code.slice(0, 400));
     throw err;
+  }
+}
+
+// The block diagram JSON.stringify()s its layout, which holds d3 selections
+// rooted at <html>; React's fiber on <html> makes that circular and the render
+// throws. DOM nodes are dropped from JSON while such a diagram renders.
+async function withDomSafeJson<T>(run: () => Promise<T>): Promise<T> {
+  const original = JSON.stringify;
+  const call = original as (value: unknown, replacer?: unknown, space?: string | number) => string;
+  const skipDom = (v: unknown) => (typeof Node !== "undefined" && v instanceof Node ? undefined : v);
+  JSON.stringify = ((value: unknown, replacer?: unknown, space?: string | number) =>
+    call(
+      value,
+      Array.isArray(replacer)
+        ? replacer
+        : function (this: unknown, key: string, v: unknown) {
+            return skipDom(typeof replacer === "function" ? replacer.call(this, key, v) : v);
+          },
+      space,
+    )) as typeof JSON.stringify;
+  try {
+    return await run();
+  } finally {
+    JSON.stringify = original;
   }
 }
 
