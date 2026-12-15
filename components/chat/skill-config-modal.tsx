@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { nextSkillId, type SkillConfig } from "@/lib/skill-config";
+import type { SkillConfig } from "@/lib/skill-config";
+import { toast } from "sonner";
 import {
   subscribeSkills,
   getSkillsSnapshot,
-  setLocalSkills,
-  togglePermanentSkill,
+  addUserSkill,
+  setSkillEnabled,
+  deleteUserSkill,
   updateSkillBody,
   resetSkillOverride,
 } from "@/lib/skill-store";
@@ -32,7 +34,7 @@ type Props = {
  * integration. Esc / backdrop / X close.
  */
 export function SkillConfigModal({ open, onClose }: Props) {
-  // Φ-skill-library — merged list (Convex permanent skills + local) from the
+  // Φ-skill-library — merged list (built-in skills + the user's own) from the
   // shared store. Library rows are non-removable but toggleable per-install.
   const skills = useSyncExternalStore(subscribeSkills, getSkillsSnapshot);
   const [name, setName] = useState("");
@@ -49,35 +51,28 @@ export function SkillConfigModal({ open, onClose }: Props) {
     setFilename(undefined);
   };
 
-  const addSkill = () => {
+  const failed = (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not save the skill");
+
+  const addSkill = async () => {
     if (!canSave) return;
-    const skill: SkillConfig = {
-      id: nextSkillId(),
-      name: name.trim(),
-      body: body.trim(),
-      filename,
-      enabled: true,
-    };
-    setLocalSkills([...skills, skill]);
-    resetForm();
-    setFormOpen(false);
+    try {
+      await addUserSkill(name.trim(), body.trim());
+      resetForm();
+      setFormOpen(false);
+    } catch (err) {
+      failed(err);
+    }
   };
 
   const toggleSkill = (id: string) => {
     const target = skills.find((s) => s.id === id);
     if (!target) return;
-    if (target.permanent) {
-      togglePermanentSkill(id.replace(/^lib-/, ""), !target.enabled);
-    } else {
-      setLocalSkills(
-        skills.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)),
-      );
-    }
+    setSkillEnabled(id, !target.enabled).catch(failed);
   };
 
   const removeSkill = (id: string) => {
     if (skills.find((s) => s.id === id)?.permanent) return; // permanent — not removable
-    setLocalSkills(skills.filter((s) => s.id !== id));
+    deleteUserSkill(id).catch(failed);
   };
 
   const onPickFile = (files: FileList | null) => {

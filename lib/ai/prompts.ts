@@ -192,6 +192,7 @@ export function systemPrompt({
   supportsTools,
   availableTools,
   memories,
+  userSkills,
   skills,
   styleDirective,
   chatContext,
@@ -202,6 +203,8 @@ export function systemPrompt({
   availableTools?: string[];
   /** Per-user long-term facts (LEOPARD_MEMORY=1). Injected as trusted recall. */
   memories?: Array<{ text: string; pinned?: boolean; updatedAt?: number }>;
+  /** The user's own enabled skills; they join the catalog after the built-ins. */
+  userSkills?: Array<{ name: string; description: string }>;
   /** Explicitly-selected skill instruction bodies (library + local "+" skills)
    * from the client, attached whole for this turn. */
   skills?: string[];
@@ -313,7 +316,7 @@ ${locationLine(requestHints ?? {})}`.trim();
   // Skills: a one-line catalog keeps the prompt small and the same every turn;
   // the model pulls a body with loadSkill when one fits.
   if (availableTools?.includes("loadSkill")) {
-    prompt = `${prompt}\n\nSKILLS: expert instructions you can load. When one fits the task, call loadSkill with its name before you start that work, then follow what it returns. Load a skill once per conversation, and skip them for small talk.\n${renderSkillCatalog()}`;
+    prompt = `${prompt}\n\nSKILLS: expert instructions you can load. When one fits the task, call loadSkill with its name before you start that work, then follow what it returns. Load a skill once per conversation, and skip them for small talk.\n${renderSkillCatalog(userSkills)}`;
   }
 
   if (chatContext && chatContext.trim()) {

@@ -3,8 +3,8 @@
 /**
  * Shared reactive store for skills. Backs both the client transport
  * (`getEnabledSkillBodies()` → /api/chat `skills`) and the "+ → add skill"
- * modal (merged built-in permanent skills + local skills). Mirrors /api/skills
- * into the client; local edits persist to Convex.
+ * modal (merged built-in permanent skills + the user's own skills). Mirrors
+ * /api/skills into the client; user skills come from and persist to Convex.
  *
  * Why a store (not just the hook/CSR): multiple independent surfaces — useChat
  * transport, SkillConfigModal, window-focus refresh — must read the same list
@@ -13,8 +13,6 @@
  */
 
 import {
-  loadSkills,
-  saveSkills,
   loadPermanentToggles,
   savePermanentToggles,
   loadSkillOverrides,
@@ -24,18 +22,31 @@ import {
   skillSlug,
   type LibrarySkill,
   type SkillConfig,
+  type UserSkillRow,
 } from "@/lib/skill-config";
+import { userSkillFrom, type UserSkillInput } from "@/lib/skills/format";
+
+export type SkillsWriter = {
+  save: (skill: UserSkillInput) => Promise<unknown> | void;
+  setEnabled: (name: string, enabled: boolean) => Promise<unknown> | void;
+  remove: (name: string) => Promise<unknown> | void;
+};
 
 /** Built-in skills, as hydrated by `useSkillLibrary`. */
 let library: LibrarySkill[] = [];
 
-/** The merged list (permanent + local) consumed by UI + transport. */
+/** The user's own skills, as hydrated by `useUserSkills` from Convex. */
+let userRows: UserSkillRow[] = [];
+
+let writer: SkillsWriter | null = null;
+
+/** The merged list (permanent + user) consumed by UI + transport. */
 let merged: SkillConfig[] = seedMerged();
 
 function seedMerged(): SkillConfig[] {
-  // The merged panel starts with the account's local skills only; library rows
-  // arrive on the first /api/skills load.
-  return mergeSkills([], loadSkills());
+  // The merged panel starts empty; library rows arrive on the first
+  // /api/skills load and user rows on the first Convex query.
+  return mergeSkills([], []);
 }
 
 const listeners = new Set<() => void>();
@@ -45,7 +56,7 @@ function emit(): void {
 }
 
 function refreshMerged(): void {
-  merged = mergeSkills(library, loadSkills());
+  merged = mergeSkills(library, userRows);
   emit();
 }
 
@@ -67,15 +78,43 @@ export function subscribeSkills(listener: () => void): () => void {
   };
 }
 
-/**
- * Replace the local (non-permanent) skill list. Accepts the *merged* array from
- * the modal; permanent rows are dropped here so they never leak into
- * the account's local skill list.
- */
-export function setLocalSkills(next: SkillConfig[]): void {
-  const local = (Array.isArray(next) ? next : []).filter((s) => !s.permanent);
-  saveSkills(local);
+/** Hydrate the user's own skills from Convex (called by useUserSkills). */
+export function setUserSkills(rows: UserSkillRow[]): void {
+  userRows = Array.isArray(rows) ? rows : [];
   refreshMerged();
+}
+
+/** Where user-skill changes go; installed by useUserSkills once signed in. */
+export function setSkillsWriter(next: SkillsWriter | null): void {
+  writer = next;
+}
+
+function userRow(id: string): UserSkillRow | undefined {
+  return userRows.find((s) => `user-${s.name}` === id);
+}
+
+/** Add a skill from a title and pasted text (a SKILL.md keeps its own name). */
+export async function addUserSkill(title: string, text: string): Promise<void> {
+  await writer?.save(userSkillFrom(title, text));
+}
+
+/** Switch any skill on or off: library toggles live in prefs, user skills in Convex. */
+export async function setSkillEnabled(id: string, enabled: boolean): Promise<void> {
+  if (id.startsWith("lib-")) return togglePermanentSkill(id.replace(/^lib-/, ""), enabled);
+  const row = userRow(id);
+  if (!row) return;
+  userRows = userRows.map((s) => (s === row ? { ...s, enabled } : s));
+  refreshMerged();
+  await writer?.setEnabled(row.name, enabled);
+}
+
+/** Delete one of the user's own skills; built-ins cannot be removed. */
+export async function deleteUserSkill(id: string): Promise<void> {
+  const row = userRow(id);
+  if (!row) return;
+  userRows = userRows.filter((s) => s !== row);
+  refreshMerged();
+  await writer?.remove(row.name);
 }
 
 /** Flip a library (permanent) skill's per-install enabled toggle. */
@@ -97,8 +136,8 @@ export function getInvokedSkillBodies(text: string): string[] {
 }
 
 /** Edit a skill body. Permanent (library) skills get a local override (the
- *  built-in skill is shared across accounts — never written back); local
- *  skills update in place. */
+ *  built-in skill is shared across accounts — never written back); user
+ *  skills are saved to Convex. */
 export function updateSkillBody(id: string, body: string): void {
   const target = merged.find((s) => s.id === id);
   if (!target) return;
@@ -107,7 +146,10 @@ export function updateSkillBody(id: string, body: string): void {
     overrides[skillSlug(target)] = body;
     saveSkillOverrides(overrides);
   } else {
-    saveSkills(loadSkills().map((s) => (s.id === id ? { ...s, body } : s)));
+    const row = userRow(id);
+    if (!row) return;
+    userRows = userRows.map((s) => (s === row ? { ...s, body } : s));
+    void writer?.save({ name: row.name, title: row.title, description: row.description, body });
   }
   refreshMerged();
 }

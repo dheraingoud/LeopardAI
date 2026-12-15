@@ -11,6 +11,7 @@ import { memoryTools } from "./memory/tool";
 import { researchTools } from "./research/tool";
 import { agentsTools } from "./agents/tool";
 import { loadSkill } from "./load-skill/tool";
+import type { UserSkill } from "@/lib/chat/db";
 
 export function turnTools({
   writer,
@@ -19,6 +20,7 @@ export function turnTools({
   signal,
   webFetchEnabled,
   mcpTools,
+  userSkills = [],
 }: {
   writer: UIMessageStreamWriter;
   userId: string;
@@ -26,6 +28,7 @@ export function turnTools({
   signal: AbortSignal;
   webFetchEnabled: boolean;
   mcpTools: ToolSet;
+  userSkills?: UserSkill[];
 }): ToolSet {
   const ask = { ...askUser(), execute: undefined };
   return {
@@ -41,7 +44,7 @@ export function turnTools({
     renderWidget: renderWidget(),
     presentUI: presentUI(),
     updateUI: updateUI(),
-    loadSkill: loadSkill(),
+    loadSkill: loadSkill(userSkills),
     ...mcpTools,
   } as ToolSet;
 }

@@ -1,5 +1,5 @@
 // SKILL.md format: YAML-style frontmatter (name, description, optional title and user-invocable) then the body.
-// Pure and client-safe: the server registry, the skills dialog and skills.sh installs all parse through here.
+// Pure and client-safe: the server registry, Convex, the skills dialog and skills.sh installs all parse through here.
 
 export interface ParsedSkill {
   name: string;
@@ -12,6 +12,13 @@ export interface ParsedSkill {
 export type ParseResult = { ok: true; skill: ParsedSkill } | { ok: false; error: string };
 
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const BUILTIN_SKILL_NAMES: readonly string[] = [
+  "brainstorm", "code-gen", "code-review", "debug-mode", "deep-research", "diagram-clarity", "explain-sql", "frontend-design",
+  "math-typeset", "mermaid-gen", "mobile-format", "optimize", "response-customization", "security-review", "skill-creator", "svg-gen",
+];
+
+export const isSkillName = (name: string) => NAME.test(name) && name.length <= 64;
 
 function value(raw: string): unknown {
   const v = raw.trim();
@@ -55,4 +62,27 @@ export function parseSkillFile(text: string): ParseResult {
       body,
     },
   };
+}
+
+export type UserSkillInput = { name: string; title: string; description: string; body: string };
+
+export function skillNameFrom(text: string): string {
+  return text.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") || "skill";
+}
+
+function firstLine(body: string): string {
+  const line = body
+    .split("\n")
+    .map((l) => l.replace(/^[>*\-\s]+/, "").replace(/[*_`]/g, "").trim())
+    .find((l) => l && !l.startsWith("#") && l !== "---");
+  return (line ?? "").slice(0, 200);
+}
+
+export function userSkillFrom(title: string, text: string): UserSkillInput {
+  const parsed = parseSkillFile(text);
+  const base = parsed.ok
+    ? { name: parsed.skill.name, title: parsed.skill.title, description: parsed.skill.description, body: parsed.skill.body }
+    : { name: skillNameFrom(title), title: title.trim() || "Skill", description: "", body: text.trim() };
+  const name = BUILTIN_SKILL_NAMES.includes(base.name) ? `${base.name}-mine` : base.name;
+  return { ...base, name, description: base.description || firstLine(base.body) || `Custom skill: ${base.title}` };
 }

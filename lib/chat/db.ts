@@ -231,6 +231,20 @@ export async function listUserMcpServers(
   }
 }
 
+export type UserSkill = { name: string; description: string; body: string };
+
+export async function listUserSkills(userId: string): Promise<UserSkill[]> {
+  const c = convexClient();
+  if (!c) return [];
+  try {
+    const rows = (await c.query(internal.userSkills.listEnabledForUser as never, { userId } as never)) as unknown;
+    return Array.isArray(rows) ? (rows as UserSkill[]) : [];
+  } catch (err) {
+    logWarn("user skills recall failed", err);
+    return [];
+  }
+}
+
 export type ChatContextRow = {
   notes?: string;
   summary?: string;

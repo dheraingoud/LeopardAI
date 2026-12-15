@@ -15,6 +15,7 @@ import { chatUsageTelemetry } from "@/lib/ai/telemetry";
 import {
   getChatContext,
   listUserMcpServers,
+  listUserSkills,
   listUserMemories,
   recordAudit,
   semanticRankMemories,
@@ -65,7 +66,8 @@ export async function generateReply({
   const audit = (event: string, fields: Record<string, string | undefined>) =>
     void recordAudit({ assistantId, chatId, userId, event, ...fields } as never);
 
-  const mcp = await loadMcpTools(await listUserMcpServers(userId));
+  const [servers, userSkills] = await Promise.all([listUserMcpServers(userId), listUserSkills(userId)]);
+  const mcp = await loadMcpTools(servers);
   const tools = turnTools({
     writer,
     userId,
@@ -73,6 +75,7 @@ export async function generateReply({
     signal,
     webFetchEnabled: body.webFetch !== false,
     mcpTools: mcp.tools as never,
+    userSkills,
   });
 
   const lastUser = history.findLast((m) => m.role === "user");
@@ -90,6 +93,7 @@ export async function generateReply({
       supportsTools: true,
       availableTools: Object.keys(tools),
       memories,
+      userSkills,
       skills: body.skills?.filter((s) => s.trim().length > 0).slice(0, 20),
       styleDirective: resolveOutputStyleDirective({ style: body.styleRequested }),
       chatContext: [notesBlock(chatContext?.notes), summaryBlock(summary)].filter(Boolean).join("\n\n"),

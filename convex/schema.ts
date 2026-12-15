@@ -210,6 +210,23 @@ export default defineSchema({
     .index("by_user_updatedAt", ["userId", "updatedAt"])
     .index("by_user", ["userId"]),
 
+  // The user's own skills: one row per (userId, name), added by hand or
+  // installed from skills.sh. Enabled rows join the model's skill catalog.
+  userSkills: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    title: v.string(),
+    description: v.string(),
+    body: v.string(),
+    enabled: v.boolean(),
+    source: v.union(v.literal("user"), v.literal("skills.sh")),
+    sourceRef: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_name", ["userId", "name"]),
+
   // Φ-skill-library · retired: built-in skills now live in lib/skills/builtin
   // and reach the client through /api/skills. The table stays so rows already
   // seeded still validate; drop it once those rows are cleared.

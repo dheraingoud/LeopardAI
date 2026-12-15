@@ -53,7 +53,10 @@ export function getSkill(name: string): Skill | undefined {
   return listSkills().find((s) => s.name === name);
 }
 
-/** One line per skill, for the system prompt; the bodies stay out until loadSkill. */
-export function renderSkillCatalog(skills: Skill[] = listSkills()): string {
-  return skills.map((s) => `- ${s.name}: ${s.description}`).join("\n");
+/** One line per skill, for the system prompt; the bodies stay out until loadSkill.
+ *  The user's skills follow the built-ins, and never take a built-in's name. */
+export function renderSkillCatalog(userSkills: Array<{ name: string; description: string }> = []): string {
+  const builtin = listSkills();
+  const taken = new Set(builtin.map((s) => s.name));
+  return [...builtin, ...userSkills.filter((s) => !taken.has(s.name))].map((s) => `- ${s.name}: ${s.description}`).join("\n");
 }

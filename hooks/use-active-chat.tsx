@@ -20,6 +20,7 @@ import { isPendingApprovalPart } from "@/lib/approval-target";
 import { getInvokedSkillBodies } from "@/lib/skill-store";
 import { useSettingsStore } from "@/hooks/use-settings-store";
 import { useSkillLibrary } from "@/hooks/use-skill-library";
+import { useUserSkills } from "@/hooks/use-user-skills";
 import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { useUserPrefs } from "@/hooks/use-user-prefs";
 import { getPrefsSnapshot } from "@/lib/prefs-cache";
@@ -144,6 +145,7 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
   const documentsSave = useMutation(api.documents.save);
   const setFeedbackMutation = useMutation(api.votes.setFeedback);
   useSkillLibrary();
+  useUserSkills();
   const userPrefs = useUserPrefs();
 
   const [currentModelId, setCurrentModelIdState] = useState<string>(() => getDefaultChatModel().id);

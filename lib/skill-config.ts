@@ -4,21 +4,23 @@
  * SkillConfig — persistence for the "+ → add skill" surface. Mirrors
  * Claude Code's ~/.claude/skills concept: each skill is a name + a body (the
  * instructions/definition that gets injected into context). Persisted in
- * Convex (`userPrefs.skills`).
+ * Convex (the `userSkills` table).
  *
  * Two tiers:
  *  - LIBRARY skills — the built-ins in lib/skills/builtin, served by /api/skills
  *    (same on every account). Permanent + non-removable, but toggleable per-install.
- *  - LOCAL skills — the user's own "+ → add skill" entries in Convex.
+ *  - USER skills — the user's own "+ → add skill" entries in Convex.
  * The UI merges them: library skills first (with a "Permanent" tag), then local.
  * Only ENABLED skills' bodies ride the /api/chat payload for injection.
  */
 
 import { getPrefsSnapshot, writePrefs } from "./prefs-cache.ts";
+import type { UserSkillInput } from "./skills/format.ts";
 
 export type SkillConfig = {
   id: string;
   name: string;
+  description?: string;
   body: string;
   /** original filename if added from a file picker */
   filename?: string;
@@ -38,6 +40,9 @@ export type LibrarySkill = {
   enabled: boolean;
 };
 
+/** A user skill row as it comes back from Convex `userSkills.listMine`. */
+export type UserSkillRow = UserSkillInput & { enabled: boolean };
+
 function asRecord<T>(value: unknown): Record<string, T> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return value as Record<string, T>;
@@ -56,21 +61,6 @@ export function saveSkillOverrides(overrides: Record<string, string>): void {
   writePrefs({ skillOverrides: overrides });
 }
 
-export function loadSkills(): SkillConfig[] {
-  if (typeof window === "undefined") return [];
-  const parsed = getPrefsSnapshot().skills;
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter(
-    (row): row is SkillConfig =>
-      !!row && typeof row === "object" && typeof (row as SkillConfig).name === "string",
-  );
-}
-
-export function saveSkills(skills: SkillConfig[]): void {
-  if (typeof window === "undefined") return;
-  writePrefs({ skills });
-}
-
 /** Library-skill toggle state (slug → enabled), persisted per-account.
  *  Stored separately so it survives edits to the local skill list and so the
  *  built-in set can never be removed — only flipped on/off. */
@@ -84,19 +74,13 @@ export function savePermanentToggles(toggles: Record<string, boolean>): void {
   writePrefs({ permanentToggles: toggles });
 }
 
-let _seq = 0;
-export function nextSkillId(): string {
-  _seq += 1;
-  return `skill-${Date.now().toString(36)}-${_seq}`;
-}
-
 /** Merge built-in library skills (permanent) with the user's local skills.
  *  Library skills come first, flagged permanent; enabled = table default
  *  overridden by any saved per-install toggle. Local skills keep their own
  *  enabled state (defaulting on). */
 export function mergeSkills(
   library: LibrarySkill[],
-  local: SkillConfig[],
+  user: UserSkillRow[],
 ): SkillConfig[] {
   const toggles = loadPermanentToggles();
   const overrides = loadSkillOverrides();
@@ -105,23 +89,26 @@ export function mergeSkills(
     return {
       id: `lib-${s.slug}`,
       name: s.name,
+      description: s.description,
       body: body ?? s.body,
       enabled: toggles[s.slug] ?? s.enabled,
       permanent: true,
       overridden: body !== undefined,
     };
   });
-  return [...lib, ...local];
+  const mine: SkillConfig[] = (user ?? []).map((s) => ({
+    id: `user-${s.name}`,
+    name: s.title,
+    description: s.description,
+    body: s.body,
+    enabled: s.enabled,
+  }));
+  return [...lib, ...mine];
 }
 
-/** Slug for a skill — library skills carry `lib-<slug>`; local use a kebab'd name. */
+/** Slug for a skill — library skills carry `lib-<slug>`, user skills `user-<name>`. */
 export function skillSlug(s: SkillConfig): string {
-  if (s.permanent) return s.id.replace(/^lib-/, "");
-  return s.name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return s.id.replace(/^(lib|user)-/, "");
 }
 
 /**

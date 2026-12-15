@@ -13,7 +13,7 @@ export function useSkillLibrary(): void {
       const res = await fetch("/api/skills");
       if (res.ok) setLibrary(await res.json());
     } catch {
-      // offline / not-yet-connected — modal + transport degrade to local skills
+      // offline / not-yet-connected — modal + transport keep the user's own skills
     }
   }, []);
 
