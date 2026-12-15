@@ -213,6 +213,7 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
               reasoning: resolveReasoningFor(model, id, getPrefsSnapshot().reasoning),
               skills: getInvokedSkillBodies(textOf(messages.findLast((m) => m.role === "user"))),
               webFetch: useSettingsStore.getState().webFetchEnabled,
+              timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             },
           };
         },

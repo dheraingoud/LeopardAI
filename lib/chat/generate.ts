@@ -64,7 +64,7 @@ export async function generateReply({
   assistantId: string;
   signal: AbortSignal;
   stopped: () => boolean;
-  body: { reasoning?: string; styleRequested?: string; skills?: string[]; webFetch?: boolean };
+  body: { reasoning?: string; styleRequested?: string; skills?: string[]; webFetch?: boolean; timeZone?: string };
 }) {
   const modelConfig = getModelById(modelId);
   const audit = (event: string, fields: Record<string, string | undefined>) =>
@@ -94,7 +94,7 @@ export async function generateReply({
   const chatContext = await getChatContext(chatId, userId);
   const instructionsFor = (summary: string | undefined) =>
     systemPrompt({
-      requestHints: {},
+      requestHints: { timeZone: body.timeZone },
       supportsTools: true,
       availableTools: Object.keys(tools),
       memories,

@@ -15,4 +15,5 @@ export const bodySchema = z.object({
   styleRequested: z.string().optional(),
   skills: z.array(z.string()).optional(),
   webFetch: z.boolean().optional(),
+  timeZone: z.string().max(64).optional(),
 });
