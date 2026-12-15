@@ -10,6 +10,7 @@ import { askUser } from "./ask-user/tool";
 import { memoryTools } from "./memory/tool";
 import { researchTools } from "./research/tool";
 import { agentsTools } from "./agents/tool";
+import { loadSkill } from "./load-skill/tool";
 
 export function turnTools({
   writer,
@@ -40,6 +41,7 @@ export function turnTools({
     renderWidget: renderWidget(),
     presentUI: presentUI(),
     updateUI: updateUI(),
+    loadSkill: loadSkill(),
     ...mcpTools,
   } as ToolSet;
 }

@@ -1,8 +1,6 @@
 ---
 name: mermaid-gen
-description: "Guarantees parser-safe mermaid generation: correct keyword headers, escaped labels, and complete single fences so the client never surfaces a syntax error."
-triggers: ["mermaid", "flowchart", "sequence diagram", "er diagram", "gantt", "pie chart"]
-auto: true
+description: "Parser-safe mermaid: right headers, escaped labels, one complete fence. Use before you write any mermaid code block."
 user-invocable: false
 ---
 

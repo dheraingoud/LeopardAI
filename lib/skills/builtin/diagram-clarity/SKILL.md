@@ -1,8 +1,6 @@
 ---
 name: diagram-clarity
-description: "Auto-triggers whenever the response contains a diagram (flowchart, sequence, class, state, gantt, pie). Guarantees well-formed single-fence mermaid so the client never surfaces a syntax error."
-triggers: ["```mermaid", "diagram", "flowchart", "sequence diagram", "class diagram", "erDiagram", "gantt"]
-auto: true
+description: "Rules for well-formed mermaid so diagrams render without a syntax error. Use before you draw any flowchart, sequence, class, state, ER or gantt diagram."
 user-invocable: false
 ---
 

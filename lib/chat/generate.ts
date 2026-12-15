@@ -89,7 +89,6 @@ export async function generateReply({
       requestHints: {},
       supportsTools: true,
       availableTools: Object.keys(tools),
-      context: query,
       memories,
       skills: body.skills?.filter((s) => s.trim().length > 0).slice(0, 20),
       styleDirective: resolveOutputStyleDirective({ style: body.styleRequested }),

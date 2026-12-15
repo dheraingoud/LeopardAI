@@ -11,6 +11,7 @@ import { meta as updateUI } from "./update-ui/meta";
 import { meta as memory } from "./memory/meta";
 import { meta as research } from "./research/meta";
 import { meta as agents } from "./agents/meta";
+import { meta as loadSkill } from "./load-skill/meta";
 
 const CATALOG: Record<string, ToolMeta> = {
   ...webSearch,
@@ -23,6 +24,7 @@ const CATALOG: Record<string, ToolMeta> = {
   ...memory,
   ...research,
   ...agents,
+  ...loadSkill,
 };
 
 const words = (name: string) =>
@@ -45,7 +47,7 @@ export function toolMeta(name: string): ToolMeta {
 }
 
 export const isLookupTool = (name: string) => toolMeta(name).kind === "lookup";
-export const skipsApproval = (name: string) => ["ui", "client"].includes(toolMeta(name).kind);
+export const skipsApproval = (name: string) => ["ui", "client", "context"].includes(toolMeta(name).kind);
 export const isClientTool = (name: string) => toolMeta(name.replace(/^tool-/, "")).kind === "client";
 export const isLowRiskTool = (name: string) => toolMeta(name).lowRisk === true;
 

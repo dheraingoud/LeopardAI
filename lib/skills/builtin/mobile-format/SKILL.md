@@ -1,8 +1,6 @@
 ---
 name: mobile-format
-description: "Auto-triggers when a dense or long response is likely. Prefers short paragraphs, bullets, and tables so the user can read comfortably on a narrow mobile viewport."
-triggers: []
-auto: true
+description: "Short paragraphs, bullets and tables that read well on a phone. Use when an answer will be long or dense."
 user-invocable: false
 ---
 

@@ -2,8 +2,6 @@
 name: code-review
 title: Code Review
 description: "Review code or diffs like Claude Code's Code Review pipeline — multi-agent style analysis for logic errors, security vulnerabilities, and regressions, with severity-tagged findings. Use when the user asks to review code, a diff, or a PR, or runs /code-review."
-triggers: ["/review", "review this", "audit this code", "code review"]
-auto: true
 ---
 
 # Code Review

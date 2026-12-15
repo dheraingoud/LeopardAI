@@ -15,7 +15,7 @@
  * others so the model's behavior stays stable when they land.
  */
 
-import { getRelevantSkills, renderSkillBlocks } from "@/lib/skills";
+import { renderSkillCatalog } from "@/lib/skills";
 
 export type RequestHints = {
   longitude?: number | null;
@@ -191,7 +191,6 @@ export function systemPrompt({
   requestHints,
   supportsTools,
   availableTools,
-  context,
   memories,
   skills,
   styleDirective,
@@ -201,13 +200,10 @@ export function systemPrompt({
   supportsTools: boolean;
   /** Actual tool names registered this turn — the model must not assume others. */
   availableTools?: string[];
-  /** Recent conversation text — matched against `auto` skill triggers. */
-  context?: string;
   /** Per-user long-term facts (LEOPARD_MEMORY=1). Injected as trusted recall. */
   memories?: Array<{ text: string; pinned?: boolean; updatedAt?: number }>;
   /** Explicitly-selected skill instruction bodies (library + local "+" skills)
-   * from the client. Rendered as ## Instructions blocks, distinct from the
-   * auto `context`-triggered internal skills below. */
+   * from the client, attached whole for this turn. */
   skills?: string[];
   /** Pre-resolved output-style directive (see lib/ai/output-styles.ts). Empty
    * string (the default) leaves the prompt unchanged. Appended last so a style
@@ -314,6 +310,12 @@ ${locationLine(requestHints ?? {})}`.trim();
     prompt = `${prompt}\n\nLIVE UPDATES (updateUI): when a widget or surface will change during the conversation (progress, a plan whose steps finish, figures that move), give it an \`id\` when you draw it. Later, call updateUI with that id and JSON-pointer ops to change it in place instead of drawing it again. Paths are relative to the arguments you drew it with.`;
   }
 
+  // Skills: a one-line catalog keeps the prompt small and the same every turn;
+  // the model pulls a body with loadSkill when one fits.
+  if (availableTools?.includes("loadSkill")) {
+    prompt = `${prompt}\n\nSKILLS: expert instructions you can load. When one fits the task, call loadSkill with its name before you start that work, then follow what it returns. Load a skill once per conversation, and skip them for small talk.\n${renderSkillCatalog()}`;
+  }
+
   if (chatContext && chatContext.trim()) {
     prompt = `${prompt}\n\n${chatContext.trim()}`;
   }
@@ -338,24 +340,15 @@ ${locationLine(requestHints ?? {})}`.trim();
     }
   }
 
-  // Internal skills: inject instruction bodies whose triggers match the recent
-  // conversation. diagram-clarity keeps mermaid well-formed so the client never
-  // surfaces a "Syntax error"; math-typeset keeps KaTeX fences valid.
-  if (context) {
-    const blocks = renderSkillBlocks(getRelevantSkills(context));
-    if (blocks) prompt = `${prompt}${blocks}`;
-  }
-
-  // Explicitly-selected skills (permanent library + local "+" skills). Rendered
-  // as ## Instructions blocks appended after auto-triggered skills so the model
-  // treats them as active directives for this conversation.
+  // Explicitly-selected skills (permanent library + local "+" skills), attached
+  // whole because the user picked them for this message.
   if (skills && skills.length > 0) {
     const blocks = skills
       .map((body) => body.trim())
       .filter(Boolean)
-      .map((body) => `\n## Instructions\n${body}`)
-      .join("");
-    if (blocks) prompt = `${prompt}${blocks}`;
+      .map((body) => `<skill>\n${body}\n</skill>`)
+      .join("\n\n");
+    if (blocks) prompt = `${prompt}\n\nThe user picked these skills for this message. Follow them:\n${blocks}`;
   }
 
   if (styleDirective) prompt = `${prompt}\n\n${styleDirective.trim()}`;

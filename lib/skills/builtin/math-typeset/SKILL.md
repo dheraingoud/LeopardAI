@@ -1,8 +1,6 @@
 ---
 name: math-typeset
-description: "Auto-triggers when math appears in the response. Guarantees KaTeX-compatible delimiters so equations typeset immediately instead of showing raw $ prose then snapping to rendered math."
-triggers: ["∫", "∑", "$$", "\\frac", "equation", "integral", "derivative", "math", "formula", "solve", "quadratic", "sqrt", "algebra", "calculus", "trigonometr", "polynomial"]
-auto: true
+description: "KaTeX-safe math delimiters so equations render at once. Use before you write any formula, equation or worked math."
 user-invocable: false
 ---
 

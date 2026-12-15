@@ -1,8 +1,6 @@
 ---
 name: code-gen
-description: "Auto-triggers whenever the user asks for code (implement, function, component, script, or a bug fix). Guarantees self-contained, runnable, typed-fence snippets the interactive client can execute without truncation or missing-API failures."
-triggers: ["code", "implement", "function", "component", "script", "bug"]
-auto: true
+description: "Rules for code answers: complete, runnable snippets in typed fences the app can run. Use when you write code, a function, a component, a script or a bug fix."
 user-invocable: false
 ---
 

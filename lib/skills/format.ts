@@ -1,12 +1,10 @@
-// SKILL.md format: YAML-style frontmatter (name, description, optional title, triggers, auto, user-invocable) then the body.
+// SKILL.md format: YAML-style frontmatter (name, description, optional title and user-invocable) then the body.
 // Pure and client-safe: the server registry, the skills dialog and skills.sh installs all parse through here.
 
 export interface ParsedSkill {
   name: string;
   title: string;
   description: string;
-  triggers: string[];
-  auto: boolean;
   userInvocable: boolean;
   body: string;
 }
@@ -47,15 +45,12 @@ export function parseSkillFile(text: string): ParseResult {
   if (!NAME.test(name) || name.length > 64) return { ok: false, error: "The name must be lowercase words joined by hyphens, 64 characters at most." };
   if (!description || description.length > 1024) return { ok: false, error: "The description must be 1 to 1024 characters." };
   if (!body) return { ok: false, error: "The skill has no instructions after the frontmatter." };
-  const triggers = Array.isArray(fields.triggers) ? fields.triggers.filter((t): t is string => typeof t === "string") : [];
   return {
     ok: true,
     skill: {
       name,
       title: typeof fields.title === "string" && fields.title.trim() ? fields.title.trim() : titleFromName(name),
       description,
-      triggers,
-      auto: fields.auto === true,
       userInvocable: fields["user-invocable"] !== false,
       body,
     },

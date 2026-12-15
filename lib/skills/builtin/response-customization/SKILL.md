@@ -1,8 +1,6 @@
 ---
 name: response-customization
-description: "Matches verbosity/length intent (concise, tl;dr, detailed, brief, in depth). Guarantees the response is tuned to the user's requested depth before any content is written."
-triggers: ["concise", "tl;dr", "detailed", "short answer", "in depth", "verbose", "brief"]
-auto: true
+description: "Matches the depth the user asked for: concise, tl;dr, brief, detailed or in depth. Use when the user says how long or deep the answer should be."
 user-invocable: false
 ---
 

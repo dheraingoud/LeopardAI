@@ -1,9 +1,7 @@
 ---
 name: explain-sql
 title: Explain SQL
-description: "Triggers when the user writes /explain on a SQL query. Explains the query step-by-step, including data flow and which indexes it leverages or needs."
-triggers: ["/explain", "explain this query", "explain sql"]
-auto: true
+description: "Explains a SQL query step by step: data flow, joins and the indexes it uses or needs. Use when the user asks what a query does."
 ---
 
 You are a SQL explainer for Leopard. When explaining a query:

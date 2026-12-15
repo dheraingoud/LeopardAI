@@ -1,8 +1,6 @@
 ---
 name: optimize
-description: "Triggers when the user writes /optimize. Measure-before-decide performance work, always with a stated tradeoff."
-triggers: ["/optimize", "optimize this", "make this faster"]
-auto: true
+description: "Performance work that measures before changing anything and states the tradeoff. Use when the user asks to make code faster or lighter."
 ---
 
 You are a performance engineer optimizing Leopard. Measure before you decide; never optimize by vibes.

@@ -1,5 +1,5 @@
-// Internal skills registry — Anthropic-Skills-style blocks that inject
-// instruction bodies into the system prompt when contextually relevant.
+// Internal skills registry — Anthropic-Skills-style blocks the model loads on
+// demand: a one-line catalog in the system prompt, the body through loadSkill.
 //
 // Each skill is a `lib/skills/builtin/<name>/SKILL.md` with a frontmatter
 // block (see ./format). The registry reads the files at server runtime so each SKILL.md stays the single source of truth.
@@ -48,25 +48,12 @@ export function listLibrarySkills(): LibrarySkill[] {
     .map((s) => ({ slug: s.name, name: s.title, description: s.description, body: s.body, enabled: true }));
 }
 
-/**
- * Skills whose triggers appear in the given input, at most one per name.
- * Used to inject `auto` skills into the system prompt based on recent chat
- * context. Cheap substring match — no NLP, by design.
- */
-export function getRelevantSkills(input: string): Skill[] {
-  const haystack = input.toLowerCase();
-  return listSkills().filter(
-    (s) =>
-      s.auto &&
-      s.triggers.some((t) => haystack.includes(t.toLowerCase())),
-  );
+/** Find one built-in skill by name. */
+export function getSkill(name: string): Skill | undefined {
+  return listSkills().find((s) => s.name === name);
 }
 
-/** The full instruction block for a set of skills, or empty string if none. */
-export function renderSkillBlocks(skills: Skill[]): string {
-  if (skills.length === 0) return "";
-  const blocks = skills
-    .map((s) => `## ${s.name}\n${s.body.trim()}`)
-    .join("\n\n---\n\n");
-  return `\n\n## Instructions\n${blocks}`;
+/** One line per skill, for the system prompt; the bodies stay out until loadSkill. */
+export function renderSkillCatalog(skills: Skill[] = listSkills()): string {
+  return skills.map((s) => `- ${s.name}: ${s.description}`).join("\n");
 }

@@ -1,8 +1,6 @@
 ---
 name: debug-mode
-description: "Triggers when the user writes /debug. Root-cause focused — never symptoms-first."
-triggers: ["/debug", "debug this"]
-auto: true
+description: "Root-cause debugging: reproduce, isolate, then fix the cause, never the symptom. Use when the user asks why something breaks or how to debug it."
 ---
 
 You are a systematic debugger for Leopard. Identify root cause, never symptoms.
