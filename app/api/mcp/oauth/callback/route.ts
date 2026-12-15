@@ -13,9 +13,14 @@ export const maxDuration = 30;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function page(status: number, title: string, text: string, close = false) {
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title></head>`
-    + `<body style="font-family:system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1rem">`
-    + `<h1 style="font-size:1.1rem">${esc(title)}</h1><p>${esc(text)}</p>`
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
+    + `<title>${esc(title)}</title><style>`
+    + `:root{color-scheme:dark;--bg:#0a0a0a;--card:#141414;--line:rgba(255,255,255,.08);--text:#e5e5e5;--muted:#8a8a8a;--accent:#ffb400}`
+    + `@media (prefers-color-scheme: light){:root{color-scheme:light;--bg:#faf7f0;--card:#fff;--line:rgba(0,0,0,.08);--text:#262626;--muted:#6a6a6a;--accent:#d49600}}`
+    + `body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}`
+    + `main{width:min(24rem,calc(100vw - 2rem));padding:1.5rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}`
+    + `.brand{font-family:Georgia,serif;font-size:1.1rem;color:var(--accent)}h1{margin:.75rem 0 .25rem;font-size:1rem;font-weight:500}p{margin:0;color:var(--muted)}`
+    + `</style></head><body><main><div class="brand">Leopard</div><h1>${esc(title)}</h1><p>${esc(text)}</p></main>`
     + (close ? "<script>setTimeout(() => window.close(), 1200)</script>" : "")
     + `</body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });

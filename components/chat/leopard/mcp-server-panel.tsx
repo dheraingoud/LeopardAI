@@ -13,13 +13,15 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 // Forked server-panel rows inside the Leopard modal shell. Each row's dot shows its last real
 // connection check (stored on the row by /api/mcp/check); Test runs a new one. Under a
-// connected server each tool can be turned off or set to run without asking. A remote server that asked
-// for sign-in shows Sign in, which opens its own sign-in page; a signed-in one shows Sign out.
+// connected server each tool can be turned off or set to run without asking, and its prompts are listed as the
+// / commands they become. A remote server that asked for sign-in shows Sign in, which opens its own sign-in page;
+// a signed-in one shows Sign out.
 
 type CheckState = "ok" | "failed" | "unchecked" | "checking";
 
@@ -40,10 +42,15 @@ function checkLabel(server: McpServerRow, state: CheckState): string {
   if (state === "unchecked") return "Not checked yet";
   if (state === "failed") return `Couldn't connect: ${server.check?.error ?? "unknown error"}`;
   const n = server.check?.tools?.length ?? 0;
-  return `Connected, ${n} ${n === 1 ? "tool" : "tools"}`;
+  const p = server.check?.prompts?.length ?? 0;
+  return `Connected, ${n} ${n === 1 ? "tool" : "tools"}${p ? `, ${p} ${p === 1 ? "prompt" : "prompts"}` : ""}`;
 }
 
-function ServerRow({
+const SWITCH =
+  "data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.22] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white";
+const SECTION = "pt-1 text-[10.5px] font-medium uppercase tracking-wide dark:text-[#5a5a5a] light:text-[#9a9a9a]";
+
+export function ServerRow({
   server,
   expanded,
   onExpand,
@@ -71,11 +78,12 @@ function ServerRow({
   const endpoint = server.transport === "stdio" ? server.command : server.url;
   return (
     <div className="flex flex-col">
+      <div className="flex items-center gap-2 rounded-xl pe-1.5 transition-colors hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => onExpand(server._id)}
-        className="flex items-center gap-2.5 rounded-xl px-1.5 py-2 text-start transition-colors hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]"
+        className="flex min-w-0 flex-1 items-center gap-2.5 px-1.5 py-2 text-start"
       >
         <ChevronRightIcon
           className={cn(
@@ -96,6 +104,14 @@ function ServerRow({
         <span title={label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state])} />
         <span className="sr-only">{label}</span>
       </button>
+      <Switch
+        size="sm"
+        checked={server.enabled}
+        onCheckedChange={() => onToggle(server._id)}
+        aria-label={`${server.enabled ? "Turn off" : "Turn on"} ${server.name}`}
+        className={SWITCH}
+      />
+      </div>
 
       {expanded && (
         <div className="flex flex-col gap-1.5 px-1.5 ps-8 pb-2">
@@ -115,31 +131,29 @@ function ServerRow({
             {label}
           </span>
           {state === "ok" && server.check?.tools?.length ? (
-            <ul data-slot="mcp-tools" className="flex flex-col">
+            <>
+            <span className={SECTION}>Tools</span>
+            <ul data-slot="mcp-tools" className="flex flex-col gap-0.5">
               {server.check.tools.map((tool) => {
                 const on = !server.disabledTools?.includes(tool.name);
                 const auto = !!server.autoApproveTools?.includes(tool.name);
                 return (
-                  <li key={tool.name} className="flex items-center gap-1.5">
-                    <span
-                      title={tool.description}
-                      className={cn(mono, "min-w-0 flex-1 truncate", on ? "dark:text-[#a0a0a0] light:text-[#4a4a4a]" : "dark:text-[#505050] light:text-[#a8a8a8] line-through")}
-                    >
-                      {tool.name}
-                    </span>
-                    <Button
-                      variant="ghost"
+                  <li key={tool.name} className="flex items-center gap-2">
+                    <Switch
                       size="sm"
-                      aria-pressed={on}
+                      checked={on}
                       aria-label={`Use ${tool.name}`}
-                      onClick={() => onToolPrefs(server._id, tool.name, { enabled: !on })}
-                      className={cn(
-                        "h-6 rounded-md px-2 text-[10px] font-mono uppercase tracking-tight",
-                        on ? "dark:text-[#ffb400] light:text-[#d49600]" : "dark:text-[#666] light:text-[#909090]",
+                      onCheckedChange={() => onToolPrefs(server._id, tool.name, { enabled: !on })}
+                      className={SWITCH}
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className={cn(mono, "truncate", on ? "dark:text-[#c0c0c0] light:text-[#3a3a3a]" : "dark:text-[#505050] light:text-[#a8a8a8]")}>
+                        {tool.name}
+                      </span>
+                      {tool.description && (
+                        <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#9a9a9a]">{tool.description}</span>
                       )}
-                    >
-                      {on ? "on" : "off"}
-                    </Button>
+                    </span>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -158,6 +172,22 @@ function ServerRow({
                 );
               })}
             </ul>
+            </>
+          ) : null}
+          {state === "ok" && server.check?.prompts?.length ? (
+            <>
+            <span className={SECTION}>Prompts in the / menu</span>
+            <ul data-slot="mcp-prompts" className="flex flex-col gap-0.5">
+              {server.check.prompts.map((prompt) => (
+                <li key={prompt.name} className="flex min-w-0 flex-col">
+                  <span className={cn(mono, "truncate dark:text-[#c0c0c0] light:text-[#3a3a3a]")}>{`/mcp__${server.name}__${prompt.name}`}</span>
+                  {prompt.description && (
+                    <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#9a9a9a]">{prompt.description}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            </>
           ) : null}
           {server.headerNames.length > 0 && (
             <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#606060] light:text-[#8a8a8a]")}>
@@ -165,19 +195,6 @@ function ServerRow({
             </span>
           )}
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onToggle(server._id)}
-              className={cn(
-                "h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors",
-                server.enabled
-                  ? "dark:text-[#ffb400] light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.08] hover:light:bg-[#d49600]/[0.08]"
-                  : "dark:text-[#666] light:text-[#909090] hover:dark:text-white hover:light:text-black",
-              )}
-            >
-              {server.enabled ? "on" : "off"}
-            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -361,7 +378,7 @@ function PanelBody() {
                 </div>
                 <div className="leading-tight">
                   <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">MCP Servers</DialogTitle>
-                  <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#8a8a8a]")}>tool integrations</p>
+                  <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#8a8a8a]")}>tools and prompts</p>
                 </div>
               </div>
               <DialogClose
