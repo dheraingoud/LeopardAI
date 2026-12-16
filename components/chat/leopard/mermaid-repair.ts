@@ -1,6 +1,7 @@
 // Fixes the Mermaid mistakes models make most often, so a diagram that fails to parse gets a second try:
 // unquoted brackets or quotes inside flowchart labels, a node named `end`, and semicolons inside
-// sequence messages. Only used after the source as written has failed.
+// sequence messages, plus `dropLastLinkStyle` for a linkStyle that points past the last edge, which
+// stops the whole diagram. Only used after the source as written has failed.
 
 const SHAPES: Array<[string, string]> = [
   ["(((", ")))"], ["((", "))"], ["([", "])"], ["[[", "]]"], ["[(", ")]"], ["{{", "}}"],
@@ -84,4 +85,17 @@ export function repairMermaid(code: string): string {
   if (/^(flowchart|graph)\b/.test(first)) return repairFlowchart(code);
   if (/^sequenceDiagram\b/.test(first)) return repairSequence(code);
   return code;
+}
+
+export function dropLastLinkStyle(code: string): string | null {
+  const lines = code.split("\n");
+  let at = -1;
+  let top = -1;
+  lines.forEach((line, n) => {
+    const m = /^\s*linkStyle\s+([\d,\s]+?)\s/.exec(line);
+    if (!m) return;
+    const index = Math.max(...m[1].split(",").map(Number));
+    if (index >= top) [top, at] = [index, n];
+  });
+  return at < 0 ? null : lines.filter((_, n) => n !== at).join("\n");
 }

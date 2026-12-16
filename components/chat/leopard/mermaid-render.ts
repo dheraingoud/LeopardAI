@@ -2,7 +2,7 @@
 // package, Leopard's amber theme, a render that repairs common model mistakes and drops
 // broken trailing lines until the diagram parses, and cleanup of Mermaid's error graphics.
 
-import { repairMermaid } from "./mermaid-repair";
+import { dropLastLinkStyle, repairMermaid } from "./mermaid-repair";
 
 // Shared mermaid import — one promise for the whole session. Without this the
 // 250ms-debounced render paid a fresh dynamic-import round trip per attempt
@@ -11,14 +11,14 @@ let mermaidPromise: Promise<typeof import("mermaid")> | null = null;
 export const loadMermaid = () => (mermaidPromise ??= import("mermaid"));
 
 // Mermaid appends its "Syntax error in text" bomb graphic to <body> on every
-// failed parse — one per attempt, including salvage retries (`d<id>`,
-// `d<id>-salvageN`). Remove all of them for a given render id, plus any
+// failed parse — one per attempt, including repair and salvage retries (`d<id>`,
+// `d<id>-repaired`, `d<id>-linksN`, `d<id>-salvageN`). Remove all of them for a given render id, plus any
 // orphaned error element still floating under <body>.
 export function purgeMermaidErrors(id: string) {
   if (typeof document === "undefined") return;
   document
     .querySelectorAll(
-      `#${id}, #d${id}, [id^="d${id}-salvage"], body > div[aria-roledescription="error"], body > .mermaid[aria-roledescription="error"]`,
+      `#${id}, #d${id}, [id^="d${id}-"], body > div[aria-roledescription="error"], body > .mermaid[aria-roledescription="error"]`,
     )
     .forEach((n) => n.remove());
 }
@@ -94,6 +94,17 @@ export async function renderMermaid(
         return (await draw(`${id}-repaired`, repaired)).svg;
       } catch {
         /* fall through to dropping lines */
+      }
+    }
+    let styled = repaired;
+    for (let drop = 0; drop < 8; drop++) {
+      const next = dropLastLinkStyle(styled);
+      if (next === null) break;
+      styled = next;
+      try {
+        return (await draw(`${id}-links${drop}`, styled)).svg;
+      } catch {
+        /* drop the next linkStyle */
       }
     }
     // Only worth retrying when there's something to drop.
