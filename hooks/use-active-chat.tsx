@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { getDefaultChatModel, getModelById } from "@/lib/ai/models";
-import { normalizeLevel, resolveLevelFor } from "@/lib/ai/effort-tiers";
+import { chatReasoningKey, resolveLevelFor, savedChatReasoning } from "@/lib/ai/effort-tiers";
 import type { ReasoningLevel } from "@/lib/nim";
 import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
 import { normalizeUIMessageParts } from "@/lib/ai/message-parts";
@@ -168,19 +168,16 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
     setCurrentModelIdState(last);
   }, [isDraft, userPrefs.prefs.lastModel]);
 
-  const reasoningKey = useCallback((mid: string, cid?: string) => (cid && cid !== "draft" ? `${cid}:${mid}` : mid), []);
+  const draftReasoningRef = useRef<{ model: string; level: ReasoningLevel } | null>(null);
   const resolveReasoningFor = useCallback(
-    (mid: string, cid?: string, saved?: Record<string, string>): ReasoningLevel | undefined => {
+    (mid: string, cid: string, saved?: Record<string, string>): ReasoningLevel | undefined => {
       const cfg = getModelById(mid)?.reasoningConfig;
       if (!cfg?.enabled || !cfg.toggleable || !cfg.param) return undefined;
-      for (const key of [cid && cid !== "draft" ? reasoningKey(mid, cid) : undefined, reasoningKey(mid)]) {
-        const stored = key ? saved?.[key] : undefined;
-        const level = stored ? normalizeLevel(cfg, stored) : undefined;
-        if (level) return level;
-      }
-      return resolveLevelFor(cfg, undefined);
+      if (cid !== "draft") return savedChatReasoning(cfg, saved, cid, mid);
+      const draft = draftReasoningRef.current;
+      return resolveLevelFor(cfg, draft?.model === mid ? draft.level : undefined);
     },
-    [reasoningKey],
+    [],
   );
   const [currentReasoning, setCurrentReasoning] = useState<ReasoningLevel | undefined>(undefined);
   useEffect(() => {
@@ -376,11 +373,15 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
   const setReasoning = useCallback(
     (level: ReasoningLevel) => {
       setCurrentReasoning(level);
+      if (isDraft) {
+        draftReasoningRef.current = { model: currentModelId, level };
+        return;
+      }
       userPrefs.update({
-        reasoning: { ...getPrefsSnapshot().reasoning, [reasoningKey(currentModelId, chatId)]: level },
+        reasoning: { ...getPrefsSnapshot().reasoning, [chatReasoningKey(chatId, currentModelId)]: level },
       });
     },
-    [currentModelId, chatId, reasoningKey, userPrefs.update],
+    [isDraft, currentModelId, chatId, userPrefs.update],
   );
 
   const setMessageFeedback = useCallback(
@@ -434,6 +435,13 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
       try {
         const id = await createChat({ userId: u, title: "New Chat", model: currentModelIdRef.current });
         stashPendingMessage(id, parts, currentModelIdRef.current);
+        const draftLevel = draftReasoningRef.current;
+        draftReasoningRef.current = null;
+        if (draftLevel?.model === currentModelIdRef.current) {
+          userPrefs.update({
+            reasoning: { ...getPrefsSnapshot().reasoning, [chatReasoningKey(id, draftLevel.model)]: draftLevel.level },
+          });
+        }
         router.replace(`/chat/${id}`);
       } catch (error) {
         current.setMessages([]);
@@ -446,7 +454,7 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
         console.error("[draft-send] createChat failed", error);
       }
     },
-    [isDraft, createChat, router],
+    [isDraft, createChat, router, userPrefs.update],
   );
 
   const deleteFrom = useCallback(

@@ -119,7 +119,7 @@ export function defaultTier(
  * moved to NIM's "none" enum still reads as "off", and that must reach the
  * provider as "none" — NIM rejects "off" with HTTP 400.
  */
-export function normalizeLevel(
+function normalizeLevel(
   cfg: ReasoningConfig | undefined,
   requested: ReasoningLevel | undefined,
 ): ReasoningLevel | undefined {
@@ -149,6 +149,19 @@ export function resolveLevelFor(
   const tiers = effortTiers(cfg);
   if (tiers.kind === "none" || !cfg) return undefined;
   return normalizeLevel(cfg, requested) ?? defaultTier(tiers, cfg)?.id;
+}
+
+export function chatReasoningKey(chatId: string, modelId: string): string {
+  return `${chatId}:${modelId}`;
+}
+
+export function savedChatReasoning(
+  cfg: ReasoningConfig | undefined,
+  saved: Record<string, string> | undefined,
+  chatId: string,
+  modelId: string,
+): ReasoningLevel | undefined {
+  return resolveLevelFor(cfg, saved?.[chatReasoningKey(chatId, modelId)] as ReasoningLevel | undefined);
 }
 
 const EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];

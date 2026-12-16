@@ -145,7 +145,7 @@ These rules come from the owner, `CLAUDE.md` and saved feedback. They are bindin
 | One stop path | `chats.requestAbort` stamp in Convex, polled by the server |
 
 ### One turn, step by step
-1. `hooks/use-active-chat.tsx` sends `{ id, message, trigger?, model?, reasoning?, styleRequested?, skills?, webFetch? }` (schema: `app/api/chat/schema.ts`).
+1. `hooks/use-active-chat.tsx` sends `{ id, message, trigger?, model?, reasoning?, styleRequested?, skills?, webFetch? }` (schema: `app/api/chat/schema.ts`). `reasoning` is the thinking level saved for this chat and model (`savedChatReasoning` in `lib/ai/effort-tiers.ts`, key `chatId:modelId`), else the model's default, so one chat's setting never reaches another. A level picked before the first message is held in the hook and saved under the new chat's key when the chat is created.
 2. `app/api/chat/route.ts` checks auth, token cap and model allowlist, then calls `openTurn` (`lib/chat/open-turn.ts`):
    - new user message: saved and appended;
    - resend of an existing user message, or `regenerate-message`: trailing replies deleted, then regenerate;
