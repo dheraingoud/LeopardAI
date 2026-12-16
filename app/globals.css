@@ -1257,6 +1257,29 @@ pre code {
 .markdown-body .cb-numbered .line:empty::before {
   content: none;
 }
+/* Artifact panel: the same numbered code layout in black and white, with
+   links and quotes in grey instead of amber (artifact-panel.tsx). */
+.markdown-body.artifact-mono {
+  --code-fg: #e6e6e6;
+  --code-gutter: #555555;
+}
+.light .markdown-body.artifact-mono {
+  --code-fg: #1a1a1a;
+  --code-gutter: #b0b0b0;
+}
+.markdown-body.artifact-mono .cb-body {
+  padding: 16px 18px 24px 8px;
+  min-width: max-content;
+}
+.markdown-body.artifact-mono a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.markdown-body.artifact-mono blockquote {
+  border-left-color: currentColor;
+  opacity: 0.75;
+}
 .markdown-body .cb-mermaid {
   display: flex;
   justify-content: center;

@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createHighlighter, type Highlighter } from "shiki";
-import { leopardDay, leopardNight } from "./code-themes";
+import { leopardDay, leopardMonoDay, leopardMonoNight, leopardNight } from "./code-themes";
 
-// Shared shiki singleton (Leopard night/day themes, light-dark driven by global CSS) plus the
+// Shared shiki singleton (Leopard night/day themes and the black and white pair, light-dark driven by global CSS) plus the
 // settled-only highlight hook. streaming-text.tsx re-bases on this.
 const SHIKI_LANGS = [
   "plaintext", "javascript", "typescript", "tsx", "jsx", "json", "jsonc",
@@ -18,17 +18,17 @@ let hlPromise: Promise<Highlighter> | null = null;
 function getHighlighter(): Promise<Highlighter> {
   if (!hlPromise) {
     hlPromise = createHighlighter({
-      themes: [leopardNight, leopardDay],
+      themes: [leopardNight, leopardDay, leopardMonoNight, leopardMonoDay],
       langs: SHIKI_LANGS,
     });
   }
   return hlPromise;
 }
 
-function highlight(hl: Highlighter, lang: string, code: string): string | null {
+function highlight(hl: Highlighter, lang: string, code: string, tone: "leopard" | "mono"): string | null {
   const opts = {
     lang: lang || "plaintext",
-    themes: { dark: "leopard-night", light: "leopard-day" },
+    themes: tone === "mono" ? { dark: "leopard-mono-night", light: "leopard-mono-day" } : { dark: "leopard-night", light: "leopard-day" },
     defaultColor: false,
   } as const;
   try {
@@ -49,6 +49,7 @@ export function useShikiHtml(
   lang: string,
   text: string,
   streaming: boolean,
+  tone: "leopard" | "mono" = "leopard",
 ): string | null {
   const [html, setHtml] = useState<string | null>(null);
   useEffect(() => {
@@ -59,12 +60,12 @@ export function useShikiHtml(
     let active = true;
     void getHighlighter().then((hl) => {
       if (!active) return;
-      const out = highlight(hl, lang, text);
+      const out = highlight(hl, lang, text, tone);
       if (active && out !== null) setHtml(out);
     });
     return () => {
       active = false;
     };
-  }, [lang, text, streaming]);
+  }, [lang, text, streaming, tone]);
   return html;
 }

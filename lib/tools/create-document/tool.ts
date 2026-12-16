@@ -38,7 +38,7 @@ type CreateDocumentProps = {
 export const createDocument = ({ dataStream, modelId, userId }: CreateDocumentProps) =>
   tool({
     description:
-      "Create a downloadable file card that appears in the chat after your reply. Use this whenever the user asks for a real file ('.md file', '.txt file', '.json', '.csv', 'a script', 'make me a sheet', etc). Set kind='file' for any arbitrary file and include the extension in the title (e.g. title: 'notes.md'). kind='text' for a document/essay. kind='code' for a script. kind='sheet' for tabular/CSV data.",
+      "Create a downloadable file card that appears in the chat after your reply. Use this whenever the user asks for a real file ('.md file', '.txt file', '.json', '.csv', 'a script', 'make me a sheet', etc). Set kind='file' for any arbitrary file and include the extension in the title (e.g. title: 'notes.md'). kind='text' for a document/essay. kind='code' for a script. kind='sheet' for tabular/CSV data. A single-file web page titled '.html' (inline CSS and JS, CDN scripts from jsdelivr, unpkg or cdnjs are fine, no fetch calls) opens with a live preview beside its code.",
     inputSchema: z.object({
       title: z
         .string()

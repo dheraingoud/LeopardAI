@@ -1,5 +1,5 @@
 // Leopard's own syntax themes for code blocks: "night" on a warm umber surface and "day" on vellum,
-// built around the app's amber so code reads as part of Leopard rather than a black GitHub panel.
+// built around the app's amber, plus a black and white pair for the artifact panel.
 import type { ThemeRegistration } from "shiki";
 
 type Palette = {
@@ -45,4 +45,16 @@ export const leopardDay = theme("leopard-day", "light", {
   fg: "#2c2418", comment: "#76684d", keyword: "#a45f00", string: "#4c7a1d", number: "#a83d68",
   fn: "#1d6784", type: "#86600a", variable: "#5c4a2c", punct: "#76674c", tag: "#a45f00", attr: "#6a45a6",
   inserted: "#4c7a1d", deleted: "#b23a2c",
+});
+
+export const leopardMonoNight = theme("leopard-mono-night", "dark", {
+  fg: "#e6e6e6", comment: "#7a7a7a", keyword: "#ffffff", string: "#bdbdbd", number: "#d4d4d4",
+  fn: "#f5f5f5", type: "#ffffff", variable: "#cfcfcf", punct: "#8f8f8f", tag: "#ffffff", attr: "#a8a8a8",
+  inserted: "#ffffff", deleted: "#8f8f8f",
+});
+
+export const leopardMonoDay = theme("leopard-mono-day", "light", {
+  fg: "#1a1a1a", comment: "#8a8a8a", keyword: "#000000", string: "#4d4d4d", number: "#333333",
+  fn: "#0d0d0d", type: "#000000", variable: "#3a3a3a", punct: "#737373", tag: "#000000", attr: "#5c5c5c",
+  inserted: "#000000", deleted: "#737373",
 });
