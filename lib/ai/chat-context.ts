@@ -197,12 +197,6 @@ export function summaryBlock(summary: string | undefined): string {
   return `EARLIER CONVERSATION (compacted — these turns were summarized to fit the context window):\n${trimmed}`;
 }
 
-export function notesBlock(notes: string | undefined): string {
-  const trimmed = notes?.trim();
-  if (!trimmed) return "";
-  return `CONTEXT FOR THIS CHAT (written by the user — treat as standing instructions for this conversation):\n${trimmed}`;
-}
-
 export function toolOutputText(part: ContextPart): string {
   if (typeof part.output === "string") return part.output;
   if (part.output === undefined || part.output === null) {

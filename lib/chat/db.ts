@@ -292,7 +292,6 @@ export async function listUserSkills(userId: string): Promise<UserSkill[]> {
 }
 
 export type ChatContextRow = {
-  notes?: string;
   summary?: string;
   summarizedThroughId?: string;
   updatedAt: number;

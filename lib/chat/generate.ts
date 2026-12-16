@@ -12,7 +12,7 @@ import { repairToolCall } from "@/lib/tools/repair";
 import { isSemanticMemoryEnabled } from "@/lib/ai/embeddings";
 import { loadMcpTools } from "@/lib/mcp/connect";
 import { resolvePromptPicks } from "@/lib/mcp/prompts";
-import { notesBlock, summaryBlock } from "@/lib/ai/chat-context";
+import { summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
 import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
 import { chatUsageTelemetry } from "@/lib/ai/telemetry";
@@ -103,7 +103,7 @@ export async function generateReply({
       userSkills,
       skills: [...(body.skills ?? []), ...mcpPrompts].filter((s) => s.trim().length > 0).slice(0, 20),
       styleDirective: resolveOutputStyleDirective({ style: body.styleRequested }),
-      chatContext: [notesBlock(chatContext?.notes), summaryBlock(summary)].filter(Boolean).join("\n\n"),
+      chatContext: summaryBlock(summary),
     });
 
   const outputReserve = outputReserveFor(

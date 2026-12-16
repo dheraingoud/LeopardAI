@@ -66,13 +66,9 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
     api.chatContext.get,
     chatId && ownerId ? { chatId, userId: ownerId } : "skip",
   );
-  const notesTokens = chatContext?.notes?.trim()
-    ? estimateTokens(chatContext.notes.trim())
-    : 0;
-  const summaryTokens = chatContext?.summary?.trim()
+  const contextTokens = chatContext?.summary?.trim()
     ? estimateTokens(chatContext.summary.trim())
     : 0;
-  const contextTokens = notesTokens + summaryTokens;
 
   const { rows, historyTokens } = useMemo(() => {
     const rows: Row[] = [];
@@ -186,7 +182,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
             {contextTokens > 0 && (
               <LegendRow
                 tint={TINT.context}
-                label={notesTokens > 0 && summaryTokens > 0 ? "chat context · notes + summary" : notesTokens > 0 ? "chat context · notes" : "chat context · summary"}
+                label="chat context · summary"
                 value={fmt(contextTokens)}
               />
             )}
