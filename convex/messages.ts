@@ -100,7 +100,7 @@ export const upsertAssistant = internalMutation({
     updated: v.boolean(),
   }),
   handler: async (ctx, args) => {
-    await requireChatOwner(ctx, args.chatId, args.userId); // "Unauthorized or not found"
+    const chat = await requireChatOwner(ctx, args.chatId, args.userId); // "Unauthorized or not found"
 
     // m7 (review): scope the existence lookup by BOTH chatId and client id via
     // the composite `by_chat_public_id` index, so a colliding id in a different
@@ -120,17 +120,15 @@ export const upsertAssistant = internalMutation({
       if (args.status !== undefined) patch.status = args.status;
       if (args.model !== undefined) patch.model = args.model;
       await ctx.db.patch(existing._id, patch);
-      // Sidebar freshness (audit 2026-10-08): text turns never touched the chat
-      // row's updatedAt, so list ordering + unread went stale mid-conversation.
-      // Throttle to completed/streaming-flip patches (not every debounced
-      // streaming patch) to keep write volume flat.
       // Sidebar "generating" blink (2026-09-04): mirror the lifecycle onto the
       // chat row so the list shows a live dot without a per-chat query.
-      if (args.status !== undefined) {
-        await ctx.db.patch(args.chatId, {
-          generating: args.status === "streaming",
-          updatedAt: Date.now(),
-        });
+      // The chat moved up once when this reply was inserted; later patches
+      // leave updatedAt alone so it does not jump while it streams, and the
+      // finish stamps repliedAt for the unread dot instead.
+      if (args.status === "completed") {
+        await ctx.db.patch(args.chatId, { generating: false, repliedAt: Date.now() });
+      } else if (args.status === "streaming" && chat.generating !== true) {
+        await ctx.db.patch(args.chatId, { generating: true });
       }
       return { _id: existing._id, id: args.id, createdAt: existing.createdAt, updated: true };
     }
@@ -148,6 +146,7 @@ export const upsertAssistant = internalMutation({
       await ctx.db.patch(args.chatId, {
         generating: args.status === "streaming",
         updatedAt: Date.now(),
+        ...(args.status === "completed" ? { repliedAt: Date.now() } : {}),
       });
     }
     return { _id: inserted, id: args.id, createdAt: undefined, updated: false };

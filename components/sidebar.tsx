@@ -69,13 +69,13 @@ interface SidebarProps {
 
 function isUnread(
   chatId: string,
-  updatedAt: number,
+  lastActivity: number,
   readAt: number | undefined,
   pathname: string,
 ): boolean {
   if (pathname === `/chat/${chatId}`) return false;
   if (readAt === undefined) return false;
-  return updatedAt > readAt;
+  return lastActivity > readAt;
 }
 
 /**
@@ -164,12 +164,13 @@ export default function Sidebar({
   const [searchQuery, setSearchQuery] = useState("");
 
   // Unread tracking: opening a chat stamps `readAt` on the Convex row; any
-  // chat whose updatedAt is newer than its stamp (and isn't open) shows the
+  // chat whose updatedAt or repliedAt is newer than its stamp (and isn't open) shows the
   // unread dot. The stamp is refreshed when the open chat itself changes, so
   // a reply that lands while the user is reading it does not resurface as
   // unread on the next navigation.
   const activeChatId = pathname.startsWith("/chat/") ? pathname.split("/chat/")[1] : null;
-  const activeUpdatedAt = chats?.find((c) => c._id === activeChatId)?.updatedAt;
+  const activeChat = chats?.find((c) => c._id === activeChatId);
+  const activeActivity = activeChat ? Math.max(activeChat.updatedAt, activeChat.repliedAt ?? 0) : undefined;
   const requestAbort = useMutation(api.chats.requestAbort);
   const markRead = useMutation(api.chats.markRead);
   useEffect(() => {
@@ -179,7 +180,7 @@ export default function Sidebar({
       userId,
       readAt: Date.now(),
     });
-  }, [activeChatId, activeUpdatedAt, userId, markRead]);
+  }, [activeChatId, activeActivity, userId, markRead]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
 
@@ -194,7 +195,7 @@ export default function Sidebar({
     return visible.filter((c) => c.title.toLowerCase().includes(q));
   }, [chats, searchQuery, showArchived]);
 
-  const grouped = useMemo(() => groupChats(filtered as { _id: string; title: string; updatedAt: number; generating?: boolean; pinned?: boolean; archived?: boolean; readAt?: number }[]), [filtered]);
+  const grouped = useMemo(() => groupChats(filtered as { _id: string; title: string; updatedAt: number; generating?: boolean; pinned?: boolean; archived?: boolean; readAt?: number; repliedAt?: number }[]), [filtered]);
 
 
   // Deferred-create: just open the draft surface; the row is minted on the
@@ -456,7 +457,7 @@ export default function Sidebar({
                     archived: c.archived === true,
                     unread: isUnread(
                       c._id,
-                      c.updatedAt,
+                      Math.max(c.updatedAt, c.repliedAt ?? 0),
                       c.readAt,
                       pathname,
                     ),

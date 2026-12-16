@@ -89,6 +89,7 @@ export default defineSchema({
     abortRequestedAt: v.optional(v.number()),
     draft: v.optional(v.string()),
     readAt: v.optional(v.number()),
+    repliedAt: v.optional(v.number()),
   })
     .index("by_user", ["userId"])
     .index("by_share_id", ["shareId"])

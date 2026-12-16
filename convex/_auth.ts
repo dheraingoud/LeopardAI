@@ -5,11 +5,11 @@
 // fields.
 
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 type AnyCtx = MutationCtx | QueryCtx;
-type Chat = { _id: Id<"chats">; userId: string };
+type Chat = Doc<"chats">;
 
 export async function requireChatOwner<C extends AnyCtx>(
   ctx: C,
