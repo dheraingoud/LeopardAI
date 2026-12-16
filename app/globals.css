@@ -1796,6 +1796,15 @@ pre code {
   display: inline-block;
 }
 
+.working-dot {
+  animation: working-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes working-dot {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
 .text-glimmer::before {
   content: attr(data-text);
   position: absolute;
@@ -1845,6 +1854,9 @@ pre code {
      element (that sets animation:none !important). */
   .text-glimmer {
     animation: glimmer-breathe 2.4s ease-in-out infinite !important;
+  }
+  .working-dot {
+    animation: none;
   }
   @keyframes glimmer-breathe {
     0%,
