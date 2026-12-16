@@ -36,7 +36,7 @@ export function turnTools({
     webSearch: webSearch(),
     askUser: ask,
     ...(process.env.LEOPARD_MEMORY !== "0" ? memoryTools({ userId }) : {}),
-    ...(process.env.LEOPARD_DEEP_RESEARCH !== "0" ? researchTools({ userId, modelId }) : {}),
+    ...(process.env.LEOPARD_DEEP_RESEARCH !== "0" ? researchTools({ modelId }) : {}),
     ...(process.env.LEOPARD_MULTI_AGENTS !== "0"
       ? agentsTools({ dataStream: writer as never, userId, abortSignal: signal })
       : {}),

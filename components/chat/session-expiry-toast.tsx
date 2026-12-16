@@ -3,8 +3,7 @@
 // Φ-docs · fail-closed UX — visible when the Clerk session expires mid-use.
 //
 // Clerk's token gets stale and the next authenticated call returns 401/419
-// (guarded generation routes now fail closed). The client layer refreshes +
-// retries once (lib/client/retrying-fetch.ts); when the session is truly
+// (guarded generation routes now fail closed). When the session is truly
 // expired this surface tells the user their tokens are no longer minting so
 // they can reconnect instead of staring at silent failures.
 //

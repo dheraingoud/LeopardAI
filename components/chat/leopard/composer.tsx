@@ -9,7 +9,6 @@ import { ModelPicker } from "./model-picker";
 import { ModelFallbackNotice } from "./model-fallback-notice";
 import { ContextBreakdown } from "./context-breakdown";
 import { MemoryChips } from "./memory-chips";
-import { ResearchPanel } from "../research-panel";
 import { McpServerPanel } from "./mcp-server-panel";
 import { useMcpPrompts } from "@/hooks/use-mcp-servers";
 import { SkillConfigModal } from "@/components/chat/skill-config-modal";
@@ -936,7 +935,6 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                     attachments={attachments}
                   />
                   <MemoryChips />
-                  <ResearchPanel />
                 </ComposerActions>
                 <div className="flex shrink-0 items-center gap-1.5">
                   {/* Dictation: speech input streams into the composer. Hidden

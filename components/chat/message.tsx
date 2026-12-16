@@ -484,8 +484,8 @@ function ToolCard({
   return (
     <ToolCall
       className="max-w-none"
-      label={pending ? `${verb}…` : resultOk ? meta.label : `${verb} failed`}
-      activeLabel={`${verb}…`}
+      label={pending ? `${resultLine || verb}…` : resultOk ? meta.label : `${verb} failed`}
+      activeLabel={`${resultLine || verb}…`}
       query={summary}
       request={requestStr}
       result={resultLine || (resultOk ? "Done" : "Failed")}
@@ -847,6 +847,10 @@ export const PreviewMessage = memo(function PreviewMessage({
         // alarm "INTERRUPTED — the turn stopped before it finished" pill for it
         // was noise the operator explicitly rejected ("we don't have to show
         // the user all that"); it now renders as nothing.
+        const partState =
+          p.state === "output-available" && (p as { preliminary?: boolean }).preliminary
+            ? "input-available"
+            : p.state;
         const mapToolState = (s?: string): string =>
           s === "input-streaming"
             ? "streaming"
@@ -876,7 +880,7 @@ export const PreviewMessage = memo(function PreviewMessage({
           const incomingState =
             p.state === "approval-responded" && p.output !== undefined
               ? "complete"
-              : mapToolState(p.state);
+              : mapToolState(partState);
           const incomingHasResult =
             p.output !== undefined ||
             incomingState === "error" ||
@@ -886,7 +890,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               sameCall.state = incomingState;
               sameCall.output = p.output ?? sameCall.output;
               sameCall.approvalId = undefined;
-            } else if (sameCall.output == null) {
+            } else if (sameCall.output == null || sameCall.state === "pending") {
               sameCall.state = incomingState;
               sameCall.output = p.output ?? sameCall.output;
             }
@@ -909,7 +913,7 @@ export const PreviewMessage = memo(function PreviewMessage({
           last.state =
             p.state === "approval-responded" && p.output !== undefined
               ? "complete"
-              : mapToolState(p.state);
+              : mapToolState(partState);
           last.output = p.output ?? last.output;
           if (gated) last.gated = true;
           if (last.toolName === "spawn_agents") {
@@ -929,7 +933,7 @@ export const PreviewMessage = memo(function PreviewMessage({
             ? "ask"
             : p.state === "approval-responded" && p.output !== undefined
               ? "complete"
-              : mapToolState(p.state),
+              : mapToolState(partState),
           input: p.input ?? p.args ?? undefined,
           output: p.output ?? undefined,
           toolCallId: p.toolCallId,
