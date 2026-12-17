@@ -5,13 +5,13 @@
  * curated set mapped from the NIM /v1/models endpoint —
  *   minimaxai/minimax-m3.1-flash (DEFAULT), stepfun-ai/step-5-preview,
  *   nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3.5-super-vl-120b-a12b,
- *   google/diffusiongemma-26b-a4b-it, meta/muse-glimmer-30b,
- *   poolside-laguna-xs-2.1, google/gemma-4-31b-it,
- *   deepseek-ai/deepseek-v4.1-flash, z-ai/glm-5.3-flash,
+ *   meta/muse-glimmer-30b, poolside-laguna-xs-2.1, z-ai/glm-5.3-flash,
  *   moonshotai/kimi-k3.1-pro, qwen/qwen4-35b-a3b (added 2026-12-15 from their
  *   build.nvidia.com cards), thinkingmachines/inkling-2-small and
  *   thinkingmachines/inkling-2-mini (added 2026-12-17 from their cards; their
  *   reasoning cannot be turned off).
+ * gemma-4-31b-it, diffusiongemma-26b-a4b-it + deepseek-v4.1-flash removed
+ *   2026-12-17 (operator).
  * inkling + step-3.7-flash removed 2026-08-31 (broken routing / NIM 404).
  * glm-5.2 removed 2026-08-24 (deprecated — no longer in /v1/models).
  * kimi-k3 + glm-5.3 removed 2026-10-15 (operator: retire from picker).
@@ -20,9 +20,8 @@
  *   re-added 2026-10-26 after a live probe (tools + vision + 262,144 ctx).
  * All ids verified present in /v1/models (2026-08-24 probe: 102 models).
  * deepseek-v4-pro is NOT
- * in the catalogue and was dropped. diffusiongemma is a TEXT-OUT VLM (takes
- * image/video, emits text via discrete diffusion) — it is NOT image-gen; no
- * true image-gen model is confirmed in /v1/models, so image gen stays dormant.
+ * in the catalogue and was dropped. No true image-gen model is confirmed in
+ * /v1/models, so image gen stays dormant.
  * Each entry hard-codes contextWindow (NIM /v1/models exposes NO metadata) and
  * a reasoning config that drives the input bar's reasoning setter (on/off
  * dropdown + an effort slider for models that publish effort tiers). The
@@ -134,7 +133,7 @@ export interface ModelCapability {
   /**
    * Which vision modalities the model accepts — gates the PlusMenu media
    * picker's accept list + the "needs VLM" / "no video" hints. Current VLMs
-   * (gemma-4, diffusiongemma) take image+video.
+   * take images only.
    */
   visionModalities?: ("image" | "video")[];
   // NIM tool-calling: the M-series / GLM / DeepSeek / Gemma / Step families all
@@ -188,7 +187,7 @@ export const TITLE_MODEL_CARD: ModelCapability = {
 // Defaulted moonshotai/kimi-k3 2026-08-24; briefly switched to
 // google/diffusiongemma-26b-a4b-it 2026-08-30 over kimi's mid-stream gaps,
 // operator reverted to kimi 2026-08-31 — post-chunk stall budget now 180s
-// with reasoning on, which covers the gaps. diffusiongemma stays in picker.
+// with reasoning on, which covers the gaps. diffusiongemma was removed 2026-12-17.
 // 2026-08-31 (later): kimi-k3 went fully unresponsive upstream (0 bytes in
 // 60s on a 16-token probe, thinking on or off; 141s silent first attempt in
 // app → retry → 3.6min turns). gemma-4 + deepseek-flash hang the same way.
@@ -268,42 +267,6 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
       param: "effort",
       effortLevels: ["low", "medium", "high", "xhigh", "max"],
       defaultEffort: "low",
-    },
-  },
-  "google/gemma-4-31b-it": {
-    id: "google/gemma-4-31b-it",
-    displayName: "Gemma 4 31B",
-    speedTier: 1.5,
-    type: "vlm",
-    supportsVision: true,
-    visionModalities: ["image", "video"],
-    supportsTools: true,
-    contextWindow: 262_144,
-    // Card says thinking via `<|think|>` / `chat_template_kwargs.think`.
-    // NIM probe 2026-07-11: `chat_template_kwargs:{think:true}` →
-    // `reasoning_content:null` on every chunk. `{enable_thinking:true}`
-    // yields 9 non-null reasoning chunks (out of 12 raw) — adopt `enable_thinking`.
-    reasoning: { enabled: true, toggleable: true, param: "enable_thinking", defaultEffort: "on" },
-  },
-  // deepseek-v4-flash-0731 + deepseek-v4-pro-0813 REMOVED 2026-10-05 (operator:
-  // replace with v4.1-flash). v4.1-flash verified present in /v1/models.
-  "deepseek-ai/deepseek-v4.1-flash": {
-    id: "deepseek-ai/deepseek-v4.1-flash",
-    displayName: "DeepSeek V4.1 Flash",
-    speedTier: 1,
-    type: "llm",
-    supportsVision: false,
-    supportsTools: true,
-    contextWindow: 1_000_000,
-    // Carries the V4 reasoning routing (top-level reasoning_effort); NIM card
-    // for v4.1-flash publishes effort tiers. Inference-probe once the key is
-    // back to confirm the exact accepted levels (v4 accepted high/max only).
-    reasoning: {
-      enabled: true,
-      toggleable: true,
-      param: "effort",
-      effortLevels: ["high", "max"],
-      defaultEffort: "high",
     },
   },
   // stepfun-ai/step-5-preview added 2026-10-15 (operator). Probed live:
@@ -492,22 +455,6 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
     },
   },
   // stepfun-ai/step-3.7-flash REMOVED 2026-08-31 (operator: broken — NIM 404).
-  "google/diffusiongemma-26b-a4b-it": {
-    id: "google/diffusiongemma-26b-a4b-it",
-    displayName: "DiffusionGemma 26B",
-    speedTier: 1.5,
-    type: "vlm",
-    supportsVision: true,
-    visionModalities: ["image", "video"],
-    supportsTools: true,
-    contextWindow: 262_144,
-    // Text-OUT vision model (NOT image gen — takes image/video, emits text via
-    // discrete diffusion). Uses chat_template_kwargs:{enable_thinking} —
-    // verified 2026-07-11 that <|think|> + chat_template_kwargs:{think} never
-    // surfaces reasoning_content; enable_thinking matches the working pattern
-    // for all other NIM reasoning models.
-    reasoning: { enabled: true, toggleable: true, param: "enable_thinking", defaultEffort: "on" },
-  },
   // ─── Cosmos models (UNAVAILABLE 2026-07-11: "Not Found" from NIM) ──────────
   // "nvidia/cosmos-reason2-8b": {
   //   id: "nvidia/cosmos-reason2-8b",

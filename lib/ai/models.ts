@@ -35,8 +35,8 @@
  * `providerOptions.nim.reasoningEffort` (camel) and AUTO-MAPS it to body-root
  * `reasoning_effort` (snake); extra non-spec keys (chat_template_kwargs) pass
  * through literally snake_case. So:
- *   param:"effort" → { nim: { reasoningEffort } }   (deepseek/glm + binary gemma/step)
- *   param:"think"  → { nim: { chat_template_kwargs: { think } } }   (gemma/diffusion)
+ *   param:"effort" → { nim: { reasoningEffort } }   (minimax/kimi/inkling/step)
+ *   param:"think"  → { nim: { chat_template_kwargs: { think } } }   (no current model)
  *   param absent   → {} (locked-on Cosmos reasoner — reasons by architecture)
  * Consumed by route.ts only.
  *
@@ -336,7 +336,7 @@ export function resolveImageDimensions(
  *                             xhigh|max — "off" 400s, so the off switch is
  *                             "none". Binary effort models map ON → "high".
  *   param:"think"           → { nim: { chat_template_kwargs: { think } } }
- *                             (literal pass-through) — diffusiongemma.
+ *                             (literal pass-through) — no current model.
  *   param:"enable_thinking" → { nim: { chat_template_kwargs:
  *                                   { enable_thinking: bool } } } (literal
  *                             pass-through) — empirically the only param
