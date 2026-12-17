@@ -9,7 +9,9 @@
  *   poolside-laguna-xs-2.1, google/gemma-4-31b-it,
  *   deepseek-ai/deepseek-v4.1-flash, z-ai/glm-5.3-flash,
  *   moonshotai/kimi-k3.1-pro, qwen/qwen4-35b-a3b (added 2026-12-15 from their
- *   build.nvidia.com cards).
+ *   build.nvidia.com cards), thinkingmachines/inkling-2-small and
+ *   thinkingmachines/inkling-2-mini (added 2026-12-17 from their cards; their
+ *   reasoning cannot be turned off).
  * inkling + step-3.7-flash removed 2026-08-31 (broken routing / NIM 404).
  * glm-5.2 removed 2026-08-24 (deprecated — no longer in /v1/models).
  * kimi-k3 + glm-5.3 removed 2026-10-15 (operator: retire from picker).
@@ -452,6 +454,42 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
     supportsTools: true,
     contextWindow: 1_000_000,
     reasoning: { enabled: true, toggleable: true, param: "enable_thinking", defaultEffort: "on" },
+  },
+  "thinkingmachines/inkling-2-small": {
+    id: "thinkingmachines/inkling-2-small",
+    displayName: "Inkling 2 Small",
+    speedTier: 1.5,
+    type: "vlm",
+    supportsVision: true,
+    visionModalities: ["image"],
+    supportsTools: true,
+    contextWindow: 1_048_576,
+    reasoning: {
+      enabled: true,
+      toggleable: true,
+      param: "effort",
+      effortLevels: ["low", "medium", "high", "xhigh", "max"],
+      defaultEffort: "low",
+      offSupported: false,
+    },
+  },
+  "thinkingmachines/inkling-2-mini": {
+    id: "thinkingmachines/inkling-2-mini",
+    displayName: "Inkling 2 Mini",
+    speedTier: 1,
+    type: "vlm",
+    supportsVision: true,
+    visionModalities: ["image"],
+    supportsTools: true,
+    contextWindow: 1_048_576,
+    reasoning: {
+      enabled: true,
+      toggleable: true,
+      param: "effort",
+      effortLevels: ["low", "medium", "high", "xhigh", "max"],
+      defaultEffort: "low",
+      offSupported: false,
+    },
   },
   // stepfun-ai/step-3.7-flash REMOVED 2026-08-31 (operator: broken — NIM 404).
   "google/diffusiongemma-26b-a4b-it": {
