@@ -27,6 +27,7 @@ import {
   recordModelDown,
   semanticRankMemories,
 } from "@/lib/chat/db";
+import { reportError } from "@/lib/errors/report";
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
 import { answerIfSilent } from "./answer-if-silent";
@@ -237,12 +238,13 @@ export async function generateReply({
       attempts,
       worthRetrying,
       {
-        report: (attempt, reason, silent) => {
+        report: (attempt, reason, silent, final) => {
           console.warn(
             `[chat] ${chain[attempt]} failed after ${Date.now() - (startedAt[attempt] ?? Date.now())}ms${needs.length ? ` with ${needs.join("+")}` : ""}:`,
             reason.slice(0, 300),
           );
           if (silent && !stopped() && /timeout|timed out|too long/i.test(reason)) void recordModelDown(chain[attempt]);
+          if (final && !stopped()) void reportError(`chat with ${chain[attempt]}`, reason);
         },
         explain: (reason) =>
           !stopped() && /timeout|timed out/i.test(reason)

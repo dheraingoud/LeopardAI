@@ -16,6 +16,7 @@ import { isOverDailyTokenCap, persistChatTitle } from "@/lib/chat/db";
 import { supersedePending } from "@/lib/chat/decisions";
 import { generateReply, userFacingError } from "@/lib/chat/generate";
 import { openTurn } from "@/lib/chat/open-turn";
+import { reportError } from "@/lib/errors/report";
 import { persistUIStream } from "@/lib/chat/persist";
 import { clearReplyStream, publishReplyStream } from "@/lib/chat/resume";
 import { titleForTurn, titleOrNull } from "@/lib/chat/title";
@@ -139,7 +140,10 @@ export async function POST(request: Request) {
         status === "completed" && signal.aborted ? { ...reply, parts: supersedePending(reply.parts) } : reply,
         status,
         answeredBy(),
-      ),
+      ).catch((error) => {
+        void reportError("saving a reply", error);
+        throw error;
+      }),
   }).catch((error) => console.warn("[persist] failed:", String(error).slice(0, 200)));
 
   const cleanup = persisted.then(async () => {

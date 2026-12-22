@@ -317,4 +317,13 @@ export default defineSchema({
     speed: v.optional(v.string()), // "fast" | "slow" | "very_slow"
     checkedAt: v.number(),
   }).index("by_model", ["modelId"]),
+
+  errors: defineTable({
+    key: v.string(),
+    where: v.string(),
+    message: v.string(),
+    count: v.number(),
+    firstAt: v.number(),
+    lastAt: v.number(),
+  }).index("by_key", ["key"]),
 });

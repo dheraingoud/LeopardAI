@@ -18,6 +18,11 @@ export default function ChatError({
 }) {
   useEffect(() => {
     console.error("[chat-route]", error?.message, error?.digest);
+    void fetch("/api/client-error", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: error?.message ?? "unknown" }),
+    }).catch(() => {});
   }, [error]);
 
   return (

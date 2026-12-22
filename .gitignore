@@ -76,8 +76,14 @@ Thumbs.db
 shots/
 orchestrator-errors.jsonl
 
-# Not published: local test suite, dev scripts, env template
-/tests/
+# Published: unit tests. Not published: browser probes, dev scripts, env template
+/tests/*
+!/tests/*.test.mjs
+!/tests/run.mjs
+!/tests/harness.mjs
+!/tests/ts-resolver.mjs
+!/tests/convex-api.mjs
+!/tests/fixtures/
 /scripts/
 .env.example
 
