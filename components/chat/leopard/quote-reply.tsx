@@ -56,7 +56,7 @@ export function QuoteReply({
       aria-label="Quote selection"
       className={cn(
         floating,
-        "fade-in zoom-in-95 animate-in fixed z-50 flex -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 duration-150 outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/50",
+        "fade-in zoom-in-95 animate-in fixed z-50 flex -translate-x-1/2 -translate-y-[calc(100%+8px)] items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/50",
       )}
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => {
@@ -65,8 +65,8 @@ export function QuoteReply({
         setPos(null);
       }}
     >
-      <QuoteIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
-      <span className={cn(mono, "dark:text-[#cfcfcf] light:text-[#404040]")}>
+      <QuoteIcon className="size-3 text-brand" />
+      <span className={cn(mono, "text-foreground")}>
         Quote
       </span>
     </button>,

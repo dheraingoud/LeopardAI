@@ -44,14 +44,14 @@ export function RecommendationCard({
       data-slot="recommendation-card"
       className={cn(
         paper,
-        "flex w-full max-w-sm flex-col gap-3 rounded-[20px] p-4",
+        "flex w-full max-w-sm flex-col gap-3 rounded-2xl p-4",
         className,
       )}
 
       {...props}
     >
       <p className="text-sm font-medium">{question}</p>
-      <p className="text-foreground/55 text-[13px] leading-relaxed">
+      <p className="text-muted-foreground text-[13px] leading-relaxed">
         {children}
       </p>
 
@@ -63,12 +63,12 @@ export function RecommendationCard({
                 {CONFIDENCE_BARS.map((bar) => (
                   <span
                     key={bar}
-                    className="w-1 rounded-full bg-emerald-500/70"
+                    className="w-1 rounded-full bg-success/70"
                     style={{ height: 6 + bar * 3 }}
                   />
                 ))}
               </span>
-              <span className={cn(mono, "text-foreground/40")}>
+              <span className={cn(mono, "text-muted-foreground")}>
                 {confidenceLabel}
               </span>
             </div>
@@ -77,7 +77,7 @@ export function RecommendationCard({
                 type="button"
                 variant="ghost"
                 onClick={onAlternatives}
-                className="text-foreground/55 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 h-8 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]"
+                className="text-muted-foreground hover:bg-fill hover:text-foreground h-8 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.96]"
               >
                 Alternatives
               </Button>
@@ -96,9 +96,9 @@ export function RecommendationCard({
         ) : (
           <div
             key="accepted"
-            className="fade-in animate-in text-foreground/55 flex items-center gap-2 text-xs duration-300"
+            className="fade-in animate-in text-muted-foreground flex items-center gap-2 text-xs duration-300"
           >
-            <CheckIcon className="size-3.5 text-emerald-500" />
+            <CheckIcon className="size-3.5 text-success" />
             {acceptedLabel}
           </div>
         )}

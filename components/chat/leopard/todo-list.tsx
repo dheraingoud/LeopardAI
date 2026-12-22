@@ -33,8 +33,8 @@ export function TodoList({
       {...props}
     >
       <div className="flex items-baseline justify-between">
-        <span className="text-[13.5px] font-medium">{title}</span>
-        <span className={cn(mono, "text-foreground/35 tabular-nums")}>
+        <span className="text-[13px] font-medium">{title}</span>
+        <span className={cn(mono, "text-muted-foreground tabular-nums")}>
           {revision === undefined
             ? `${done}/${items.length}`
             : `${done}/${items.length} · rev ${revision}`}
@@ -44,25 +44,25 @@ export function TodoList({
         {items.map((item) => (
           <li
             key={item.id}
-            className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both flex items-start gap-2.5 py-0.5 text-[13.5px] duration-300"
+            className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both flex items-start gap-2.5 py-0.5 text-[13px] duration-300"
           >
             <span className="flex size-4 h-5 shrink-0 items-center justify-center">
               {item.status === "done" ? (
-                <span className="flex size-3.5 items-center justify-center rounded-[5px] border dark:border-[#ffb400]/25 light:border-[#d49600]/30 dark:bg-[#ffb400]/[0.08] light:bg-[#d49600]/[0.08]">
-                  <CheckIcon className="size-2.5 dark:text-[#ffb400] light:text-[#d49600]" />
+                <span className="flex size-3.5 items-center justify-center rounded-[5px] border border-primary/25 bg-primary/10">
+                  <CheckIcon className="size-2.5 text-brand" />
                 </span>
               ) : item.status === "active" ? (
-                <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none dark:text-[#ffb400] light:text-[#d49600]" />
+                <Loader2Icon className="size-3.5 animate-spin motion-reduce:animate-none text-brand" />
               ) : (
-                <span aria-hidden className="border-foreground/15 size-3.5 rounded-[5px] border" />
+                <span aria-hidden className="border-border size-3.5 rounded-[5px] border" />
               )}
             </span>
             <span
               className={cn(
                 "min-w-0 flex-1 leading-5 break-words",
-                item.status === "done" && "text-foreground/35 line-through decoration-[1.5px]",
-                item.status === "active" && "text-foreground/90",
-                item.status === "pending" && "text-foreground/50",
+                item.status === "done" && "text-muted-foreground line-through decoration-[1.5px]",
+                item.status === "active" && "text-foreground",
+                item.status === "pending" && "text-muted-foreground",
               )}
             >
               {item.text}

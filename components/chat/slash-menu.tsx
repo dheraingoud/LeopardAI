@@ -61,7 +61,7 @@ function HighlightedSlug({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <span className="dark:text-[#ffb400] light:text-[#d49600]">
+      <span className="text-brand">
         {text.slice(at, end)}
       </span>
       {text.slice(end)}
@@ -88,12 +88,12 @@ export function SlashMenu({
       aria-label="Commands"
       className={cn(
         floating,
-        "absolute bottom-full start-0 z-30 mb-2 flex w-96 max-w-[calc(100vw-2rem)] max-h-[min(420px,60dvh)] overflow-y-auto flex-col gap-0.5 rounded-2xl p-1.5",
+        "absolute bottom-full start-0 z-30 mb-2 flex w-full max-h-[min(420px,36dvh)] sm:w-96 overflow-y-auto flex-col gap-0.5 rounded-2xl p-1.5",
         "origin-bottom-left transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
       )}
     >
       {matches.length === 0 && (
-        <div className="px-3.5 py-5 text-center text-[12.5px] text-foreground/45">
+        <div className="px-3.5 py-5 text-center text-[13px] text-muted-foreground">
           No matching skills
         </div>
       )}
@@ -106,7 +106,7 @@ export function SlashMenu({
         return (
           <Fragment key={match.id}>
           {label && (
-            <div role="presentation" className="px-2.5 pt-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-foreground/40">
+            <div role="presentation" className="px-2.5 pt-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               {label}
             </div>
           )}
@@ -117,16 +117,16 @@ export function SlashMenu({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelect(match)}
             className={cn(
-              "flex w-full items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-start text-[13.5px] transition-colors",
-              active ? field : "hover:bg-foreground/[0.04]",
+              "flex w-full items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-start text-[13px] transition-colors",
+              active ? field : "hover:bg-wash",
             )}
           >
             <Icon
               className={cn(
                 "mt-0.5 size-3.5 shrink-0",
                 active
-                  ? "dark:text-[#ffb400] light:text-[#d49600]"
-                  : "text-foreground/35",
+                  ? "text-brand"
+                  : "text-muted-foreground",
               )}
             />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -134,13 +134,13 @@ export function SlashMenu({
                 <HighlightedSlug text={`/${match.slug}`} query={query} />
               </span>
               {match.description && (
-                <span className="line-clamp-2 text-xs text-foreground/45">
+                <span className="line-clamp-2 text-xs text-muted-foreground">
                   {match.description}
                 </span>
               )}
             </span>
             {active && (
-              <Kbd className="shrink-0 text-foreground/45">↵</Kbd>
+              <Kbd className="shrink-0 text-muted-foreground">↵</Kbd>
             )}
           </button>
           </Fragment>

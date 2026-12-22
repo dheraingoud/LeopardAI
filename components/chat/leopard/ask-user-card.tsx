@@ -32,13 +32,13 @@ export function AskUserCard({
       ref={(el: HTMLDivElement | null) => el?.focus()}
       className={cn(
         paper,
-        "flex-col items-stretch gap-3.5 rounded-2xl p-4 focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+        "flex-col items-stretch gap-3.5 rounded-2xl p-4 focus-visible:ring-1 focus-visible:ring-ring/40",
         className,
       )}
       {...props}
     >
       <ItemContent className="gap-3.5">
-        <ItemTitle className="w-full text-[13.5px] line-clamp-none dark:text-[#e8e8e8] light:text-[#1f1607]">
+        <ItemTitle className="w-full text-[13px] line-clamp-none text-foreground">
           {question}
         </ItemTitle>
         <div className="flex flex-col gap-1.5" role="group" aria-label="Options">
@@ -49,10 +49,10 @@ export function AskUserCard({
               onClick={() => onPick(option)}
               className={cn(
                 field,
-                "h-auto justify-start gap-2.5 rounded-xl px-3.5 py-2.5 text-start text-[13px] font-normal whitespace-normal focus-visible:ring-1 focus-visible:ring-[#ffb400]/50 dark:text-[#d4d4d4] light:text-[#404040] dark:hover:bg-white/[0.07] light:hover:bg-black/[0.055]",
+                "h-auto justify-start gap-2.5 rounded-xl px-3.5 py-2.5 text-start text-[13px] font-normal whitespace-normal focus-visible:ring-1 focus-visible:ring-ring/50 text-foreground hover:bg-fill",
               )}
             >
-              <span className={cn(mono, "dark:text-[#ffb400] light:text-[#d49600] shrink-0")}>→</span>
+              <span className={cn(mono, "text-brand shrink-0")}>→</span>
               <span className="min-w-0 flex-1">{option}</span>
             </Button>
           ))}
@@ -62,7 +62,7 @@ export function AskUserCard({
         <ItemFooter>
           <span className="flex items-center gap-2">
           {progress && (
-            <span className={cn(mono, "dark:text-[#737373] light:text-[#6b6b6b]")}>{progress}</span>
+            <span className={cn(mono, "text-muted-foreground")}>{progress}</span>
           )}
           {onBack && (
             <Button
@@ -71,7 +71,7 @@ export function AskUserCard({
               onClick={onBack}
               className={cn(
                 mono,
-                "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#6b6b6b] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+                "rounded-full px-2.5 font-normal text-muted-foreground hover:bg-fill hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40",
               )}
             >
               Back
@@ -84,7 +84,7 @@ export function AskUserCard({
             onClick={onSkip}
             className={cn(
               mono,
-              "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#6b6b6b] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+              "rounded-full px-2.5 font-normal text-muted-foreground hover:bg-fill hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40",
             )}
           >
             Skip — you decide

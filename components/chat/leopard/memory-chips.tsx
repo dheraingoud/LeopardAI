@@ -51,10 +51,10 @@ export function MemoryChips() {
         className={cn(
           "grid h-6 items-center gap-0.5 rounded-full px-1.5 font-mono text-[10px] tracking-tight",
           field,
-          "ring-1 transition dark:text-[#ffb400]/80 light:text-[#d49600]",
+          "ring-1 transition text-brand",
           open
-            ? "dark:ring-[#ffb400]/40 light:ring-[#d49600]/40"
-            : "dark:ring-[#ffb400]/20 light:ring-[#d49600]/20 hover:dark:ring-[#ffb400]/40 hover:light:ring-[#d49600]/40",
+            ? "ring-ring/40"
+            : "ring-ring/20 hover:ring-ring/40",
         )}
         style={{ gridTemplateColumns: "auto auto" }}
       >
@@ -64,9 +64,9 @@ export function MemoryChips() {
 
       {open && (
         <div className="absolute right-0 bottom-[calc(100%_+_0.5rem)] z-40 w-72 max-w-[calc(100vw-2rem)]">
-          <div className={cn(paper, "overflow-hidden rounded-2xl dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)] light:shadow-[0_16px_48px_rgba(0,0,0,0.18)]")}>
-            <div className="flex items-center justify-between border-b px-3 py-2 dark:border-white/[0.06] light:border-black/[0.06]">
-              <span className="text-[10px] font-medium uppercase tracking-[0.18em] dark:text-[#ffb400]/70 light:text-[#d49600]">
+          <div className={cn(paper, "overflow-hidden rounded-2xl shadow-float")}>
+            <div className="flex items-center justify-between border-b px-3 py-2 border-hairline">
+              <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-brand">
                 Memory
               </span>
               <Button
@@ -87,11 +87,11 @@ export function MemoryChips() {
                   className={cn(
                     "group flex items-center gap-1 rounded-full py-1 pr-1 pl-2.5 text-xs",
                     field,
-                    "dark:text-[#c9c9c9] light:text-[#4a4a4a]",
+                    "text-soft",
                   )}
                 >
                   {m.pinned && (
-                    <span className="rounded px-1 text-[9px] font-semibold uppercase tracking-wider dark:bg-[#ffb400]/15 dark:text-[#ffb400] light:bg-[#d49600]/15 light:text-[#d49600]">
+                    <span className="rounded px-1 text-[10px] font-semibold uppercase tracking-wider bg-primary/15 text-brand">
                       pinned
                     </span>
                   )}
@@ -103,14 +103,14 @@ export function MemoryChips() {
                     aria-label={`Forget "${m.text}"`}
                     title="Forget this"
                     onClick={() => onForget(m._id)}
-                    className={cn(ghostButton, "size-4 hover:dark:text-red-300 hover:light:text-red-500")}
+                    className={cn(ghostButton, "size-4 hover:text-danger")}
                   >
                     <XIcon className="size-2.5" />
                   </Button>
                 </span>
               ))}
               {(!memories || memories.length === 0) && (
-                <span className={cn(mono, "px-1 py-1 dark:text-[#6a6a6a] light:text-[#6b6b6b]")}>
+                <span className={cn(mono, "px-1 py-1 text-muted-foreground")}>
                   No memories yet.
                 </span>
               )}

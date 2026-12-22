@@ -68,7 +68,7 @@ export function SettingsPanel({
     >
       {models && models.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
+          <span className={cn(mono, "text-muted-foreground")}>
             model
           </span>
           <ToggleGroup
@@ -87,8 +87,8 @@ export function SettingsPanel({
                 className={cn(
                   "h-auto grow basis-auto whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97] hover:bg-transparent aria-pressed:bg-transparent",
                   option === model
-                    ? "bg-[#ffb400] light:bg-[#d49600] text-black hover:bg-[#ffb400] aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:text-black"
-                    : "dark:text-[#737373] light:text-[#6b6b6b] dark:hover:text-[#d4d4d4] light:hover:text-[#404040]",
+                    ? "bg-primary text-primary-foreground hover:bg-primary aria-pressed:bg-primary hover:text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {option}
@@ -100,7 +100,7 @@ export function SettingsPanel({
 
       {systemPrompt !== undefined && (
         <div className="flex flex-col gap-1.5">
-          <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
+          <span className={cn(mono, "text-muted-foreground")}>
             system prompt
           </span>
           <Textarea
@@ -110,7 +110,7 @@ export function SettingsPanel({
             aria-label="System prompt"
             className={cn(
               field,
-              "dark:text-[#d4d4d4] light:text-[#404040] focus-visible:ring-[#ffb400]/40 resize-none rounded-xl px-3 py-2 text-xs leading-relaxed outline-none focus-visible:ring-1",
+              "text-foreground focus-visible:ring-ring/40 resize-none rounded-xl px-3 py-2 text-xs leading-relaxed outline-none focus-visible:ring-1",
             )}
           />
         </div>
@@ -119,10 +119,10 @@ export function SettingsPanel({
       {temperature !== undefined && (
         <div className="flex flex-col gap-1.5">
           <span className="flex items-baseline justify-between">
-            <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
+            <span className={cn(mono, "text-muted-foreground")}>
               temperature
             </span>
-            <span className={cn(mono, "dark:text-[#a3a3a3] light:text-[#525252] tabular-nums")}>
+            <span className={cn(mono, "text-soft tabular-nums")}>
               {clamp(temperature, 0, 2).toFixed(1)}
             </span>
           </span>
@@ -136,7 +136,7 @@ export function SettingsPanel({
             onChange={(event) =>
               onTemperatureChange?.(Number(event.target.value))
             }
-            className="h-1 w-full cursor-pointer accent-[#ffb400] light:accent-[#d49600]"
+            className="h-1 w-full cursor-pointer accent-primary"
           />
         </div>
       )}
@@ -146,10 +146,10 @@ export function SettingsPanel({
           {toggles.map((toggle) => (
             <div key={toggle.key} className="flex items-center gap-3">
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px] dark:text-[#d4d4d4] light:text-[#404040]">
+                <span className="truncate text-[13px] text-foreground">
                   {toggle.label}
                 </span>
-                <span className="truncate text-xs dark:text-[#808080] light:text-[#737373]">
+                <span className="truncate text-xs text-muted-foreground">
                   {toggle.detail}
                 </span>
               </span>
@@ -157,7 +157,7 @@ export function SettingsPanel({
                 checked={toggle.on}
                 aria-label={toggle.label}
                 onCheckedChange={() => onToggle?.(toggle.key)}
-                className="data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.12] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white"
+                className="data-checked:bg-primary data-unchecked:bg-fill-strong"
               />
             </div>
           ))}

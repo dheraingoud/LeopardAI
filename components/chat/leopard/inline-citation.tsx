@@ -37,7 +37,7 @@ export function CitationLink({
         {children}
       </HoverCardTrigger>
       <HoverCardContent side="top" sideOffset={6} className={cn(floating, "w-auto max-w-xs rounded-xl px-3 py-2 ring-0")}>
-        <span className={cn(mono, "text-foreground/50 break-all")}>{domain}</span>
+        <span className={cn(mono, "text-muted-foreground break-all")}>{domain}</span>
       </HoverCardContent>
     </HoverCard>
   );

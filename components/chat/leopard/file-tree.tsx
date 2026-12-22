@@ -55,15 +55,15 @@ export function FileTree({
       {...props}
     >
       <div className="flex items-baseline justify-between px-1">
-        <span className="text-[13.5px] font-medium">
+        <span className="text-[13px] font-medium">
           {files} {label}
         </span>
         {hasCounts && (
           <span className={cn(mono, "tabular-nums")}>
-            <span className="text-emerald-600 dark:text-emerald-400">
+            <span className="text-success">
               +{totalAdditions ?? 0}
             </span>{" "}
-            <span className="text-red-600 dark:text-red-400">
+            <span className="text-danger">
               −{totalDeletions ?? 0}
             </span>
           </span>
@@ -89,36 +89,36 @@ export function FileTree({
                 : undefined
             }
             className={cn(
-              "fade-in slide-in-from-left-1 animate-in fill-mode-both hover:bg-foreground/[0.03] flex items-center gap-2 rounded-lg px-1 py-1 text-[13px] transition-colors duration-300",
+              "fade-in slide-in-from-left-1 animate-in fill-mode-both hover:bg-wash flex items-center gap-2 rounded-lg px-1 py-1 text-[13px] transition-colors duration-300",
               node.kind === "file" && onFileClick && "cursor-pointer",
-              node.path === activePath && "bg-foreground/[0.05]",
+              node.path === activePath && "bg-fill",
             )}
             style={{ paddingInlineStart: `${0.25 + node.depth * 0.85}rem` }}
           >
             {node.kind === "folder" ? (
               <>
-                <ChevronDownIcon className="text-foreground/25 size-3 shrink-0" />
-                <FolderIcon className="text-foreground/35 size-3.5 shrink-0" />
-                <span className="text-foreground/60 min-w-0 flex-1 truncate">
+                <ChevronDownIcon className="text-muted-foreground size-3 shrink-0" />
+                <FolderIcon className="text-muted-foreground size-3.5 shrink-0" />
+                <span className="text-muted-foreground min-w-0 flex-1 truncate">
                   {node.name}
                 </span>
               </>
             ) : (
               <>
-                <FileIcon className="text-foreground/30 ms-3 size-3.5 shrink-0" />
-                <span className="text-foreground/85 min-w-0 flex-1 truncate">
+                <FileIcon className="text-muted-foreground ms-3 size-3.5 shrink-0" />
+                <span className="text-foreground min-w-0 flex-1 truncate">
                   {node.name}
                 </span>
                 {(node.additions !== undefined ||
                   node.deletions !== undefined) && (
                   <span className={cn(mono, "shrink-0 tabular-nums")}>
                     {node.additions ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">
+                      <span className="text-success">
                         +{node.additions}
                       </span>
                     ) : null}{" "}
                     {node.deletions ? (
-                      <span className="text-red-600 dark:text-red-400">
+                      <span className="text-danger">
                         −{node.deletions}
                       </span>
                     ) : null}

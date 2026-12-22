@@ -47,7 +47,7 @@ export function ComparisonCard({
               key={option.id}
               className={cn(
                 "flex min-w-0 flex-1 flex-col gap-2 rounded-xl p-3 transition-colors",
-                recommended ? "bg-[#ffb400]/[0.07] dark:bg-[#ffb400]/10" : field,
+                recommended ? "bg-primary/10" : field,
               )}
             >
               <div className="flex flex-col gap-0.5">
@@ -59,14 +59,14 @@ export function ComparisonCard({
                     <span
                       className={cn(
                         mono,
-                        "shrink-0 dark:text-[#ffb400] light:text-[#d49600]",
+                        "shrink-0 text-brand",
                       )}
                     >
                       pick
                     </span>
                   )}
                 </span>
-                <span className="text-foreground/45 truncate text-xs">
+                <span className="text-muted-foreground truncate text-xs">
                   {option.headline}
                 </span>
               </div>
@@ -81,14 +81,14 @@ export function ComparisonCard({
                       className="flex items-center gap-1.5 text-xs"
                     >
                       {absent ? (
-                        <MinusIcon className="text-foreground/20 size-3 shrink-0" />
+                        <MinusIcon className="text-muted-foreground size-3 shrink-0" />
                       ) : (
-                        <CheckIcon className="size-3 shrink-0 text-emerald-500" />
+                        <CheckIcon className="size-3 shrink-0 text-success" />
                       )}
                       <span
                         className={cn(
                           "min-w-0 truncate",
-                          absent ? "text-foreground/30" : "text-foreground/65",
+                          absent ? "text-muted-foreground" : "text-soft",
                         )}
                       >
                         {absent ? label : trait}
@@ -102,7 +102,7 @@ export function ComparisonCard({
         })}
       </div>
 
-      <p className="text-foreground/55 text-xs leading-relaxed">{reason}</p>
+      <p className="text-muted-foreground text-xs leading-relaxed">{reason}</p>
     </div>
   );
 }

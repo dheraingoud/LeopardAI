@@ -96,7 +96,7 @@ export const StreamingText = memo(function StreamingText({
     [revealed, sanitized, streaming],
   );
   return (
-    <div className="markdown-body text-[15px] leading-[1.75] dark:text-[#dedede] light:text-[#262626]">
+    <div className="markdown-body text-[15px] leading-[1.75] text-foreground">
       {blocks.map((b, i) => (
         <MarkdownBlock
           key={i}
@@ -208,12 +208,12 @@ function MarkdownImage({ src, alt, ...rest }: any) {
         type="button"
         aria-label={`View ${alt || "image"} full size`}
         onClick={() => setOpen(true)}
-        className="my-2 block max-w-full cursor-zoom-in rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
+        className="my-2 block max-w-full cursor-zoom-in rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
       >
         <img
           src={src}
           alt={alt ?? ""}
-          className="max-h-72 max-w-full rounded-xl object-cover dark:border dark:border-white/[0.08]"
+          className="max-h-72 max-w-full rounded-xl object-cover dark:border border-hairline"
           {...rest}
         />
       </button>
@@ -297,7 +297,7 @@ function PreBlock({
   // it up, throwOnError:false so a bad formula degrades instead of throwing.
   if (lang === "math" || lang === "latex" || lang === "tex") {
     return (
-      <div className="my-3 overflow-x-auto rounded-lg border border-foreground/[0.07] bg-foreground/[0.02] px-4 py-3">
+      <div className="my-3 overflow-x-auto rounded-lg border border-hairline bg-wash px-4 py-3">
         <ReactMarkdown
           remarkPlugins={[remarkMath]}
           rehypePlugins={[[rehypeKatex, { throwOnError: false }]]}
@@ -793,7 +793,7 @@ function FlowBlock({ code }: { code: string }) {
         nodes={parsed.nodes}
         edges={parsed.edges}
         visibleCount={parsed.nodes.length}
-        className="border-transparent bg-transparent p-0 shadow-none backdrop-blur-none dark:bg-none light:bg-none"
+        className="border-transparent bg-transparent p-0 shadow-none backdrop-blur-none"
       />
       <button
         type="button"

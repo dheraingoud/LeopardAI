@@ -150,14 +150,14 @@ export function ArtifactPanel() {
             // region — screen readers navigate by landmark; an anonymous
             // aside reads as content inline with the transcript.
             aria-label={`Artifact: ${artifact.title}`}
-            className="flex h-full flex-col overflow-hidden rounded-[20px] border dark:border-white/[0.14] dark:bg-black light:border-black/[0.12] light:bg-white"
+            className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background"
           >
             <ArtifactDocument
               key={artifact.documentId}
               artifact={artifact}
               onClose={handleClose}
               tree={showTree && (
-              <div className="shrink-0 border-b px-3 py-2 dark:border-white/[0.08] light:border-black/[0.08]">
+              <div className="shrink-0 border-b px-3 py-2 border-hairline">
                 <FileTree
                   className="max-w-none rounded-xl p-2"
                   nodes={treeNodes}
@@ -231,7 +231,7 @@ function ArtifactDocument({
 }
 
 const iconButton =
-  "h-8 w-8 flex items-center justify-center rounded-lg shrink-0 outline-none transition-colors dark:text-white/45 light:text-black/45 hover:dark:text-white hover:light:text-black hover:dark:bg-white/[0.08] hover:light:bg-black/[0.05] focus-visible:ring-2 dark:focus-visible:ring-white/50 light:focus-visible:ring-black/40";
+  "h-8 w-8 flex items-center justify-center rounded-lg shrink-0 outline-none transition-colors text-muted-foreground hover:text-foreground hover:bg-fill focus-visible:ring-2 focus-visible:ring-ring/50";
 
 function PanelHeader({
   artifact,
@@ -261,14 +261,14 @@ function PanelHeader({
     });
   };
   return (
-    <div className="flex items-center gap-1 pl-2 pr-2 py-2 border-b dark:border-white/[0.1] light:border-black/[0.1] shrink-0">
+    <div className="flex items-center gap-1 pl-2 pr-2 py-2 border-b border-border shrink-0">
       <div className="flex min-w-0 flex-1 items-center gap-2.5 p-1.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg dark:bg-white/[0.07] dark:text-white/55 light:bg-black/[0.05] light:text-black/50">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill text-muted-foreground">
           <FileText className="size-3.5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13.5px] font-medium dark:text-white light:text-black">{artifact.title || "Writing…"}</span>
-          <span className="truncate text-[12px] dark:text-white/45 light:text-black/45">
+          <span className="truncate text-[13px] font-medium text-foreground">{artifact.title || "Writing…"}</span>
+          <span className="truncate text-[12px] text-muted-foreground">
             {isStreaming ? `${kindLabel} · writing` : `${kindLabel} · ${lineCount} ${lineCount === 1 ? "line" : "lines"}`}
           </span>
         </div>
@@ -281,7 +281,7 @@ function PanelHeader({
             if (value[0] === "code" || value[0] === "preview") onTab(value[0]);
           }}
           spacing={1}
-          className="flex shrink-0 items-center gap-0.5 rounded-lg border p-0.5 dark:border-white/[0.14] light:border-black/[0.12]"
+          className="flex shrink-0 items-center gap-0.5 rounded-lg border p-0.5 border-border"
         >
           {(["preview", "code"] as const).map((t) => (
             <ToggleGroupItem
@@ -290,8 +290,8 @@ function PanelHeader({
               aria-label={t === "preview" ? "Show the preview" : "Show the code"}
               className={`h-7 rounded-md px-2.5 text-[12px] font-medium outline-none transition-colors hover:bg-transparent aria-pressed:bg-transparent ${
                 tab === t
-                  ? "dark:bg-white dark:text-black light:bg-black light:text-white dark:aria-pressed:bg-white light:aria-pressed:bg-black dark:hover:text-black light:hover:text-white"
-                  : "dark:text-white/55 light:text-black/55 hover:dark:text-white hover:light:text-black"
+                  ? "bg-foreground text-background aria-pressed:bg-foreground hover:text-background"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {t === "preview" ? "Preview" : "Code"}
@@ -316,7 +316,7 @@ function PanelHeader({
   );
 }
 
-const quiet = "dark:text-white/50 light:text-black/50";
+const quiet = "text-muted-foreground";
 
 function PanelNote({ title, detail }: { title: string; detail?: string }) {
   return (
@@ -324,7 +324,7 @@ function PanelNote({ title, detail }: { title: string; detail?: string }) {
       <div className="space-y-2">
         <FileText className={`h-5 w-5 mx-auto ${quiet}`} />
         <p className={`text-sm font-body ${quiet}`}>{title}</p>
-        {detail && <p className="text-xs dark:text-white/35 light:text-black/40">{detail}</p>}
+        {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
       </div>
     </div>
   );
@@ -370,7 +370,7 @@ function PanelBody({ artifact, mode, lang }: { artifact: UIArtifact; mode: "mark
 
   return (
     <div className="flex-1 overflow-y-auto px-5 py-6 min-h-0">
-      <div className="markdown-body artifact-mono text-[15px] leading-[1.75] dark:text-[#e6e6e6] light:text-[#1a1a1a]">
+      <div className="markdown-body artifact-mono text-[15px] leading-[1.75] text-foreground">
         {/* Same allow-list as the transcript (audit 2026-10-09): no
             javascript:/data: hrefs from model output. */}
         <ReactMarkdown

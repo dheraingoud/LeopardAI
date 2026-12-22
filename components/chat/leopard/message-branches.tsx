@@ -43,7 +43,7 @@ export function MessageBranches({
     >
       <p
         key={index}
-        className="fade-in slide-in-from-bottom-1 animate-in text-foreground/90 min-h-[4.25rem] text-sm leading-relaxed duration-300 motion-reduce:animate-none"
+        className="fade-in slide-in-from-bottom-1 animate-in text-foreground min-h-[4.25rem] text-sm leading-relaxed duration-300 motion-reduce:animate-none"
       >
         {message}
       </p>
@@ -59,7 +59,7 @@ export function MessageBranches({
         >
           <ChevronLeftIcon className="size-3.5" />
         </Button>
-        <span className={cn(mono, "text-foreground/35 tabular-nums")}>
+        <span className={cn(mono, "text-muted-foreground tabular-nums")}>
           {variants.length === 0
             ? "0 / 0"
             : `${index + 1} / ${variants.length}`}

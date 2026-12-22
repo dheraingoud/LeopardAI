@@ -256,12 +256,12 @@ export default function Sidebar({
   // ─── Collapsed sidebar (Desktop only) ───
   if (!sidebarOpen && !isMobile) {
     return (
-      <div className="flex flex-col items-center justify-between py-4 w-[60px] h-full border-r dark:border-white/[0.08] light:border-black/[0.08] bg-background">
+      <div className="flex flex-col items-center justify-between py-4 w-[60px] h-full border-r border-hairline bg-sidebar">
         <div className="flex flex-col items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
-            className="size-10 rounded-full dark:text-[#737373] light:text-[#737373] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            className="size-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
             onClick={onToggle}
             title="Expand sidebar"
           >
@@ -270,7 +270,7 @@ export default function Sidebar({
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+            className="size-9 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
             onClick={handleNewChat}
             aria-label="New chat" title="New chat"
           >
@@ -281,7 +281,7 @@ export default function Sidebar({
           <Link
             href="/settings"
             aria-label="Settings"
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
             title="Settings"
           >
             <Settings className="h-4 w-4" />
@@ -290,7 +290,7 @@ export default function Sidebar({
           variant="ghost"
           size="icon"
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+          className="size-9 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
           onClick={toggleTheme}
           title={theme === "dark" ? "Light" : "Dark"}
         >
@@ -299,7 +299,7 @@ export default function Sidebar({
           <Link
             href="/settings"
             aria-label="Profile"
-            className="h-9 w-9 rounded-full overflow-hidden ring-1 dark:ring-white/10 light:ring-black/10"
+            className="h-9 w-9 rounded-full overflow-hidden ring-1 ring-border"
             title="Profile"
           >
             <Avatar className="h-9 w-9">
@@ -318,7 +318,7 @@ export default function Sidebar({
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-3">
         <Link href="/" className="flex items-center gap-1.5 group">
-          <span className="font-signature text-xl text-[#ffb400] text-glow-amber">
+          <span className="font-signature text-xl text-brand text-glow-amber">
             Leopard
           </span>
         </Link>
@@ -326,7 +326,7 @@ export default function Sidebar({
           <Button
             variant="ghost"
             size="icon"
-            className="size-8 rounded-full dark:text-[#737373] light:text-[#737373] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+            className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
             onClick={handleNewChat}
             aria-label="New chat" title="New chat"
           >
@@ -336,7 +336,7 @@ export default function Sidebar({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+              className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
               onClick={onToggle}
               aria-label="Collapse sidebar" title="Collapse sidebar"
             >
@@ -349,7 +349,7 @@ export default function Sidebar({
               size="icon"
               aria-label="Close sidebar"
               title="Close"
-              className="size-8 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+              className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
               onClick={onClose}
             >
               <X className="h-4 w-4" />
@@ -363,20 +363,20 @@ export default function Sidebar({
       {!searchQuery.trim() && (
         <div className="px-4 pb-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 dark:text-[#808080] light:text-[#6b6b6b]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search chats…"
               aria-label="Search chats"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 rounded-full pl-10 text-sm dark:bg-white/[0.03] light:bg-black/[0.02] dark:border-white/[0.08] light:border-black/[0.08] focus:dark:border-[#ffb40030] focus:light:border-[#d4960030] focus:dark:ring-[#ffb40020] focus:light:ring-[#d4960020] placeholder:dark:text-[#6b6b6b] dark:text-[#e5e5e5] light:text-[#262626] light:placeholder:text-[#6b6b6b]"
+              className="h-10 rounded-full pl-10 text-sm bg-wash border-hairline focus:border-primary/20 focus:ring-ring/15 placeholder:text-muted-foreground text-foreground"
             />
           </div>
         </div>
       )}
 
-      <Separator className="dark:bg-white/[0.08] light:bg-black/[0.05]" />
+      <Separator className="bg-fill" />
 
       {/* Chat List - kit ThreadList rows; ThreadSearch panel while searching */}
       <div className="flex-1 overflow-y-auto px-2 scrollbar-thin">
@@ -386,7 +386,7 @@ export default function Sidebar({
               {[...Array(4)].map((_, i) => (
                 <Skeleton
                   key={i}
-                  className="h-10 rounded-xl dark:bg-white/[0.05] light:bg-black/[0.04]"
+                  className="h-10 rounded-xl bg-fill"
                 />
               ))}
             </div>
@@ -425,19 +425,19 @@ export default function Sidebar({
                 <div className="px-3 py-8 text-center">
                   {archivedCount > 0 ? (
                     <>
-                      <p className="text-[13px] font-medium dark:text-[#a3a3a3] light:text-[#525252]">
+                      <p className="text-[13px] font-medium text-soft">
                         All chats archived
                       </p>
-                      <p className="mt-1 text-[11px] dark:text-[#808080] light:text-[#6b6b6b]">
+                      <p className="mt-1 text-[11px] text-muted-foreground">
                         Restore one below, or start fresh.
                       </p>
                     </>
                   ) : (
                     <>
-                      <p className="text-[13px] font-medium dark:text-[#a3a3a3] light:text-[#525252]">
+                      <p className="text-[13px] font-medium text-soft">
                         No chats yet
                       </p>
-                      <p className="mt-1 text-[11px] dark:text-[#808080] light:text-[#6b6b6b]">
+                      <p className="mt-1 text-[11px] text-muted-foreground">
                         Start one — your conversations show up here.
                       </p>
                     </>
@@ -508,7 +508,7 @@ export default function Sidebar({
                     // AT signal — a click that pends invisibly reads as dead.
                     aria-busy={chatsLoadingMore}
                     disabled={chatsLoadingMore}
-                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors disabled:opacity-50"
+                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium border-hairline text-soft hover:bg-wash transition-colors disabled:opacity-50"
                   >
                     {chatsLoadingMore ? "Loading…" : "Load more"}
                   </Button>
@@ -524,7 +524,7 @@ export default function Sidebar({
                     variant="ghost"
                     aria-pressed={showArchived}
                     onClick={() => setShowArchived((s) => !s)}
-                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#a3a3a3] light:text-[#525252] dark:hover:bg-white/[0.04] light:hover:bg-black/[0.03] transition-colors"
+                    className="h-auto w-full rounded-xl border px-3 py-2 text-[12px] font-medium border-hairline text-soft hover:bg-wash transition-colors"
                   >
                     {showArchived ? "Hide" : "Show"} {archivedCount} archived
                   </Button>
@@ -536,22 +536,22 @@ export default function Sidebar({
       </div>
 
       {/* User Footer */}
-      <div className="border-t dark:border-white/[0.08] light:border-black/[0.08] p-4">
+      <div className="border-t border-hairline p-4">
         <div className="flex items-center gap-3">
-          <Avatar className="h-9 w-9 ring-1 dark:ring-white/10 light:ring-black/10">
+          <Avatar className="h-9 w-9 ring-1 ring-border">
             <AvatarImage src={user?.imageUrl} />
-            <AvatarFallback className="bg-[#ffb40015] text-[#ffb400] text-sm font-body font-semibold">
+            <AvatarFallback className="bg-primary/10 text-brand text-sm font-body font-semibold">
               {user?.firstName?.[0] || "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-body dark:text-[#d4d4d4] light:text-[#404040] truncate">
+            <p className="text-sm font-body text-foreground truncate">
               {user?.firstName || "User"}
             </p>
           </div>
           <Link
             href="/settings"
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
             title="Settings"
             onClick={() => isMobile && onClose && onClose()}
           >
@@ -560,7 +560,7 @@ export default function Sidebar({
       <Button
         variant="ghost"
         size="icon"
-        className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+        className="size-9 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
         onClick={toggleTheme}
         title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -570,7 +570,7 @@ export default function Sidebar({
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-red-400 hover:bg-red-500/5 dark:hover:bg-red-500/5 transition-colors"
+            className="size-9 rounded-full text-muted-foreground hover:text-danger hover:bg-danger/5 transition-colors"
             onClick={() => signOut()}
             aria-label="Sign out" title="Sign out"
           >
@@ -585,11 +585,11 @@ export default function Sidebar({
   return (
     <div
       className={cn(
-        "bg-background border-r dark:border-white/[0.08] light:border-black/[0.08] shrink-0",
+        "bg-sidebar border-r border-hairline shrink-0",
         isMobile
           ? cn("sidebar-mobile", !sidebarOpen && "-translate-x-full")
           : overlayDesktop
-            ? "fixed left-0 top-0 bottom-0 z-50 w-[280px] max-w-[85vw] flex flex-col h-full shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+            ? "fixed left-0 top-0 bottom-0 z-50 w-[280px] max-w-[85vw] flex flex-col h-full shadow-panel"
             : "flex flex-col h-full"
       )}
       style={{ width: isMobile ? undefined : 280 }}

@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 import { mono, paper } from "./surfaces";
 
 const LEVEL_TINT = [
-  "bg-foreground/[0.06]",
-  "dark:bg-[#ffb400]/25 light:bg-[#d49600]/25",
-  "dark:bg-[#ffb400]/45 light:bg-[#d49600]/45",
-  "dark:bg-[#ffb400]/70 light:bg-[#d49600]/70",
-  "dark:bg-[#ffb400] light:bg-[#d49600]",
+  "bg-fill",
+  "bg-primary/25",
+  "bg-primary/40",
+  "bg-primary/70",
+  "bg-primary",
 ] as const;
 
 export function ActivityGraph({
@@ -43,8 +43,8 @@ export function ActivityGraph({
       {...props}
     >
       <div className="flex items-baseline justify-between">
-        <span className="text-[13.5px] font-medium">{title}</span>
-        <span className={cn(mono, "text-foreground/35 tabular-nums")}>
+        <span className="text-[13px] font-medium">{title}</span>
+        <span className={cn(mono, "text-muted-foreground tabular-nums")}>
           {total}
         </span>
       </div>
@@ -63,7 +63,7 @@ export function ActivityGraph({
                 <span
                   className={cn(
                     mono,
-                    "text-foreground/25 flex h-[9px] items-center leading-none",
+                    "text-muted-foreground flex h-[9px] items-center leading-none",
                   )}
                 >
                   {label.row % 2 === 1
@@ -87,7 +87,7 @@ export function ActivityGraph({
         </div>
 
         <div className="flex items-center gap-1.5 self-end">
-          <span className={cn(mono, "text-foreground/25")}>less</span>
+          <span className={cn(mono, "text-muted-foreground")}>less</span>
           {LEVEL_TINT.map((tint, level) => (
             <span
               key={level}
@@ -95,7 +95,7 @@ export function ActivityGraph({
               className={cn("size-[9px] rounded-[2px]", tint)}
             />
           ))}
-          <span className={cn(mono, "text-foreground/25")}>more</span>
+          <span className={cn(mono, "text-muted-foreground")}>more</span>
         </div>
       </HeatGraph.Root>
     </div>

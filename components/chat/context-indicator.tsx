@@ -28,10 +28,7 @@ export function ContextIndicator({ contextWindow, text, attachmentCount, usedTok
   const known = typeof contextWindow === "number" && contextWindow > 0;
   const used = usedTokens ?? estimateTokens(text, attachmentCount);
   const pct = known ? Math.min(1, used / contextWindow) : 0;
-  // Leopard-yellow context ring. The active arc is always #ffb400; only
-  // >90% tips to red as an overload warning. Idle (unknown window) renders
-  // as a dimmable amber "?" so the slot never looks cold grey.
-  const tone = !known ? "#ffb400" : pct > 0.9 ? "#ff5555" : "#ffb400";
+  const tone = known && pct > 0.9 ? "var(--danger)" : "var(--primary)";
 
   const R = 8;
   const C = 2 * Math.PI * R;
@@ -56,7 +53,7 @@ export function ContextIndicator({ contextWindow, text, attachmentCount, usedTok
           r={R}
           fill="none"
           strokeWidth="2.8"
-          className="dark:stroke-white/[0.14] light:stroke-black/[0.14]"
+          className="stroke-border"
         />
         <circle
           cx="11"
@@ -75,7 +72,7 @@ export function ContextIndicator({ contextWindow, text, attachmentCount, usedTok
             x="11"
             y="14"
             textAnchor="middle"
-            className="dark:fill-[#ffb400]/70 light:fill-[#d49600]/80"
+            className="fill-primary/70"
             style={{ font: "bold 9px ui-monospace, monospace" }}
           >
             ?
@@ -84,7 +81,7 @@ export function ContextIndicator({ contextWindow, text, attachmentCount, usedTok
       </svg>
       {pct > 0.6 && known && (
         <span
-          className="ml-1 text-[9px] font-mono tabular-nums"
+          className="ml-1 text-[10px] font-mono tabular-nums"
           style={{ color: tone }}
         >
           {Math.round(pct * 100)}

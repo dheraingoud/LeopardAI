@@ -53,7 +53,7 @@ function HealthDot({ status }: { status?: HealthStatus }) {
         data-health={status}
         aria-label="Currently down"
         title="Currently down"
-        className="size-1.5 shrink-0 rounded-full bg-red-500"
+        className="size-1.5 shrink-0 rounded-full bg-danger"
       />
     );
   }
@@ -63,7 +63,7 @@ function HealthDot({ status }: { status?: HealthStatus }) {
       data-health={status}
       aria-label="Available"
       title="Available"
-      className="size-1.5 shrink-0 rounded-full bg-emerald-500"
+      className="size-1.5 shrink-0 rounded-full bg-success"
     />
   );
 }
@@ -181,16 +181,16 @@ export function ModelPicker() {
           }
           className={cn(
             "inline-flex h-[27px] min-w-0 max-w-[46vw] items-center justify-center gap-[3px] whitespace-nowrap",
-            "rounded-[14px] border border-transparent bg-transparent px-[7px] text-[12px] leading-none",
-            "tracking-[-0.14px] text-[var(--leopard-text)] outline-none",
+            "rounded-xl border border-transparent bg-transparent px-[7px] text-[12px] leading-none",
+            "tracking-[-0.14px] text-foreground outline-none",
             "transition-[background-color,border-color,color] duration-[180ms]",
-            "hover:border-[var(--leopard-border-subtle)] hover:bg-[var(--leopard-surface-elevated)]",
-            "focus-visible:border-[var(--leopard-border-subtle)] focus-visible:bg-[var(--leopard-surface-elevated)]",
+            "hover:border-hairline hover:bg-fill",
+            "focus-visible:border-hairline focus-visible:bg-fill",
           )}
         >
           <span className="min-w-0 truncate font-[450]">{selected.name}</span>
           {hasEffort ? (
-            <span className="grid shrink-0 font-medium text-[var(--leopard-amber)]">
+            <span className="grid shrink-0 font-medium text-brand">
               {tiers.levels.map((tier, i) => (
                 <span
                   key={tier.id}
@@ -207,7 +207,7 @@ export function ModelPicker() {
           <ChevronDownIcon
             aria-hidden="true"
             strokeWidth={1.25}
-            className="size-[9px] shrink-0 text-[var(--leopard-text-muted)]"
+            className="size-[9px] shrink-0 text-muted-foreground"
           />
         </PopoverPanelTrigger>
 
@@ -281,8 +281,8 @@ function EffortView({
           "absolute inset-x-9 top-[11px] h-[18px] text-center text-[14px] leading-[18px]",
           "font-medium tracking-[-0.2px]",
           noReasoning
-            ? "text-[var(--leopard-text-dim)]"
-            : "text-[var(--leopard-amber)]",
+            ? "text-muted-foreground"
+            : "text-brand",
         )}
       >
         {noReasoning ? "No reasoning" : (tier?.label ?? "Thinking")}
@@ -295,17 +295,17 @@ function EffortView({
         aria-label="Select model"
         className={cn(
           "absolute top-[29px] left-1/2 flex h-[17px] max-w-[190px] -translate-x-1/2 items-center",
-          "justify-center gap-[3px] whitespace-nowrap rounded-[4px] px-1 text-[11.5px] leading-4",
-          "text-[var(--leopard-text-muted)] outline-none transition-colors",
-          "hover:text-[var(--leopard-text)] focus-visible:outline-1 focus-visible:outline-offset-1",
-          "focus-visible:outline-[var(--leopard-amber)]",
+          "justify-center gap-[3px] whitespace-nowrap rounded-[4px] px-1 text-[12px] leading-4",
+          "text-muted-foreground outline-none transition-colors",
+          "hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-1",
+          "focus-visible:outline-ring",
         )}
       >
         <span className="truncate">{model.name}</span>
         <ChevronDownIcon
           aria-hidden="true"
           strokeWidth={1.2}
-          className="size-2 shrink-0 text-[var(--leopard-text-muted)]"
+          className="size-2 shrink-0 text-muted-foreground"
         />
       </button>
 
@@ -318,11 +318,11 @@ function EffortView({
           title="Reset effort"
           className={cn(
             "absolute top-[10px] right-[11px] grid size-4 place-items-center rounded-full border-0 p-0",
-            "bg-transparent text-[var(--leopard-text-muted)] outline-none",
+            "bg-transparent text-muted-foreground outline-none",
             "transition-[color,transform] duration-[160ms]",
-            "hover:rotate-[-28deg] hover:text-[var(--leopard-amber)]",
+            "hover:rotate-[-28deg] hover:text-brand",
             "focus-visible:outline-1 focus-visible:outline-offset-1",
-            "focus-visible:outline-[var(--leopard-amber)]",
+            "focus-visible:outline-ring",
           )}
         >
           <RotateCcwIcon aria-hidden="true" strokeWidth={1.35} className="size-[15px]" />
@@ -330,7 +330,7 @@ function EffortView({
       ) : null}
 
       {noReasoning ? (
-        <p className="absolute inset-x-6 top-[62px] text-center text-[11px] leading-snug text-[var(--leopard-text-dim)]">
+        <p className="absolute inset-x-6 top-[62px] text-center text-[11px] leading-snug text-muted-foreground">
           This model has no adjustable reasoning effort.
         </p>
       ) : (
@@ -442,7 +442,7 @@ function ModelView({
 
   return (
     <div data-slot="model-picker-models" className="w-[255px] pt-[10px]">
-      <div className="ml-[12px] text-[12px] leading-4 text-[var(--leopard-text-muted)]">
+      <div className="ml-[12px] text-[12px] leading-4 text-muted-foreground">
         Select model
       </div>
 
@@ -453,14 +453,14 @@ function ModelView({
         className={cn(
           "mt-[8px] ml-[12px] flex h-[37px] w-[calc(100%-24px)] flex-col items-start justify-center",
           "rounded-[5px] border-0 bg-transparent p-0 text-left outline-none transition-colors",
-          "hover:bg-[rgba(255,255,255,0.05)] focus-visible:outline-1 focus-visible:outline-offset-1",
-          "focus-visible:outline-[var(--leopard-amber)]",
+          "hover:bg-fill focus-visible:outline-1 focus-visible:outline-offset-1",
+          "focus-visible:outline-ring",
         )}
       >
-        <span className="text-[12px] leading-4 text-[var(--leopard-text)]">
+        <span className="text-[12px] leading-4 text-foreground">
           Default
         </span>
-        <span className="text-[11.5px] leading-[15px] text-[var(--leopard-text-muted)]">
+        <span className="text-[12px] leading-[15px] text-muted-foreground">
           Recommended set of models
         </span>
       </button>
@@ -468,7 +468,7 @@ function ModelView({
       {fleetDown ? (
         <div
           data-slot="model-picker-fleet-down"
-          className="mx-[12px] mt-[6px] rounded-[5px] border border-red-500/30 bg-red-500/10 px-2 py-1.5 text-[10.5px] leading-snug text-red-500 dark:text-red-400"
+          className="mx-[12px] mt-[6px] rounded-[5px] border border-danger/25 bg-danger/10 px-2 py-1.5 text-[11px] leading-snug text-danger"
         >
           Every model is unreachable — the API key may be out of credits or
           expired.
@@ -513,21 +513,21 @@ function ModelView({
               className={cn(
                 "flex h-[29px] w-full items-center justify-between rounded-[5px] border-0",
                 "px-[5px] pr-[7px] text-left text-[12px] leading-4 tracking-[-0.12px]",
-                "text-[var(--leopard-text)] outline-none transition-colors",
+                "text-foreground outline-none transition-colors",
                 row.disabled && "cursor-not-allowed opacity-45",
                 !row.disabled &&
                   (isActive
-                    ? "bg-[rgba(255,255,255,0.05)]"
-                    : "hover:bg-[rgba(255,255,255,0.05)]"),
+                    ? "bg-fill"
+                    : "hover:bg-fill"),
                 "focus-visible:outline-1 focus-visible:outline-offset-1",
-                "focus-visible:outline-[var(--leopard-amber)]",
+                "focus-visible:outline-ring",
               )}
             >
               <span className="flex min-w-0 items-center gap-[5px]">
                 <span className="truncate">{row.name}</span>
                 <HealthDot status={row.status} />
                 {row.badge ? (
-                  <span className="shrink-0 text-[10px] text-[var(--leopard-text-dim)]">
+                  <span className="shrink-0 text-[10px] text-muted-foreground">
                     {row.badge}
                   </span>
                 ) : null}
@@ -535,7 +535,7 @@ function ModelView({
               <CheckIcon
                 aria-hidden="true"
                 strokeWidth={1.45}
-                className="size-[14px] shrink-0 text-[var(--leopard-text)]"
+                className="size-[14px] shrink-0 text-foreground"
                 style={{ opacity: isSelected ? 1 : 0 }}
               />
             </button>

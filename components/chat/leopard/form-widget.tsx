@@ -54,7 +54,7 @@ export function FormWidget({
       className={cn(paper, "flex w-full flex-col gap-3 rounded-xl p-4 my-2")}
     >
       {title ? (
-        <p className="text-[13.5px] font-medium dark:text-[#e8e8e8] light:text-[#1f1607]">
+        <p className="text-[13px] font-medium text-foreground">
           {title}
         </p>
       ) : null}
@@ -78,7 +78,7 @@ export function FormWidget({
             },
             className: cn(
               field,
-              "text-foreground/90 w-full rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40 disabled:opacity-60",
+              "text-foreground w-full rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus-visible:ring-1 focus-visible:ring-ring/40 disabled:opacity-60",
             ),
           };
           return (
@@ -113,9 +113,9 @@ export function FormWidget({
         {sent ? (
           <span
             role="status"
-            className="flex items-center gap-1.5 text-xs text-foreground/60"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
           >
-            <CheckIcon className="size-3.5 text-emerald-500" />
+            <CheckIcon className="size-3.5 text-success" />
             Sent
           </span>
         ) : (

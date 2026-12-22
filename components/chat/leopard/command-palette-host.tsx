@@ -130,7 +130,7 @@ export function CommandPaletteHost() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[90] flex items-start justify-center dark:bg-black/50 light:bg-black/30 pt-[18vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex items-start justify-center bg-scrim pt-[18vh] backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <motion.div

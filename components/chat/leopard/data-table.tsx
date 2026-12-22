@@ -93,7 +93,7 @@ export function DataTable({
                 scope="col"
                 className={cn(
                   mono,
-                  "border-foreground/[0.07] border-b px-4 py-2.5 text-start font-normal text-foreground/45",
+                  "border-hairline border-b px-4 py-2.5 text-start font-normal text-muted-foreground",
                 )}
               >
                 {col}
@@ -108,7 +108,7 @@ export function DataTable({
             <tr>
               <td
                 colSpan={header.length}
-                className="px-4 py-6 text-center text-[12px] text-foreground/40"
+                className="px-4 py-6 text-center text-[12px] text-muted-foreground"
               >
                 No rows
               </td>
@@ -117,16 +117,16 @@ export function DataTable({
           {rows.map((row, r) => (
             <tr
               key={r}
-              className="transition-colors hover:bg-foreground/[0.03]"
+              className="transition-colors hover:bg-wash"
             >
               {row.map((cell, c) => (
                 <td
                   key={c}
                   className={cn(
-                    "border-foreground/[0.05] border-b px-4 py-2 tabular-nums",
+                    "border-hairline border-b px-4 py-2 tabular-nums",
                     c === 0
-                      ? "text-foreground/90"
-                      : "text-end text-foreground/60",
+                      ? "text-foreground"
+                      : "text-end text-muted-foreground",
                     r === rows.length - 1 && "border-b-0",
                   )}
                 >

@@ -92,7 +92,7 @@ export const ReasoningPanel = memo(function ReasoningPanel({
           )}
           {!streaming && effortBadge && (
             <TraceDescription
-              className={cn(mono, "rounded-md bg-foreground/[0.06] px-1.5 py-0.5 uppercase")}
+              className={cn(mono, "rounded-md bg-fill px-1.5 py-0.5 uppercase")}
             >
               {effortBadge}
             </TraceDescription>

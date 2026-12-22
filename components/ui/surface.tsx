@@ -53,7 +53,7 @@ function Surface({
   return (
     <div
       className={cn(
-        "relative border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-[#141414] light:bg-white",
+        "relative border border-hairline bg-popover",
         className,
       )}
       style={{ borderRadius: radius, ...style }}

@@ -42,20 +42,20 @@ export function ArtifactCard({
       }}
       className={cn(
         paper,
-        "group w-full max-w-xs cursor-pointer flex-nowrap gap-3 rounded-[20px] p-3.5 transition-transform duration-150 hover:-translate-y-px active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#ffb400]/60",
+        "group w-full max-w-xs cursor-pointer flex-nowrap gap-3 rounded-2xl p-3.5 transition-transform duration-150 hover:-translate-y-px active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring/60",
         className,
       )}
       {...props}
     >
-      <ItemMedia className="bg-foreground/[0.05] text-foreground/45 size-9 rounded-xl">
+      <ItemMedia className="bg-fill text-muted-foreground size-9 rounded-xl">
         <FileTextIcon
           className={cn("size-4", generating && "animate-pulse motion-reduce:animate-none")}
         />
       </ItemMedia>
       <ItemContent className="min-w-0 gap-0">
-        <ItemTitle className="block w-full truncate text-[13.5px]">{title}</ItemTitle>
+        <ItemTitle className="block w-full truncate text-[13px]">{title}</ItemTitle>
         {generating ? (
-          <ItemDescription className={cn(mono, "text-foreground/40 flex items-center gap-1")}>
+          <ItemDescription className={cn(mono, "text-muted-foreground flex items-center gap-1")}>
             <span className="shimmer motion-reduce:shimmer-none leading-none">Writing</span>
             {words > 0 && <span className="tabular-nums">{`· ${words} words`}</span>}
           </ItemDescription>
@@ -63,7 +63,7 @@ export function ArtifactCard({
           <ItemDescription
             className={cn(
               mono,
-              "fade-in blur-in-[2px] animate-in text-foreground/40 duration-300 motion-reduce:animate-none",
+              "fade-in blur-in-[2px] animate-in text-muted-foreground duration-300 motion-reduce:animate-none",
             )}
           >
             {meta}
@@ -71,7 +71,7 @@ export function ArtifactCard({
         )}
       </ItemContent>
       <ItemActions>
-        <ArrowUpRightIcon className="text-foreground/35 size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+        <ArrowUpRightIcon className="text-muted-foreground size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
       </ItemActions>
     </Item>
   );

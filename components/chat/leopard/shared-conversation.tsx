@@ -42,24 +42,24 @@ export function SharedConversation({
       {...props}
     >
       <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-3">
-        <LinkIcon className="text-foreground/30 size-3.5 shrink-0" />
+        <LinkIcon className="text-muted-foreground size-3.5 shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13.5px] font-medium">{title}</span>
-          <span className={cn(mono, "text-foreground/30 truncate")}>
+          <span className="truncate text-[13px] font-medium">{title}</span>
+          <span className={cn(mono, "text-muted-foreground truncate")}>
             shared by {sharedBy} · {sharedAt}
           </span>
         </div>
       </div>
 
-      <div className="border-foreground/[0.07] flex flex-col gap-2.5 border-t px-4 py-3.5">
+      <div className="border-hairline flex flex-col gap-2.5 border-t px-4 py-3.5">
         {turns.map((turn) => (
           <div
             key={turn.id}
             className={cn(
               "text-[13px] leading-relaxed",
               turn.role === "user"
-                ? "bg-foreground/[0.05] ms-auto max-w-[85%] rounded-2xl px-3 py-2"
-                : "text-foreground/70",
+                ? "bg-fill ms-auto max-w-[85%] rounded-2xl px-3 py-2"
+                : "text-soft",
             )}
           >
             {turn.text}
@@ -67,8 +67,8 @@ export function SharedConversation({
         ))}
       </div>
 
-      <div className="border-foreground/[0.07] flex items-center gap-2 border-t px-4 py-3">
-        <span className={cn(mono, "text-foreground/30")}>read only</span>
+      <div className="border-hairline flex items-center gap-2 border-t px-4 py-3">
+        <span className={cn(mono, "text-muted-foreground")}>read only</span>
         <Button
           type="button"
           onClick={onContinue}

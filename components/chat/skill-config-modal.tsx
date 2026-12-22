@@ -113,22 +113,22 @@ export function SkillConfigModal({ open, onClose }: Props) {
         showCloseButton={false}
         className={cn(
           "top-[12vh] w-[calc(100vw-2rem)] sm:w-[70vw] max-w-[960px] sm:max-w-[960px] max-h-[85dvh] sm:max-h-[70vh] flex flex-col gap-0 overflow-hidden rounded-2xl p-0 translate-y-0 text-foreground ring-0",
-          "border dark:border-white/10 light:border-black/10",
-          "dark:bg-[linear-gradient(160deg,#151311_0%,#0c0a08_100%)] light:bg-[linear-gradient(160deg,#ffffff_0%,#f6f3eb_100%)]",
-          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.8)]",
+          "border border-border",
+          "bg-popover",
+          "shadow-panel",
         )}
       >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 h-14 border-b dark:border-white/[0.07] light:border-black/[0.07] shrink-0">
+            <div className="flex items-center justify-between px-5 h-14 border-b border-hairline shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="h-7 w-7 rounded-lg flex items-center justify-center dark:bg-[#ffb400]/[0.12] light:bg-[#d49600]/[0.12]">
-                  <Sparkles className="h-3.5 w-3.5 dark:text-[#ffb400] light:text-[#d49600]" />
+                <div className="h-7 w-7 rounded-lg flex items-center justify-center bg-primary/10">
+                  <Sparkles className="h-3.5 w-3.5 text-brand" />
                 </div>
                 <div className="leading-tight">
-                  <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">
+                  <DialogTitle className="text-[13px] font-medium text-foreground">
                     Skills
                   </DialogTitle>
-                  <p className="text-[10px] font-mono dark:text-[#6a6a6a] light:text-[#6b6b6b]">
+                  <p className="text-[10px] font-mono text-muted-foreground">
                     reusable instructions
                   </p>
                 </div>
@@ -143,14 +143,14 @@ export function SkillConfigModal({ open, onClose }: Props) {
             {/* Body */}
             <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
               {error && (
-                <Alert variant="destructive" className="mb-3 dark:bg-red-500/[0.06] light:bg-red-500/[0.05] dark:border-red-500/30 light:border-red-500/30">
+                <Alert variant="destructive" className="mb-3 bg-danger/5 border-danger/25">
                   <AlertDescription className="text-[12px]">{error}</AlertDescription>
                 </Alert>
               )}
               {browseOpen && <SkillRegistryPanel />}
               {builtin.length > 0 && (
                 <section className="mb-4">
-                  <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#6b6b6b]">Built-in</p>
+                  <p className="mb-2 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">Built-in</p>
                   <ul className="flex flex-col gap-2">
                     {builtin.map((s) => (
                       <SkillRow key={s.id} skill={s} onToggle={toggleSkill} onRemove={removeSkill} />
@@ -159,9 +159,9 @@ export function SkillConfigModal({ open, onClose }: Props) {
                 </section>
               )}
               <section>
-                <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#6b6b6b]">Your skills</p>
+                <p className="mb-2 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">Your skills</p>
                 {mine.length === 0 ? (
-                  <p className="rounded-xl border border-dashed px-3.5 py-4 text-[12px] dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#737373] light:text-[#808080]">
+                  <p className="rounded-xl border border-dashed px-3.5 py-4 text-[12px] border-hairline text-muted-foreground">
                     None yet. Add one by typing it, pasting a SKILL.md or loading a file.
                   </p>
                 ) : (
@@ -181,32 +181,32 @@ export function SkillConfigModal({ open, onClose }: Props) {
                     exit={{ opacity: 0, height: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="mt-3 p-4 rounded-xl border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.02]">
+                    <div className="mt-3 p-4 rounded-xl border border-hairline bg-wash">
                       <Input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="skill name"
-                        className="w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]"
+                        className="w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none bg-wash text-foreground border border-border placeholder:text-muted-foreground focus:border-primary/50"
                       />
                       <Textarea
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
                         rows={5}
                         placeholder="Instructions the model should follow…"
-                        className="mt-2 w-full px-3 py-2 rounded-lg text-[12px] font-mono leading-relaxed outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5] resize-none"
+                        className="mt-2 w-full px-3 py-2 rounded-lg text-[12px] font-mono leading-relaxed outline-none bg-wash text-foreground border border-border placeholder:text-muted-foreground focus:border-primary/50 resize-none"
                       />
                       <Button
                         variant="ghost"
                         size="xs"
                         onClick={() => fileRef.current?.click()}
-                        className="mt-2 h-auto gap-1.5 px-0 hover:bg-transparent text-[10px] font-mono uppercase tracking-tight dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-[#ffb400] hover:light:text-[#d49600] transition-colors"
+                        className="mt-2 h-auto gap-1.5 px-0 hover:bg-transparent text-[10px] font-mono uppercase tracking-tight text-muted-foreground hover:text-brand transition-colors"
                       >
                         <Upload className="h-3 w-3" />
                         {filename ? `loaded ${filename}` : "load from file"}
                       </Button>
                       {preview && (
-                        <p data-slot="skill-preview" className="mt-2 text-[11px] dark:text-[#8a8a8a] light:text-[#707070]">
-                          Saves as <span className="font-mono dark:text-[#ffb400] light:text-[#d49600]">/{preview.name}</span>
+                        <p data-slot="skill-preview" className="mt-2 text-[11px] text-muted-foreground">
+                          Saves as <span className="font-mono text-brand">/{preview.name}</span>
                           {" · "}
                           <span className="line-clamp-2 inline">{preview.description}</span>
                         </p>
@@ -220,7 +220,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                             setError(null);
                             resetForm();
                           }}
-                          className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black transition-colors"
+                          className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight text-muted-foreground hover:text-foreground transition-colors"
                         >
                           Cancel
                         </Button>
@@ -230,8 +230,8 @@ export function SkillConfigModal({ open, onClose }: Props) {
                           className={cn(
                             "px-4 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight transition-colors",
                             canSave
-                              ? "dark:bg-[#ffb400] light:bg-[#d49600] dark:text-black light:text-black hover:brightness-110"
-                              : "dark:bg-white/[0.04] light:bg-black/[0.04] dark:text-[#505050] light:text-[#b0b0b0] cursor-not-allowed",
+                              ? "bg-primary text-primary-foreground hover:brightness-110"
+                              : "bg-wash text-muted-foreground cursor-not-allowed",
                           )}
                         >
                           Add skill
@@ -244,8 +244,8 @@ export function SkillConfigModal({ open, onClose }: Props) {
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-between px-5 h-14 border-t dark:border-white/[0.07] light:border-black/[0.07] shrink-0">
-              <p className="text-[10px] font-mono dark:text-[#505050] light:text-[#a0a0a0]">
+            <div className="flex items-center justify-between px-5 h-14 border-t border-hairline shrink-0">
+              <p className="text-[10px] font-mono text-muted-foreground">
                 {skills.filter((s) => s.enabled).length} enabled
               </p>
               <div className="flex items-center gap-2">
@@ -253,14 +253,14 @@ export function SkillConfigModal({ open, onClose }: Props) {
                 variant="ghost"
                 onClick={() => setBrowseOpen((o) => !o)}
                 aria-pressed={browseOpen}
-                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
+                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight text-foreground border border-border hover:border-primary/40 transition-colors"
               >
                 {browseOpen ? "close skills.sh" : "browse skills.sh"}
               </Button>
               <Button
                 variant="ghost"
                 onClick={() => setFormOpen((o) => !o)}
-                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] border dark:border-white/10 light:border-black/10 hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] transition-colors"
+                className="gap-1.5 px-3.5 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight bg-fill text-foreground border border-border hover:border-primary/40 transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {formOpen ? "close form" : "add skill"}
@@ -315,8 +315,8 @@ function SkillRow({
       className={cn(
         "group rounded-xl border transition-colors",
         skill.enabled
-          ? "dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.02]"
-          : "dark:border-white/[0.04] light:border-black/[0.04] dark:bg-black/20 light:bg-black/[0.01]",
+          ? "border-hairline bg-wash"
+          : "border-hairline bg-fill-strong",
       )}
     >
       <div className="flex items-start gap-3 px-3.5 py-3">
@@ -325,30 +325,30 @@ function SkillRow({
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full shrink-0",
-                skill.enabled ? "dark:bg-[#ffb400] light:bg-[#d49600]" : "dark:bg-[#404040] light:bg-[#c0c0c0]",
+                skill.enabled ? "bg-primary" : "bg-muted-foreground/50",
               )}
             />
             <p
               className={cn(
-                "text-[12.5px] truncate",
+                "text-[13px] truncate",
                 skill.enabled
-                  ? "dark:text-[#e5e5e5] light:text-[#262626]"
-                  : "dark:text-[#666666] light:text-[#909090]",
+                  ? "text-foreground"
+                  : "text-muted-foreground",
               )}
             >
               {skill.name}
             </p>
             {skill.overridden && (
-              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-mono uppercase tracking-wide dark:text-[#7ecbff]/[0.9] light:text-[#0070f3] dark:bg-[#7ecbff]/[0.08] light:bg-[#0070f3]/[0.1]">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wide text-info bg-info/10">
                 edited
               </span>
             )}
           </div>
-          <p className="mt-0.5 pl-3.5 text-[10.5px] font-mono truncate dark:text-[#5a5a5a] light:text-[#999999]">
+          <p className="mt-0.5 pl-3.5 text-[11px] font-mono truncate text-muted-foreground">
             /{skillSlug(skill)}
           </p>
           {skill.description && (
-            <p className="mt-1 pl-3.5 text-[11.5px] line-clamp-2 dark:text-[#8a8a8a] light:text-[#707070]">
+            <p className="mt-1 pl-3.5 text-[12px] line-clamp-2 text-muted-foreground">
               {skill.description}
             </p>
           )}
@@ -358,7 +358,7 @@ function SkillRow({
           size="sm"
           onClick={() => (editing ? undefined : setViewing((v) => !v))}
           title={viewing ? "Hide body" : "View body"}
-          className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black"
+          className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-foreground"
         >
           {viewing ? "hide" : "view"}
         </Button>
@@ -367,7 +367,7 @@ function SkillRow({
           size="sm"
           onClick={startEdit}
           title="Edit body"
-          className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+          className="h-7 px-2.5 rounded-md text-[10px] font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-brand"
         >
           edit
         </Button>
@@ -375,7 +375,7 @@ function SkillRow({
           checked={skill.enabled}
           onCheckedChange={() => onToggle(skill.id)}
           aria-label={`${skill.enabled ? "Turn off" : "Turn on"} ${skill.name}`}
-          className="data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.12] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white"
+          className="data-checked:bg-primary data-unchecked:bg-fill-strong"
         />
         {!skill.permanent && (
           <Button
@@ -384,7 +384,7 @@ function SkillRow({
             onClick={() => onRemove(skill.id)}
             aria-label="Remove skill"
             title="Remove"
-            className="rounded-md dark:text-[#5a5a5a] light:text-[#a0a0a0] opacity-0 group-hover:opacity-100 transition-opacity hover:dark:text-red-400 hover:light:text-red-500 hover:dark:bg-red-500/10 hover:light:bg-red-500/10"
+            className="rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity hover:text-danger hover:bg-danger/10"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
@@ -393,7 +393,7 @@ function SkillRow({
 
       {viewing && !editing && (
         <div className="px-3.5 pb-3">
-          <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border px-3 py-2 text-[11px] font-mono leading-relaxed dark:border-white/[0.07] light:border-black/[0.07] dark:bg-black/40 light:bg-black/[0.03] dark:text-[#b5b5b5] light:text-[#4a4a4a]">
+          <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border px-3 py-2 text-[11px] font-mono leading-relaxed border-hairline bg-wash text-soft">
             {skill.body}
           </pre>
         </div>
@@ -405,7 +405,7 @@ function SkillRow({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={10}
-            className="w-full px-3 py-2 rounded-lg text-[11px] font-mono leading-relaxed outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5] resize-y"
+            className="w-full px-3 py-2 rounded-lg text-[11px] font-mono leading-relaxed outline-none bg-wash text-foreground border border-border focus:border-primary/50 resize-y"
           />
           <div className="mt-2 flex items-center justify-end gap-2">
             {skill.overridden && (
@@ -415,7 +415,7 @@ function SkillRow({
                   resetSkillOverride(skill.id);
                   setEditing(false);
                 }}
-                className="mr-auto px-3 h-8 rounded-lg text-[10px] font-mono uppercase tracking-tight dark:text-[#7ecbff] light:text-[#0070f3] hover:dark:bg-[#7ecbff]/[0.08] transition-colors"
+                className="mr-auto px-3 h-8 rounded-lg text-[10px] font-mono uppercase tracking-tight text-info hover:bg-info/10 transition-colors"
               >
                 reset to default
               </Button>
@@ -423,13 +423,13 @@ function SkillRow({
             <Button
               variant="ghost"
               onClick={() => setEditing(false)}
-              className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black transition-colors"
+              className="px-3 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight text-muted-foreground hover:text-foreground transition-colors"
             >
               Cancel
             </Button>
             <Button
               onClick={saveEdit}
-              className="px-4 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight transition-colors dark:bg-[#ffb400] light:bg-[#d49600] dark:text-black light:text-black hover:brightness-110"
+              className="px-4 h-8 rounded-lg text-[11px] font-mono uppercase tracking-tight transition-colors bg-primary text-primary-foreground hover:brightness-110"
             >
               Save
             </Button>

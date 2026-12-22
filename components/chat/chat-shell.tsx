@@ -227,7 +227,7 @@ export function ChatShell() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center dark:bg-black light:bg-white">
+      <div className="flex-1 flex items-center justify-center bg-background">
         <ChatBootLoader />
       </div>
     );
@@ -236,7 +236,7 @@ export function ChatShell() {
   // bare header (no usage/export/share, they need a real chat row).
   if (isDraft) {
     return (
-      <div role="presentation" className="relative flex flex-1 min-h-0 dark:bg-black light:bg-white">
+      <div role="presentation" className="relative flex flex-1 min-h-0 bg-background">
         <SessionExpiryToast />
         <div ref={columnRef} className="flex-1 flex flex-col min-w-0 relative">
           {/* No header bar — floating status, top-right (operator 2026-09-04). */}
@@ -257,18 +257,18 @@ export function ChatShell() {
   }
   if (!chatMeta) {
     return (
-      <div className="flex-1 flex items-center justify-center dark:bg-black light:bg-white">
+      <div className="flex-1 flex items-center justify-center bg-background">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="text-center space-y-2"
         >
-          <p className="dark:text-[#a3a3a3] light:text-[#525252] text-sm">Chat not found or private</p>
-          <p className="dark:text-[#808080] light:text-[#6b6b6b] text-xs px-10">
+          <p className="text-soft text-sm">Chat not found or private</p>
+          <p className="text-muted-foreground text-xs px-10">
             This conversation is either private or has been deleted.
           </p>
           <Button
-            className="mt-6 h-8 text-[11px] font-mono bg-[#ffb400] text-black hover:bg-[#ffb400dd]"
+            className="mt-6 h-8 text-[11px] font-mono bg-primary text-primary-foreground hover:bg-primary/90"
             onClick={() => router.push("/chat")}
           >
             Go back home
@@ -279,12 +279,12 @@ export function ChatShell() {
   }
 
   return (
-    <div role="presentation" className="relative flex flex-1 min-h-0 dark:bg-black light:bg-white">
+    <div role="presentation" className="relative flex flex-1 min-h-0 bg-background">
       <SessionExpiryToast />
       <div ref={columnRef} className="flex-1 flex flex-col min-w-0 relative">
         {/* No header bar — floating pill, top-right (operator 2026-09-04). */}
-        <div className="absolute top-3 right-4 max-md:-top-[42px] max-md:right-3 z-30 flex items-center gap-1 rounded-full border px-2 py-1 dark:border-white/[0.08] dark:bg-black/60 light:border-black/[0.08] light:bg-white/70 backdrop-blur-xl">
-          <span className="max-w-[220px] max-md:max-w-[140px] truncate pl-1.5 pr-1 text-xs font-body dark:text-[#d4d4d4] light:text-[#404040]">
+        <div className="absolute top-3 right-4 max-md:-top-[42px] max-md:right-3 z-30 flex items-center gap-1 rounded-full border px-2 py-1 border-hairline bg-background/70 backdrop-blur-xl">
+          <span className="max-w-[220px] max-md:max-w-[140px] truncate pl-1.5 pr-1 text-xs font-body text-foreground">
             {chatMeta.title}
           </span>
           <ConnectionDot />
@@ -294,7 +294,7 @@ export function ChatShell() {
             variant="ghost"
             size="icon-sm"
             onClick={() => setFindOpen((o) => !o)}
-            className="h-7 w-7 flex items-center justify-center rounded-full text-[#737373] hover:text-[#ffb400] hover:bg-[#ffb400]/[0.06] dark:hover:bg-[#ffb400]/[0.06] aria-expanded:bg-[#ffb400]/[0.06] aria-expanded:text-[#ffb400] transition-colors"
+            className="h-7 w-7 flex items-center justify-center rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 aria-expanded:bg-primary/5 aria-expanded:text-brand transition-colors"
             title="Find in conversation"
             aria-label="Find in conversation"
             aria-expanded={findOpen}
@@ -341,7 +341,7 @@ export function ChatShell() {
         {messages.length > 0 && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 max-md:hidden dark:bg-[linear-gradient(to_bottom,#000_30%,transparent)] light:bg-[linear-gradient(to_bottom,#fff_30%,transparent)]"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 max-md:hidden bg-[linear-gradient(to_bottom,var(--background)_30%,transparent)]"
           />
         )}
         <Messages />

@@ -114,7 +114,7 @@ export function BarChart({
       className={cn(paper, "my-3 w-full max-w-md rounded-2xl p-4", className)}
     >
       {title && (
-        <figcaption className={cn(mono, "mb-3 text-foreground/45")}>
+        <figcaption className={cn(mono, "mb-3 text-muted-foreground")}>
           {title}
         </figcaption>
       )}
@@ -123,13 +123,13 @@ export function BarChart({
           const top = Math.abs(p.value) === max && max > 0;
           return (
             <div key={`${p.label}-${i}`} className="flex items-center gap-3" role="listitem">
-              <span className="w-24 shrink-0 truncate text-[13px] text-foreground/70">
+              <span className="w-24 shrink-0 truncate text-[13px] text-soft">
                 {p.label}
               </span>
               {/* a11y (audit 2026-10-10): the bar is visual-only — announce the
                   value with role=img + a labeled bar. */}
               <div
-                className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-foreground/[0.06]"
+                className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-fill"
                 role="img"
                 aria-label={`${p.label}: ${formatValue(p.value)}`}
               >
@@ -137,7 +137,7 @@ export function BarChart({
                   className={cn(
                     "fade-in animate-in slide-in-from-left-2 fill-mode-both h-full rounded-full duration-500",
                     top
-                      ? "bg-[#ffb400] light:bg-[#d49600]"
+                      ? "bg-primary"
                       : "bg-foreground/25",
                   )}
                   style={{
@@ -150,7 +150,7 @@ export function BarChart({
                 className={cn(
                   mono,
                   "w-16 shrink-0 text-end tabular-nums",
-                  top ? "text-foreground/90" : "text-foreground/55",
+                  top ? "text-foreground" : "text-muted-foreground",
                 )}
                 aria-hidden="true"
               >

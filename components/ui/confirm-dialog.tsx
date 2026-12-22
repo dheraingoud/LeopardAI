@@ -71,17 +71,16 @@ export function ConfirmDialog({
         initialFocus={confirmRef}
         className={cn(
           "w-full max-w-[400px] gap-0 rounded-xl p-5 elev-5 ring-0 sm:max-w-[400px] [&>[data-slot=dialog-close]]:top-3 [&>[data-slot=dialog-close]]:right-3",
-          "dark:bg-[#14110d] dark:text-[#f5f5f5] dark:border dark:border-white/[0.1]",
-          "light:bg-[#f7f1e3] light:text-[#171717] light:border light:border-black/[0.1]",
+          "border border-border bg-popover text-foreground",
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg dark:bg-[#ef4444]/[0.12] light:bg-[#ef4444]/[0.1]">
-            <TriangleAlert className="h-4 w-4 text-[#ef4444]" />
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+            <TriangleAlert className="h-4 w-4 text-danger" />
           </span>
           <div className="min-w-0">
             <DialogTitle className="text-[15px] font-semibold leading-5">{title}</DialogTitle>
-            <DialogDescription className="mt-1 text-[13px] leading-5 dark:text-[#a3a3a3] light:text-[#525252]">
+            <DialogDescription className="mt-1 text-[13px] leading-5 text-soft">
               {description}
             </DialogDescription>
           </div>
@@ -93,8 +92,8 @@ export function ConfirmDialog({
             onClick={onCancel}
             className={cn(
               "h-8 rounded-lg px-3.5 text-[12px] font-medium transition-colors",
-              "dark:bg-white/[0.06] dark:text-[#e5e5e5] hover:dark:bg-white/[0.1]",
-              "light:bg-black/[0.05] light:text-[#262626] hover:light:bg-black/[0.08]",
+              "bg-fill text-foreground hover:bg-fill-strong",
+              "bg-fill text-foreground hover:bg-fill",
             )}
           >
             {cancelLabel}
@@ -106,7 +105,7 @@ export function ConfirmDialog({
             disabled={busy}
             className={cn(
               "h-8 rounded-lg px-3.5 text-[12px] font-semibold transition-colors",
-              "bg-[#ef4444] text-white hover:bg-[#dc2626] dark:bg-[#ef4444] dark:hover:bg-[#dc2626]",
+              "bg-destructive text-destructive-foreground hover:bg-destructive/90",
             )}
           >
             {busy ? "Working…" : confirmLabel}

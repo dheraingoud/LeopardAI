@@ -57,7 +57,7 @@ export function ReadAloudButton({
         ghostButton,
         "size-7",
         speaking &&
-          "dark:bg-[#ffb400]/[0.12] light:bg-[#ffb400]/[0.16] dark:text-[#ffb400] light:text-[#d49600]",
+          "bg-primary/10 text-brand",
         className,
       )}
     >

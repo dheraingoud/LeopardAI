@@ -23,22 +23,22 @@ export default function SharedChatPage() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between px-4 py-2.5 bg-[#ffb40008] border-b border-[#ffb40010] shrink-0"
+        className="flex items-center justify-between px-4 py-2.5 bg-primary/5 border-b border-primary/5 shrink-0"
       >
         <div className="flex items-center gap-2">
-          <ExternalLink className="h-3.5 w-3.5 text-[#ffb400]" />
-          <span className="text-xs font-mono dark:text-[#a3a3a3] light:text-[#525252]">
-            Shared via <span className="text-[#ffb400] font-signature text-base">Leopard</span>
+          <ExternalLink className="h-3.5 w-3.5 text-brand" />
+          <span className="text-xs font-mono text-soft">
+            Shared via <span className="text-brand font-signature text-base">Leopard</span>
           </span>
         </div>
         <Link href="/sign-up">
-          <Button size="sm" className="bg-[#ffb400] text-black hover:bg-[#e6a300] font-mono text-xs h-7 px-3">
+          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 font-mono text-xs h-7 px-3">
             Try Leopard <ArrowRight className="h-3 w-3 ml-1" />
           </Button>
         </Link>
       </motion.div>
 
-      <div className="px-4 py-3 border-b dark:border-white/[0.03] light:border-black/[0.04] shrink-0">
+      <div className="px-4 py-3 border-b border-hairline shrink-0">
         <SharedConversation
           title={chat?.title || "Shared Conversation"}
           sharedBy="Leopard user"
@@ -53,22 +53,22 @@ export default function SharedChatPage() {
         <SharedThread messages={messages} />
       ) : chat === null ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm font-mono dark:text-[#757575] light:text-[#737373]">This shared chat is not available</p>
+          <p className="text-sm font-mono text-muted-foreground">This shared chat is not available</p>
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
           <div className="space-y-3">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-16 w-[min(500px,86vw)] rounded-xl dark:bg-white/[0.02] light:bg-black/[0.015] animate-pulse" />
+              <div key={i} className="h-16 w-[min(500px,86vw)] rounded-xl bg-wash animate-pulse" />
             ))}
           </div>
         </div>
       )}
 
-      <div className="border-t dark:border-white/[0.03] light:border-black/[0.04] p-4 text-center shrink-0">
-        <p className="text-xs font-mono dark:text-[#757575] light:text-[#737373] mb-3">Start your own conversations with Leopard</p>
+      <div className="border-t border-hairline p-4 text-center shrink-0">
+        <p className="text-xs font-mono text-muted-foreground mb-3">Start your own conversations with Leopard</p>
         <Link href="/sign-up">
-          <Button className="bg-[#ffb400] text-black hover:bg-[#e6a300] font-mono text-sm">
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-mono text-sm">
             Get Started <ArrowRight className="h-4 w-4 ml-1.5" />
           </Button>
         </Link>

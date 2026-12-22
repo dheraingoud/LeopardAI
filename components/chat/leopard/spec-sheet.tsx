@@ -62,18 +62,18 @@ export function SpecSheet({
         className,
       )}
     >
-      {title && <span className="text-[13.5px] font-medium">{title}</span>}
+      {title && <span className="text-[13px] font-medium">{title}</span>}
       <div className="flex flex-col">
         {fields.map((f, i) => (
           <div
             key={`${f.label}-${i}`}
             role="listitem"
-            className="border-foreground/[0.06] flex items-baseline gap-3 border-t py-1.5 first:border-t-0 first:pt-0"
+            className="border-hairline flex items-baseline gap-3 border-t py-1.5 first:border-t-0 first:pt-0"
           >
-            <span className={cn(mono, "w-24 shrink-0 text-foreground/35")}>
+            <span className={cn(mono, "w-24 shrink-0 text-muted-foreground")}>
               {f.label}
             </span>
-            <span className="min-w-0 flex-1 text-end text-[13px] tabular-nums text-foreground/75">
+            <span className="min-w-0 flex-1 text-end text-[13px] tabular-nums text-soft">
               {f.value}
             </span>
           </div>

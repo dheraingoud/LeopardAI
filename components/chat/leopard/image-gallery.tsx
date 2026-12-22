@@ -190,7 +190,7 @@ export function ImageGallery({
           }}
         >
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" />
+            <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-scrim backdrop-blur-sm" />
             <DialogPrimitive.Popup
               className={cn(
                 "fixed inset-0 z-50 flex items-center justify-center p-4",
@@ -234,7 +234,7 @@ export function ImageGallery({
                   </Button>
                   <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
                     {activeImage.caption ? (
-                      <p className="text-foreground/75 truncate">
+                      <p className="text-soft truncate">
                         {activeImage.caption}
                       </p>
                     ) : null}
@@ -244,7 +244,7 @@ export function ImageGallery({
                           href={sourceHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-muted-foreground hover:text-foreground/80 flex min-w-0 items-center gap-1 truncate transition-colors"
+                          className="text-muted-foreground hover:text-soft flex min-w-0 items-center gap-1 truncate transition-colors"
                         >
                           <span className="truncate">
                             {activeImage.source.label}

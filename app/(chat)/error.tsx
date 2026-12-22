@@ -23,7 +23,7 @@ export default function ChatError({
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
       <p className="text-lg font-medium">Something broke while rendering this chat.</p>
-      <p className="max-w-md text-sm dark:text-[#a3a3a3] light:text-[#525252]">
+      <p className="max-w-md text-sm text-soft">
         Your conversations are safe — this is a display error, not lost data.
         Try reloading the view.
       </p>
@@ -31,13 +31,13 @@ export default function ChatError({
         <Button
           type="button"
           onClick={reset}
-          className="h-auto rounded-lg bg-[#ffb400] px-4 py-2 text-sm font-medium text-black hover:bg-[#ffb400]/90"
+          className="h-auto rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           Try again
         </Button>
         <a
           href="/chat"
-          className="rounded-lg border border-foreground/[0.12] px-4 py-2 text-sm hover:bg-foreground/[0.05]"
+          className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-fill"
         >
           New chat
         </a>

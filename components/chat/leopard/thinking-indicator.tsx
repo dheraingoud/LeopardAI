@@ -21,7 +21,7 @@ export function ThinkingIndicator({
       role="status"
       aria-live="polite"
       className={cn(
-        "text-foreground/70 flex items-center gap-2.5 text-[15px] leading-[1.7]",
+        "text-soft flex items-center gap-2.5 text-[15px] leading-[1.7]",
         className,
       )}
 
@@ -29,7 +29,7 @@ export function ThinkingIndicator({
     >
       {/* Glimmer sweep IS the live signal (operator 2026-10-09: "Working"
           gets the conic amber sweep instead of the shimmer/dots). */}
-      <span aria-hidden className="working-dot relative inline-flex size-2 shrink-0 rounded-full bg-amber-500" />
+      <span aria-hidden className="working-dot relative inline-flex size-2 shrink-0 rounded-full bg-warning" />
       <span
         key={label}
         data-text={label}
@@ -38,7 +38,7 @@ export function ThinkingIndicator({
         {label}
       </span>
       {elapsed !== undefined && (
-        <span className={cn(mono, "text-foreground/30 shrink-0 tabular-nums")}>
+        <span className={cn(mono, "text-muted-foreground shrink-0 tabular-nums")}>
           {elapsed}
         </span>
       )}

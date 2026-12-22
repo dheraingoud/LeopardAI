@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { floating, ghostButton, mono } from "./surfaces";
 
 const item =
-  "items-baseline gap-2 rounded-xl px-2.5 py-1.5 focus:dark:bg-white/[0.05] focus:light:bg-black/[0.04]";
+  "items-baseline gap-2 rounded-xl px-2.5 py-1.5 focus:bg-fill";
 
 export interface RegenerateOption {
   id: string;
@@ -54,7 +54,7 @@ export function RegenerateMenu({
             className={cn(
               ghostButton,
               "size-7",
-              open && "dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-white light:text-black",
+              open && "bg-fill text-foreground",
               className,
             )}
           />
@@ -74,17 +74,17 @@ export function RegenerateMenu({
           }}
           className={item}
         >
-          <span className="min-w-0 flex-1 truncate text-[13px] dark:text-[#e5e5e5] light:text-[#262626]">
+          <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">
             Retry
           </span>
-          <span className={cn(mono, "shrink-0 dark:text-[#ffb400] light:text-[#d49600]")}>
+          <span className={cn(mono, "shrink-0 text-brand")}>
             same model
           </span>
         </DropdownMenuItem>
-        <DropdownMenuSeparator className="mx-2 my-1 dark:bg-white/[0.07] light:bg-black/[0.07]" />
+        <DropdownMenuSeparator className="mx-2 my-1 bg-fill" />
         {options.map((option) => (
           <DropdownMenuItem key={option.id} onClick={() => onPick?.(option.id)} className={item}>
-            <span className="min-w-0 flex-1 truncate text-[13px] dark:text-[#cfcfcf] light:text-[#404040]">
+            <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">
               {option.label}
             </span>
             <span
@@ -92,8 +92,8 @@ export function RegenerateMenu({
                 mono,
                 "shrink-0",
                 option.id === currentId
-                  ? "dark:text-[#ffb400] light:text-[#d49600]"
-                  : "dark:text-[#505050] light:text-[#6b6b6b]",
+                  ? "text-brand"
+                  : "text-muted-foreground",
               )}
             >
               {option.id === currentId ? "current" : option.detail}

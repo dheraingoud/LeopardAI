@@ -42,22 +42,22 @@ export function CostMeter({
         <span className="text-2xl font-medium tracking-tight tabular-nums">
           {runCost}
         </span>
-        <span className={cn(mono, "text-foreground/30")}>this run</span>
-        <span className={cn(mono, "text-foreground/35 ms-auto tabular-nums")}>
+        <span className={cn(mono, "text-muted-foreground")}>this run</span>
+        <span className={cn(mono, "text-muted-foreground ms-auto tabular-nums")}>
           {sessionCost} session
         </span>
       </div>
 
-      <div className="bg-foreground/[0.06] flex h-1.5 w-full overflow-hidden rounded-full">
+      <div className="bg-fill flex h-1.5 w-full overflow-hidden rounded-full">
         {lines.map((line, i) => (
           <span
             key={line.model}
             className={cn(
               "h-full transition-[width] duration-500 motion-reduce:transition-none",
               i === 0
-                ? "dark:bg-[#ffb400] light:bg-[#d49600]"
+                ? "bg-primary"
                 : i === 1
-                  ? "dark:bg-[#ffb400]/55 light:bg-[#d49600]/55"
+                  ? "bg-primary/60"
                   : "bg-foreground/25",
             )}
             style={{ width: `${pct(line.share, 1)}%` }}
@@ -68,17 +68,17 @@ export function CostMeter({
       <div className="flex flex-col gap-1.5">
         {lines.map((line) => (
           <div key={line.model} className="flex items-baseline gap-2">
-            <span className="text-foreground/75 min-w-0 flex-1 truncate text-[13px]">
+            <span className="text-soft min-w-0 flex-1 truncate text-[13px]">
               {line.model}
             </span>
             <span
-              className={cn(mono, "text-foreground/25 shrink-0 tabular-nums")}
+              className={cn(mono, "text-muted-foreground shrink-0 tabular-nums")}
             >
               {(line.inputTokens / 1000).toFixed(1)}k in ·{" "}
               {(line.outputTokens / 1000).toFixed(1)}k out
             </span>
             <span
-              className={cn(mono, "text-foreground/55 shrink-0 tabular-nums")}
+              className={cn(mono, "text-muted-foreground shrink-0 tabular-nums")}
             >
               {line.cost}
             </span>

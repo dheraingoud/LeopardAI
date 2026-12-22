@@ -115,7 +115,7 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
                 decide(true, choice);
               }}
               onSkip={() => decide(false)}
-              className="dark:bg-[#0c0c0c]/90 light:bg-white/90 backdrop-blur-xl shadow-[0_8px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              className="bg-background/90 backdrop-blur-xl shadow-float"
             />
           ) : (
             <ApprovalCard
@@ -123,7 +123,7 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
               preview={target || undefined}
               onAllow={() => decide(true)}
               onDeny={() => decide(false)}
-              className="dark:bg-[#0c0c0c]/90 light:bg-white/90 backdrop-blur-xl shadow-[0_8px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              className="bg-background/90 backdrop-blur-xl shadow-float"
             />
           )}
         </motion.div>

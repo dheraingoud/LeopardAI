@@ -41,7 +41,7 @@ export function EditMessage({
       data-slot="edit-message"
       className={cn(
         paper,
-        "flex w-full flex-col gap-3 rounded-[20px] p-3.5",
+        "flex w-full flex-col gap-3 rounded-2xl p-3.5",
         className,
       )}
     >
@@ -61,12 +61,12 @@ export function EditMessage({
         aria-label="Edit your message"
         className={cn(
           field,
-          "resize-none rounded-xl px-3 py-2.5 text-[13.5px] leading-relaxed outline-none dark:text-[#e5e5e5] light:text-[#262626] focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+          "resize-none rounded-xl px-3 py-2.5 text-[13px] leading-relaxed outline-none text-foreground focus-visible:ring-1 focus-visible:ring-ring/40",
         )}
       />
 
       {discardedReplies > 0 && (
-        <div className="flex items-center gap-2 dark:text-[#ffb400] light:text-[#d49600]">
+        <div className="flex items-center gap-2 text-brand">
           <AlertTriangleIcon className="size-3.5 shrink-0" />
           <span className={cn(mono, "tabular-nums")}>
             resending discards {discardedReplies}{" "}
@@ -79,12 +79,12 @@ export function EditMessage({
           invisible — no discoverability without reading source. "unsaved
           changes" fires only after the draft actually diverges. */}
       <div className="flex items-center justify-between gap-2 px-1 -mt-1">
-        <span className={cn(mono, "text-foreground/35 flex items-center gap-1.5 text-[10px]")}>
+        <span className={cn(mono, "text-muted-foreground flex items-center gap-1.5 text-[10px]")}>
           <Kbd>⌘/Ctrl↵</Kbd> save
           <Kbd>Esc</Kbd> cancel
         </span>
         {originalValue !== undefined && value !== originalValue && (
-          <span className={cn(mono, "dark:text-[#ffb400]/80 light:text-[#d49600]/90 text-[10px]")}>
+          <span className={cn(mono, "text-brand text-[10px]")}>
             unsaved changes
           </span>
         )}
@@ -98,7 +98,7 @@ export function EditMessage({
             onChange={(event) => onModelChange?.(event.target.value)}
             className={cn(
               mono,
-              "mr-auto h-8 cursor-pointer rounded-full border border-foreground/[0.08] bg-transparent px-2.5 text-[11px] dark:text-[#a3a3a3] light:text-[#525252] outline-none transition-colors hover:border-foreground/20 focus-visible:border-[#ffb400]/50 [&>option]:bg-background",
+              "mr-auto h-8 cursor-pointer rounded-full border border-hairline bg-transparent px-2.5 text-[11px] text-soft outline-none transition-colors hover:border-foreground/20 focus-visible:border-primary/50 [&>option]:bg-background",
             )}
           >
             {models.map((m) => (
@@ -112,7 +112,7 @@ export function EditMessage({
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="h-8 rounded-full px-3.5 text-xs font-medium dark:text-[#a3a3a3] light:text-[#525252] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black active:scale-[0.96]"
+          className="h-8 rounded-full px-3.5 text-xs font-medium text-soft transition-[background-color,color,scale] duration-150 hover:bg-fill hover:text-foreground active:scale-[0.96]"
         >
           Cancel
         </Button>

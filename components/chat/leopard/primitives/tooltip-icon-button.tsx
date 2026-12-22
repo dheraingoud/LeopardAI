@@ -23,7 +23,7 @@ export const TooltipIconButton = forwardRef<HTMLButtonElement, TooltipIconButton
                 ref={ref}
                 aria-label={rest["aria-label"] ?? tooltip}
                 className={cn(
-                  "flex items-center justify-center rounded-lg text-[#737373] transition-colors hover:bg-[#ffb400]/[0.06] hover:text-[#ffb400]",
+                  "flex items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/5 hover:text-brand",
                   className,
                 )}
                 {...rest}

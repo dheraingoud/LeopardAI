@@ -66,7 +66,7 @@ export function MessageActions({
         className={cn(
           buttonClassName,
           "grid place-items-center",
-          copied && "text-emerald-500",
+          copied && "text-success",
         )}
       >
         <CopyIcon
@@ -94,7 +94,7 @@ export function MessageActions({
         className={cn(
           buttonClassName,
           reaction === "up" &&
-            "dark:bg-[#ffb400]/[0.12] light:bg-[#ffb400]/[0.16] dark:text-[#ffb400] light:text-[#d49600]",
+            "bg-primary/10 text-brand",
         )}
       >
         <ThumbsUpIcon className="size-3.5" />
@@ -109,7 +109,7 @@ export function MessageActions({
         className={cn(
           buttonClassName,
           reaction === "down" &&
-            "dark:bg-[#ffb400]/[0.12] light:bg-[#ffb400]/[0.16] dark:text-[#ffb400] light:text-[#d49600]",
+            "bg-primary/10 text-brand",
         )}
       >
         <ThumbsDownIcon className="size-3.5" />

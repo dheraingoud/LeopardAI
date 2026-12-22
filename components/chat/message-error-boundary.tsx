@@ -26,7 +26,7 @@ export class MessageRenderBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50">
+        <div className="my-2 inline-flex items-center gap-2 rounded-lg border border-hairline bg-wash px-3 py-1.5 text-[12px] text-muted-foreground">
           <span className="font-mono text-[10px] uppercase tracking-wide">
             render error
           </span>

@@ -13,7 +13,7 @@ export function MessageDraft({ channel, to, subject, body }: Extract<WidgetSpec,
   const text = subject ? `Subject: ${subject}\n\n${body}` : body;
   return (
     <div data-slot="message-draft" className={cn(paper, "my-2 overflow-hidden rounded-xl")}>
-      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-2 dark:border-white/[0.06]">
+      <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2">
         <span className={cn(mono, "text-muted-foreground")}>{channel === "email" ? "Email draft" : "Message draft"}</span>
         <Button
           type="button"
@@ -27,7 +27,7 @@ export function MessageDraft({ channel, to, subject, body }: Extract<WidgetSpec,
         </Button>
       </div>
       {to || subject ? (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-black/[0.06] px-4 py-2 text-xs dark:border-white/[0.06]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-hairline px-4 py-2 text-xs">
           {to ? (
             <>
               <dt className="text-muted-foreground">To</dt>

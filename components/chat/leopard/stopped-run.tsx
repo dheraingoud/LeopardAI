@@ -36,10 +36,10 @@ export function StoppedRun({
         className={cn(
           field,
           mono,
-          "h-auto gap-1.5 rounded-full px-2.5 py-1 font-normal dark:text-[#a3a3a3] light:text-[#6b6b6b] [&>svg]:size-2.5!",
+          "h-auto gap-1.5 rounded-full px-2.5 py-1 font-normal text-soft [&>svg]:size-2.5!",
         )}
       >
-        <SquareIcon className="fill-current dark:text-[#ffb400] light:text-[#d49600]" />
+        <SquareIcon className="fill-current text-brand" />
         {reason}
       </Badge>
       {onContinue && (
@@ -48,7 +48,7 @@ export function StoppedRun({
           variant="ghost"
           size="sm"
           onClick={onContinue}
-          className="flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium dark:text-[#a3a3a3] light:text-[#6b6b6b] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] motion-reduce:transition-none"
+          className="flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-soft transition-[background-color,color,scale] duration-150 hover:bg-fill hover:text-foreground active:scale-[0.96] motion-reduce:transition-none"
         >
           Continue
           <ArrowRightIcon className="size-3" />
@@ -60,7 +60,7 @@ export function StoppedRun({
           variant="ghost"
           size="sm"
           onClick={onDiscard}
-          className="flex h-7 items-center rounded-full px-2.5 text-xs font-medium dark:text-[#737373] light:text-[#6b6b6b] transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] motion-reduce:transition-none"
+          className="flex h-7 items-center rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-[background-color,color,scale] duration-150 hover:bg-fill hover:text-foreground active:scale-[0.96] motion-reduce:transition-none"
         >
           Dismiss
         </Button>

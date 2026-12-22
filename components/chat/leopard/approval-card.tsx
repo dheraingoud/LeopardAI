@@ -60,18 +60,18 @@ export function ApprovalCard({
       }}
       className={cn(
         paper,
-        "gap-3.5 rounded-2xl p-4 focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+        "gap-3.5 rounded-2xl p-4 focus-visible:ring-1 focus-visible:ring-ring/40",
         className,
       )}
       {...props}
     >
-      <ItemMedia className="size-9 rounded-xl bg-[#ffb400]/10 light:bg-[#d49600]/10">
-        <ShieldAlertIcon className="size-4 dark:text-[#ffb400] light:text-[#d49600]" />
+      <ItemMedia className="size-9 rounded-xl bg-primary/10">
+        <ShieldAlertIcon className="size-4 text-brand" />
       </ItemMedia>
       <ItemContent className="min-w-0 gap-0">
-        <ItemTitle className="text-[13.5px]">{titleFor(toolName)}</ItemTitle>
-        <ItemDescription className="text-foreground/45 text-xs">
-          <span className="font-medium dark:text-[#ffb400] light:text-[#8a6100]">{toolMeta(toolName).active}</span>
+        <ItemTitle className="text-[13px]">{titleFor(toolName)}</ItemTitle>
+        <ItemDescription className="text-muted-foreground text-xs">
+          <span className="font-medium text-brand">{toolMeta(toolName).active}</span>
           {" "}needs your OK. The reply waits until you decide.
         </ItemDescription>
       </ItemContent>
@@ -79,7 +79,7 @@ export function ApprovalCard({
         <div
           className={cn(
             field,
-            "text-foreground/70 basis-full rounded-xl px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap max-h-40 overflow-y-auto",
+            "text-soft basis-full rounded-xl px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap max-h-40 overflow-y-auto",
           )}
         >
           {preview}
@@ -89,7 +89,7 @@ export function ApprovalCard({
         <Button
           variant="ghost"
           onClick={onDeny}
-          className="h-8 rounded-full px-3.5 text-xs text-red-400 hover:bg-red-500/10 dark:hover:bg-red-500/10 hover:text-red-400 light:text-red-600"
+          className="h-8 rounded-full px-3.5 text-xs text-danger hover:bg-danger/10 hover:text-danger"
         >
           Deny
         </Button>

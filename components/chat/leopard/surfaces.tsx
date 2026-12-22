@@ -3,31 +3,25 @@
 // the whole kit. recipes mapped to leopard's amber/solid
 // tokens.
 
-// Glass card — diagonal wash + hairline + inset top highlight + blur.
-export const paper =
-  "border dark:border-white/[0.08] light:border-black/[0.08] " +
-  "dark:bg-[linear-gradient(160deg,rgba(255,255,255,0.045)_0%,rgba(255,255,255,0.02)_100%)] " +
-  "light:bg-[linear-gradient(160deg,rgba(255,255,255,0.85)_0%,rgba(246,243,235,0.75)_100%)] " +
-  "dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] light:shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] " +
-  "backdrop-blur-md";
+export const paper = "border border-hairline bg-card";
 
-export const floating = paper;
+export const floating = "border border-border bg-popover shadow-float";
 
-export const field = "dark:bg-white/[0.04] light:bg-black/[0.035]";
+export const field = "bg-wash";
 
 export const fieldInteractive =
-  "dark:bg-white/[0.04] light:bg-black/[0.035] transition-colors hover:dark:bg-white/[0.07] hover:light:bg-black/[0.055]";
+  "bg-wash transition-colors hover:bg-fill";
 
 export const pressable =
   "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] motion-reduce:transition-none";
 
 export const ghostButton =
-  "flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#6b6b6b] outline-none transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] focus-visible:ring-1 focus-visible:ring-[#ffb400]/40 motion-reduce:transition-none";
+  "flex items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,scale] duration-150 hover:bg-fill hover:text-foreground active:scale-[0.96] focus-visible:ring-1 focus-visible:ring-ring/40 motion-reduce:transition-none";
 
 // The ONE solid-amber action (Allow once / selected suggestion) — matches the
 // send-button tint (255,180,0).
 export const inkButton =
-  "bg-[#ffb400] light:bg-[#d49600] text-black transition-[filter,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-110 active:scale-[0.96] motion-reduce:transition-none";
+  "bg-primary text-primary-foreground transition-[filter,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:brightness-110 active:scale-[0.96] motion-reduce:transition-none";
 
 export const iconSwap =
   "[grid-area:1/1] transition-[opacity,scale,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
@@ -37,7 +31,7 @@ export const iconSwapIn = "scale-100 opacity-100 blur-none";
 export const iconSwapOut = "scale-[0.25] opacity-0 blur-[4px]";
 
 // Live/active accent — upstream blue remapped to leopard amber.
-export const live = "dark:text-[#ffb400] light:text-[#d49600]";
+export const live = "text-brand";
 
 export const mono = "font-mono text-[11px] tracking-tight";
 

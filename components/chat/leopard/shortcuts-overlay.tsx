@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
-import { mono, paper } from "./surfaces";
+import { floating, mono } from "./surfaces";
 
 // Keyboard shortcuts reference — "?" (or Cmd/Ctrl+.) opens it. Rows mirror the
 // live bindings: chat-shell (find/copy), command-palette-host (palette),
@@ -61,13 +61,13 @@ export function ShortcutsOverlay() {
         aria-label="Keyboard shortcuts"
         showCloseButton={false}
         className={cn(
-          paper,
+          floating,
           "flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-sm flex-col gap-0 overflow-hidden rounded-2xl p-0 ring-0 sm:max-w-sm",
-          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
+          "shadow-panel",
         )}
       >
-        <div className="flex h-12 items-center justify-between border-b px-4 dark:border-white/[0.07] light:border-black/[0.07]">
-          <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">
+        <div className="flex h-12 items-center justify-between border-b px-4 border-hairline">
+          <DialogTitle className="text-[13px] font-medium text-foreground">
             Keyboard shortcuts
           </DialogTitle>
           <DialogClose
@@ -76,7 +76,7 @@ export function ShortcutsOverlay() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="dark:text-[#737373] light:text-[#6b6b6b] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40"
               />
             }
           >
@@ -89,13 +89,13 @@ export function ShortcutsOverlay() {
               key={r.keys}
               className="flex items-center justify-between rounded-lg px-2.5 py-2"
             >
-              <span className="text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">
+              <span className="text-[13px] text-soft">
                 {r.action}
               </span>
               <Kbd
                 className={cn(
                   mono,
-                  "h-auto rounded-md border px-1.5 py-0.5 text-[10.5px] dark:border-white/[0.1] light:border-black/[0.1] dark:bg-white/[0.04] light:bg-black/[0.04] dark:text-[#d4d4d4] light:text-[#404040]",
+                  "h-auto rounded-md border px-1.5 py-0.5 text-[11px] border-border bg-wash text-foreground",
                 )}
               >
                 {r.keys}

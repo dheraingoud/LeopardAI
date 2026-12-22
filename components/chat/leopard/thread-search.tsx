@@ -89,20 +89,20 @@ export function ThreadSearch({
       className={cn(
         "flex flex-col gap-0.5 rounded-xl px-2 py-1 text-start transition-colors",
         thread.id === activeId
-          ? "bg-foreground/[0.05]"
-          : "hover:bg-foreground/[0.03]",
+          ? "bg-fill"
+          : "hover:bg-wash",
       )}
     >
       <span className="flex items-center gap-1.5">
         {thread.pinned && (
-          <PinIcon className="text-foreground/30 size-2.5 shrink-0" />
+          <PinIcon className="text-muted-foreground size-2.5 shrink-0" />
         )}
         <span className="min-w-0 flex-1 truncate text-[13px]">
           {thread.title}
         </span>
       </span>
       {thread.preview && (
-        <span className="text-foreground/35 truncate text-xs">
+        <span className="text-muted-foreground truncate text-xs">
           {thread.preview}
         </span>
       )}
@@ -126,7 +126,7 @@ export function ThreadSearch({
           "h-auto gap-2 rounded-xl border-0 px-2.5 py-1.5",
         )}
       >
-        <SearchIcon className="text-foreground/30 size-3.5 shrink-0" />
+        <SearchIcon className="text-muted-foreground size-3.5 shrink-0" />
         <InputGroupInput
           // The sidebar's own field unmounts the moment the query goes
           // non-empty (this panel takes over) — without autoFocus the first
@@ -138,13 +138,13 @@ export function ThreadSearch({
           onKeyDown={onKeyDown}
           placeholder="Search chats"
           aria-label="Search chats"
-          className="text-foreground/85 placeholder:text-foreground/30 h-auto px-0 py-0 text-[13px] md:text-[13px]"
+          className="text-foreground placeholder:text-muted-foreground h-auto px-0 py-0 text-[13px] md:text-[13px]"
         />
       </InputGroup>
 
       {pinned.length > 0 && (
         <div className="flex flex-col">
-          <span className={cn(mono, "text-foreground/35 light:text-foreground/60 px-2 pb-1")}>
+          <span className={cn(mono, "text-muted-foreground px-2 pb-1")}>
             Pinned
           </span>
           {pinned.map(row)}
@@ -154,7 +154,7 @@ export function ThreadSearch({
       {groups.map((group) => (
         <div key={group} className="flex flex-col">
           {group && (
-            <span className={cn(mono, "text-foreground/35 light:text-foreground/60 px-2 pb-1")}>
+            <span className={cn(mono, "text-muted-foreground px-2 pb-1")}>
               {group}
             </span>
           )}
@@ -165,7 +165,7 @@ export function ThreadSearch({
       ))}
 
       {matches.length === 0 && (
-        <span className="text-foreground/50 px-2 py-4 text-center text-xs">
+        <span className="text-muted-foreground px-2 py-4 text-center text-xs">
           No chats match “{query}”
         </span>
       )}

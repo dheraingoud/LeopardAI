@@ -50,7 +50,7 @@ export function createDirectiveText(
               data-directive-type={seg.type}
               data-directive-id={seg.id}
               aria-label={`${seg.type}: ${seg.label}`}
-              className="mx-0.5 inline-flex items-baseline gap-1 rounded-md px-1.5 py-0.5 align-baseline text-[13px] leading-none dark:bg-[#ffb400]/[0.09] light:bg-[#d49600]/[0.1] dark:text-[#ffb400] light:text-[#8a6500] [&_svg]:size-3 [&_svg]:self-center"
+              className="mx-0.5 inline-flex items-baseline gap-1 rounded-md px-1.5 py-0.5 align-baseline text-[13px] leading-none bg-primary/10 text-brand [&_svg]:size-3 [&_svg]:self-center"
             >
               {Icon && <Icon />}
               {seg.label}

@@ -18,15 +18,13 @@ import { mono } from "./surfaces";
 // expands to per-message rows. Honest math only — tool/schema costs are opaque
 // client-side, so they're not fabricated.
 
-// Segment tints from DESIGN.md: mute gray / violet / highlight-pink / cyan /
-// hairline-strong — the brand's full accent scale, not ad-hoc tailwind picks.
 const TINT = {
-  system: "bg-[#888888]",
-  context: "bg-[#ffb400]",
-  history: "bg-[#7928ca]",
-  attach: "bg-[#ff0080]",
-  composer: "bg-[#50e3c2]",
-  output: "bg-[#a1a1a1]",
+  system: "bg-muted-foreground",
+  context: "bg-primary",
+  history: "bg-chart-2",
+  attach: "bg-info",
+  composer: "bg-success",
+  output: "bg-soft",
 };
 
 const SYSTEM_RESERVE = 1000;
@@ -144,21 +142,21 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
             surface-less so the two don't double up (2026-08-31). */}
         <div data-slot="context-breakdown" className="flex w-full flex-col gap-3 px-2 py-1.5">
           <div className="flex items-baseline justify-between">
-            <span className="text-[13.5px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">Context</span>
+            <span className="text-[13px] font-medium text-foreground">Context</span>
             <span
               className={cn(
                 mono,
                 "tabular-nums",
                 pressure > 0.85
-                  ? "dark:text-[#ffb400] light:text-[#d49600]"
-                  : "dark:text-[#808080] light:text-[#6b6b6b]",
+                  ? "text-brand"
+                  : "text-muted-foreground",
               )}
             >
               {known ? `${fmt(dynamicUsed)} / ${fmt(limit)}` : "window unknown"}
             </span>
           </div>
 
-          <div className="flex h-2 w-full overflow-hidden rounded-full dark:bg-white/[0.05] light:bg-black/[0.06]">
+          <div className="flex h-2 w-full overflow-hidden rounded-full bg-fill">
             {segments.map((s) => (
               <span
                 key={s.key}
@@ -170,7 +168,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
           </div>
 
           {(nearLimit || overshoot) && (
-            <div className="rounded-lg border border-red-500/20 bg-red-500/[0.06] px-2.5 py-1.5 font-mono text-[10px] leading-[1.5] dark:text-red-300 light:text-red-600">
+            <div className="rounded-lg border border-danger/20 bg-danger/5 px-2.5 py-1.5 font-mono text-[10px] leading-[1.5] text-danger">
               {overshoot
                 ? "Over budget — trim history or attachments before sending."
                 : "Near the context limit — older messages may be dropped on the next send."}
@@ -193,7 +191,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
                 value={fmt(historyTokens)}
                 right={
                   <ChevronRight
-                    className={cn("size-3 dark:text-[#808080] light:text-[#6b6b6b] transition-transform", expanded && "rotate-90")}
+                    className={cn("size-3 text-muted-foreground transition-transform", expanded && "rotate-90")}
                   />
                 }
               />
@@ -212,7 +210,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
                       <HistoryRow key={r.id} row={r} />
                     ))}
                     {rows.length > 20 && (
-                      <p className={cn(mono, "px-1 pt-1 dark:text-[#505050] light:text-[#737373]")}>
+                      <p className={cn(mono, "px-1 pt-1 text-muted-foreground")}>
                         showing last 12 of {rows.length}
                       </p>
                     )}
@@ -223,14 +221,14 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
             <LegendRow tint={TINT.attach} label={`attachments · ${attachments.length}`} value={fmt(attachTokens)} />
             <LegendRow tint={TINT.composer} label="composer (typing)" value={fmt(composerTokens)} />
             <LegendRow tint={TINT.output} label="output reserve" value={`~${fmt(RESPONSE_RESERVE)}`} />
-            <LegendRow tint="bg-black/[0.08] dark:bg-white/[0.08]" label="headroom" value={fmt(Math.max(0, limit - fill))} />
+            <LegendRow tint="bg-fill" label="headroom" value={fmt(Math.max(0, limit - fill))} />
           </div>
 
-          <div className="flex items-center justify-between border-t pt-2 dark:border-white/[0.05] light:border-black/[0.06]">
-            <span className={cn(mono, "dark:text-[#505050] light:text-[#737373]")}>
+          <div className="flex items-center justify-between border-t pt-2 border-hairline">
+            <span className={cn(mono, "text-muted-foreground")}>
               {pressure > 0 ? `${Math.round(pressure * 100)}% of window used` : "estimates — chars/≈4"}
             </span>
-            <span className={cn(mono, "dark:text-[#505050] light:text-[#737373]")}>Esc to close</span>
+            <span className={cn(mono, "text-muted-foreground")}>Esc to close</span>
           </div>
         </div>
       </PopoverContent>
@@ -240,10 +238,10 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
 
 function LegendRow({ tint, label, value, right }: { tint: string; label: string; value: string; right?: ReactNode }) {
   return (
-    <div className="-mx-1 flex items-center gap-2 rounded-md px-1 hover:dark:bg-white/[0.03] hover:light:bg-black/[0.02]">
+    <div className="-mx-1 flex items-center gap-2 rounded-md px-1 hover:bg-wash">
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", tint)} />
-      <span className="min-w-0 flex-1 truncate text-[13px] dark:text-[#9a9a9a] light:text-[#4a4a4a]">{label}</span>
-      {right ?? <span className={cn(mono, "shrink-0 tabular-nums dark:text-[#808080] light:text-[#6b6b6b]")}>{value}</span>}
+      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{label}</span>
+      {right ?? <span className={cn(mono, "shrink-0 tabular-nums text-muted-foreground")}>{value}</span>}
     </div>
   );
 }
@@ -251,13 +249,13 @@ function LegendRow({ tint, label, value, right }: { tint: string; label: string;
 function HistoryRow({ row }: { row: Row }) {
   const Icon = row.role === "user" ? User : row.hasReasoning ? Brain : Bot;
   return (
-    <div className="flex items-start gap-1.5 rounded-md px-1 py-0.5 hover:dark:bg-white/[0.03] hover:light:bg-black/[0.02]">
+    <div className="flex items-start gap-1.5 rounded-md px-1 py-0.5 hover:bg-wash">
       <span
         className={cn(
           "mt-px flex size-3.5 shrink-0 items-center justify-center rounded-[4px]",
           row.role === "user"
-            ? "bg-[#ffb400]/15 dark:text-[#ffb400] light:text-[#d49600]"
-            : "dark:bg-white/[0.08] light:bg-black/[0.06] dark:text-[#a3a3a3] light:text-[#525252]",
+            ? "bg-primary/15 text-brand"
+            : "bg-fill text-soft",
         )}
       >
         <Icon className="size-2" />
@@ -266,12 +264,12 @@ function HistoryRow({ row }: { row: Row }) {
         <span
           className={cn(
             "block truncate font-mono text-[10px] leading-[1.4]",
-            row.role === "user" ? "dark:text-[#d9d9d9] light:text-[#333]" : "dark:text-[#828282] light:text-[#666]",
+            row.role === "user" ? "text-foreground" : "text-muted-foreground",
           )}
         >
           {row.preview || (row.role === "user" ? "user message" : "assistant reply")}
         </span>
-        <span className={cn(mono, "block tabular-nums dark:text-[#757575] light:text-[#737373]")}>
+        <span className={cn(mono, "block tabular-nums text-muted-foreground")}>
           {fmt(row.tokens)} tokens
         </span>
       </span>

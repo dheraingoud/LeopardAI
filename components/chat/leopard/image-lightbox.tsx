@@ -45,7 +45,7 @@ export function ImageLightbox({
               size="icon"
               className={cn(
                 floating,
-                "absolute top-4 right-4 size-9 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60",
+                "absolute top-4 right-4 size-9 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
               )}
             />
           }
@@ -63,7 +63,7 @@ export function ImageLightbox({
           }}
           className={cn(
             floating,
-            "absolute top-4 right-16 size-9 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60",
+            "absolute top-4 right-16 size-9 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
           )}
         >
           <DownloadIcon className="mx-auto size-4" />

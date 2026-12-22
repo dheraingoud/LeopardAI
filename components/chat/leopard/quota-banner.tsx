@@ -51,8 +51,8 @@ export function QuotaBanner({
       <div className="flex items-baseline gap-2">
         <span
           className={cn(
-            "text-[13.5px] font-medium dark:text-[#e5e5e5] light:text-[#262626]",
-            tight && "dark:text-[#ffb400] light:text-[#d49600]",
+            "text-[13px] font-medium text-foreground",
+            tight && "text-brand",
           )}
         >
           {left} {unit} left
@@ -60,20 +60,20 @@ export function QuotaBanner({
         <span
           className={cn(
             mono,
-            "ms-auto tabular-nums dark:text-[#808080] light:text-[#737373]",
+            "ms-auto tabular-nums text-muted-foreground",
           )}
         >
           resets in {resetsIn}
         </span>
       </div>
 
-      <span className="h-1 w-full overflow-hidden rounded-full dark:bg-white/[0.06] light:bg-black/[0.06]">
+      <span className="h-1 w-full overflow-hidden rounded-full bg-fill">
         <span
           className={cn(
             "block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none",
             tight
-              ? "bg-[#ffb400] light:bg-[#d49600]"
-              : "dark:bg-white/40 light:bg-black/40",
+              ? "bg-primary"
+              : "bg-muted-foreground",
           )}
           style={{ width: `${pct(used, limit)}%` }}
         />
@@ -83,7 +83,7 @@ export function QuotaBanner({
         <span
           className={cn(
             mono,
-            "tabular-nums dark:text-[#808080] light:text-[#737373]",
+            "tabular-nums text-muted-foreground",
           )}
         >
           {used} of {limit} used

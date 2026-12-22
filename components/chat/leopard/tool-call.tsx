@@ -56,47 +56,47 @@ export function ToolCall({
       onOpenChange={onOpenChange}
       className={cn("w-full max-w-sm", className)}
     >
-      <TraceCollapsibleTrigger className="py-1 text-foreground/55 hover:text-foreground/90">
-        <TraceLine status={running ? "running" : undefined} className="text-[13.5px] text-inherit">
+      <TraceCollapsibleTrigger className="py-1 text-muted-foreground hover:text-foreground">
+        <TraceLine status={running ? "running" : undefined} className="text-[13px] text-inherit">
           <TraceTitle className="shrink-0">{running ? activeLabel : label}</TraceTitle>
           {query ? (
             <span
               className={cn(
                 mono,
-                "bg-foreground/[0.06] text-foreground/70 max-w-[28ch] truncate rounded-md px-1.5 py-0.5",
+                "bg-fill text-soft max-w-[28ch] truncate rounded-md px-1.5 py-0.5",
               )}
             >
               {query}
             </span>
           ) : null}
           {elapsed !== undefined && !running && (
-            <TraceDescription className={cn(mono, "text-foreground/30")}>{elapsed}</TraceDescription>
+            <TraceDescription className={cn(mono, "text-muted-foreground")}>{elapsed}</TraceDescription>
           )}
           {!running &&
             (failed ? (
-              <XIcon aria-label="Failed" className="size-3.5 shrink-0 text-red-500" />
+              <XIcon aria-label="Failed" className="size-3.5 shrink-0 text-danger" />
             ) : (
-              <CheckIcon aria-label="Done" className="size-3.5 shrink-0 text-emerald-500" />
+              <CheckIcon aria-label="Done" className="size-3.5 shrink-0 text-success" />
             ))}
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent>
         <div className={cn(field, "overflow-hidden rounded-2xl text-xs")}>
           <div className="px-3.5 pt-2.5 pb-2">
-            <p className={cn(mono, "text-foreground/35 mb-1")}>Request</p>
+            <p className={cn(mono, "text-muted-foreground mb-1")}>Request</p>
             {requestData !== undefined ? (
               <JSONTree value={requestData} compact />
             ) : (
-              <p className="text-foreground/55 font-mono break-words">{request}</p>
+              <p className="text-muted-foreground font-mono break-words">{request}</p>
             )}
           </div>
-          <div className="bg-foreground/[0.06] mx-3.5 h-px" />
+          <div className="bg-fill mx-3.5 h-px" />
           <div className="px-3.5 pt-2 pb-2.5">
-            <p className={cn(mono, "text-foreground/35 mb-1")}>Result</p>
+            <p className={cn(mono, "text-muted-foreground mb-1")}>Result</p>
             {resultData !== undefined ? (
               <JSONTree value={resultData} compact />
             ) : (
-              <p className="text-foreground/90 break-words">{result}</p>
+              <p className="text-foreground break-words">{result}</p>
             )}
           </div>
         </div>

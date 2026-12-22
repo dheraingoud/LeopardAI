@@ -21,13 +21,13 @@ export function CodeRunOutput({
       data-slot="code-run-output"
       role="status"
       aria-live="polite"
-      className="fade-in animate-in flex flex-col border-t border-foreground/[0.06] dark:bg-[#0a0a0c] light:bg-[#f0f0f0] px-3.5 py-2.5 duration-300"
+      className="fade-in animate-in flex flex-col border-t border-hairline bg-wash px-3.5 py-2.5 duration-300"
     >
-      <span className={cn(mono, "flex items-center justify-between pb-1.5 dark:text-[#555] light:text-[#999]")}>
+      <span className={cn(mono, "flex items-center justify-between pb-1.5 text-muted-foreground")}>
         <span className="flex items-center gap-1.5">
           <span className={cn(
             "inline-block size-1.5 rounded-full",
-            state.error ? "bg-red-500" : state.running ? "bg-amber-500 animate-pulse" : "bg-emerald-500",
+            state.error ? "bg-danger" : state.running ? "bg-warning animate-pulse" : "bg-success",
           )} />
           output{state.durationMs !== null ? ` · ${state.durationMs}ms` : ""}
         </span>
@@ -49,14 +49,14 @@ export function CodeRunOutput({
           {state.lines.map((line, i) => (
             <span
               key={`${i}-${line}`}
-              className="fade-in animate-in fill-mode-both font-mono text-xs leading-relaxed whitespace-pre dark:text-[#a8d8a8] light:text-[#1a6e1a]"
+              className="fade-in animate-in fill-mode-both font-mono text-xs leading-relaxed whitespace-pre text-success"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               {line}
             </span>
           ))}
           {state.error && (
-            <span className="font-mono text-xs leading-relaxed dark:text-red-400 light:text-red-600">
+            <span className="font-mono text-xs leading-relaxed text-danger">
               {state.error}
             </span>
           )}

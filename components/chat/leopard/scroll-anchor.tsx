@@ -28,7 +28,7 @@ export function ScrollAnchorPill({
       aria-label={`Jump to ${count} new ${count === 1 ? "message" : "messages"}`}
       className={cn(
         floating,
-        "fade-in slide-in-from-bottom-2 animate-in mx-auto flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-transform duration-200 hover:-translate-y-px outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+        "fade-in slide-in-from-bottom-2 animate-in mx-auto flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-transform duration-200 hover:-translate-y-px outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
         className,
       )}
       {...props}

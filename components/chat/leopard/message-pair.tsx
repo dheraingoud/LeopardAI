@@ -14,7 +14,7 @@ export const MessagePair = memo(function MessagePair({ className, ...props }: Co
       // invisible controls. Focusable pair gives focus-within a trigger.
       tabIndex={0}
       className={cn(
-        "group flex flex-col outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/25 rounded-lg",
+        "group flex flex-col outline-none focus-visible:ring-1 focus-visible:ring-ring/25 rounded-lg",
         className,
       )}
       {...props}

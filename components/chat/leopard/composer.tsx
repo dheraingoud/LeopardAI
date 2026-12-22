@@ -93,9 +93,9 @@ function ComposerBar({ className, ...props }: ComponentProps<"div">) {
       className={cn(
         paper,
         "composer-glimmer",
-        "h-auto flex-col items-stretch gap-1 rounded-[28px] p-1.5 transition-shadow dark:bg-transparent",
-        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-transparent has-disabled:[&:not(:has([popover]_:disabled))]:opacity-100 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-transparent",
-        "focus-within:ring-1 focus-within:ring-[#ffb400]/40",
+        "h-auto flex-col items-stretch gap-1 rounded-[26px] p-1.5 transition-shadow dark:bg-card",
+        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-card has-disabled:[&:not(:has([popover]_:disabled))]:opacity-100 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-card",
+        "focus-within:ring-1 focus-within:ring-ring/40",
         className,
       )}
       {...props}
@@ -133,13 +133,13 @@ function ComposerSend({
         "grid size-9 shrink-0 place-items-center rounded-full border-0 max-sm:size-11 disabled:opacity-100",
         streaming || !idle
           ? inkButton
-          : "dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#505050] light:text-[#737373] transition-colors",
+          : "bg-fill text-muted-foreground transition-colors",
         className,
       )}
       {...props}
     >
       {streaming ? (
-        <SquareIcon className="size-3 fill-current text-black" />
+        <SquareIcon className="size-3 fill-current text-primary-foreground" />
       ) : (
         <ArrowUpIcon className="size-4" />
       )}
@@ -200,14 +200,14 @@ function ComposerAttachMenu({
       className={cn(
         "h-auto w-full justify-start gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] font-normal transition-colors",
         disabled
-          ? "cursor-not-allowed dark:text-[#404040] light:text-[#b8b8b8] disabled:opacity-100"
-          : "dark:text-[#c9c9c9] light:text-[#404040] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black",
+          ? "cursor-not-allowed text-muted-foreground disabled:opacity-100"
+          : "text-soft hover:bg-fill hover:text-foreground",
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center opacity-70 [&_svg]:size-4">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {hint && (
-        <span className={cn(mono, "shrink-0 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[9px] uppercase dark:text-[#808080] light:text-[#6b6b6b]")}>
+        <span className={cn(mono, "shrink-0 rounded-md bg-fill px-1.5 py-0.5 text-[10px] uppercase text-muted-foreground")}>
           {hint}
         </span>
       )}
@@ -224,7 +224,7 @@ function ComposerAttachMenu({
               size="icon"
               title="Add attachment"
               aria-label="Add attachment"
-              className={cn(ghostButton, "size-9 max-sm:size-11 dark:border dark:border-white/10 light:border-black/10 dark:bg-white/[0.05] light:bg-black/[0.04] hover:dark:bg-white/[0.1] hover:light:bg-black/[0.08] data-[popup-open]:dark:bg-white/[0.1] data-[popup-open]:light:bg-black/[0.08] data-[popup-open]:dark:text-white data-[popup-open]:light:text-black light:border-transparent")}
+              className={cn(ghostButton, "size-9 max-sm:size-11 dark:border border-border bg-fill hover:bg-fill-strong data-[popup-open]:bg-fill-strong data-[popup-open]:text-foreground light:border-transparent")}
             >
               <PlusIcon className="size-4" />
             </Button>
@@ -234,7 +234,7 @@ function ComposerAttachMenu({
           <div className="w-[232px] p-1">
             {item("Photos & videos", <ImageIcon />, () => mediaRef.current?.click(), !canAttachMedia, mediaHint)}
             {item("Attach file", <FileIcon />, () => fileRef.current?.click())}
-            <div className="mx-2 my-1 h-px dark:bg-white/[0.06] light:bg-black/[0.06]" />
+            <div className="mx-2 my-1 h-px bg-fill" />
             {/* Web fetch master toggle — user-controlled; rides the request
                 body as `webFetch` (route hardcodes availability, this opts out). */}
             <Button
@@ -242,25 +242,25 @@ function ComposerAttachMenu({
               role="switch"
               aria-checked={webFetchEnabled}
               onClick={() => setWebFetchEnabled(!webFetchEnabled)}
-              className="h-auto w-full justify-start gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] font-normal transition-colors dark:text-[#c9c9c9] light:text-[#404040] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] hover:dark:text-white hover:light:text-black"
+              className="h-auto w-full justify-start gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] font-normal transition-colors text-soft hover:bg-fill hover:text-foreground"
             >
               <span className="flex size-4 shrink-0 items-center justify-center opacity-70 [&_svg]:size-4"><GlobeIcon /></span>
               <span className="min-w-0 flex-1 truncate">Web fetch</span>
               <span
                 className={cn(
                   "relative h-4 w-7 shrink-0 rounded-full transition-colors",
-                  webFetchEnabled ? "bg-[#ffb400]" : "dark:bg-white/[0.12] light:bg-black/[0.12]",
+                  webFetchEnabled ? "bg-primary" : "bg-fill-strong",
                 )}
               >
                 <span
                   className={cn(
-                    "absolute top-0.5 size-3 rounded-full bg-white transition-all",
+                    "absolute top-0.5 size-3 rounded-full bg-background transition-all",
                     webFetchEnabled ? "left-3.5" : "left-0.5",
                   )}
                 />
               </span>
             </Button>
-            <div className="mx-2 my-1 h-px dark:bg-white/[0.06] light:bg-black/[0.06]" />
+            <div className="mx-2 my-1 h-px bg-fill" />
             {item("Skills", <SparklesIcon />, () => setSkillsOpen(true))}
             {item("MCP servers", <PlugIcon />, () => setMcpOpen(true))}
           </div>
@@ -693,7 +693,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   };
 
   return (
-    <div data-slot={placement === "center" ? undefined : "bottom-bar"} className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 dark:bg-[linear-gradient(to_top,#000_56px,transparent_112px)] light:bg-[linear-gradient(to_top,#fff_56px,transparent_112px)] p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
+    <div data-slot={placement === "center" ? undefined : "bottom-bar"} className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-[linear-gradient(to_top,var(--background)_56px,transparent_112px)] p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
       <div className="pointer-events-auto mx-auto max-w-3xl">
         {/* QA loop-2: queued sends used to vanish silently — show them. */}
         {queued.length > 0 && (
@@ -701,12 +701,12 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
             {queued.map((q) => (
               <span
                 key={q.id}
-                className="flex items-center gap-1.5 rounded-lg border py-1 px-2 dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.04] light:bg-black/[0.03]"
+                className="flex items-center gap-1.5 rounded-lg border py-1 px-2 border-hairline bg-wash"
               >
-                <span className="max-w-40 truncate text-[11px] dark:text-[#a3a3a3] light:text-[#525252]">
+                <span className="max-w-40 truncate text-[11px] text-soft">
                   {q.text}
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-tight dark:text-[#ffb400]/70 light:text-[#d49600]/80">
+                <span className="font-mono text-[10px] uppercase tracking-tight text-brand">
                   queued
                 </span>
                 {/* Steer: stop the current run and
@@ -716,7 +716,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   size="icon-xs"
                   aria-label={`Stop the current reply and send "${q.text}" now`}
                   title="Run now"
-                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none dark:text-[#ffb400]/80 light:text-[#d49600]/90 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none text-brand hover:text-brand"
                   onClick={() => steerQueued(q.id)}
                 >
                   ↗
@@ -725,7 +725,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Remove from queue"
-                  className="ml-0.5 size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none dark:text-[#a3a3a3]/60 dark:hover:text-[#e5e5e5] light:text-[#525252]/60 light:hover:text-[#262626]"
+                  className="ml-0.5 size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none text-soft hover:text-foreground"
                   onClick={() => removeQueued(q.id)}
                 >
                   ×
@@ -739,19 +739,19 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
             {picked.map((slug) => (
               <span
                 key={slug}
-                className="flex items-center gap-1.5 rounded-lg border py-1 pl-2 pr-1 dark:border-[#ffb400]/25 light:border-[#d49600]/30 dark:bg-[#ffb400]/[0.06] light:bg-[#d49600]/[0.06]"
+                className="flex items-center gap-1.5 rounded-lg border py-1 pl-2 pr-1 border-primary/25 bg-primary/5"
               >
                 {slug.startsWith("mcp__") ? (
-                  <PlugIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                  <PlugIcon className="size-3 text-brand" />
                 ) : (
-                  <SparklesIcon className="size-3 dark:text-[#ffb400] light:text-[#d49600]" />
+                  <SparklesIcon className="size-3 text-brand" />
                 )}
-                <span className="text-[11.5px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">/{slug}</span>
+                <span className="text-[12px] font-medium text-foreground">/{slug}</span>
                 <Button
                   variant="ghost"
                   size="icon-xs"
                   aria-label={`Remove ${slug.startsWith("mcp__") ? "prompt" : "skill"} ${slug}`}
-                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent dark:text-[#a3a3a3]/70 dark:hover:text-[#e5e5e5] light:text-[#525252]/70 light:hover:text-[#262626]"
+                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-soft hover:text-foreground"
                   onClick={() => setPicked((p) => p.filter((s) => s !== slug))}
                 >
                   <XIcon className="size-3" />
@@ -768,19 +768,19 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                 <Attachment
                   key={`${a.url}-${i}`}
                   size="xs"
-                  className="min-w-0 dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.03]"
+                  className="min-w-0 border-hairline bg-wash"
                 >
                   <AttachmentMedia
                     variant={isImage ? "image" : "icon"}
-                    className="dark:bg-white/[0.06] light:bg-black/[0.04] dark:text-[#a3a3a3] light:text-[#525252]"
+                    className="bg-fill text-soft"
                   >
                     {isImage ? <img src={a.url} alt={a.name} /> : <FileTextIcon />}
                   </AttachmentMedia>
                   <AttachmentContent className="max-w-[9rem] flex-none text-left">
-                    <AttachmentTitle className="text-[11px] dark:text-[#d9d9d9] light:text-[#262626]">
+                    <AttachmentTitle className="text-[11px] text-foreground">
                       {a.name}
                     </AttachmentTitle>
-                    <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight dark:text-[#808080] light:text-[#6b6b6b]">
+                    <AttachmentDescription className="mt-0 font-mono text-[10px] uppercase tracking-tight text-muted-foreground">
                       {isImage ? "image" : a.mediaType.split("/").pop() || "file"}
                     </AttachmentDescription>
                   </AttachmentContent>
@@ -788,7 +788,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                     <AttachmentAction
                       aria-label={`Remove ${a.name}`}
                       onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
-                      className="size-5 hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                      className="size-5 hover:text-brand"
                     >
                       <XIcon />
                     </AttachmentAction>
@@ -801,17 +801,17 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                 key={`failed-${name}`}
                 size="xs"
                 state="error"
-                className="min-w-0 dark:border-red-500/40 light:border-red-500/40 dark:bg-red-500/[0.06] light:bg-red-500/[0.05]"
+                className="min-w-0 border-danger/40 bg-danger/5"
               >
                 <AttachmentContent className="max-w-32 flex-none text-left">
-                  <AttachmentTitle className="text-[11px] dark:text-red-300/90 light:text-red-700">{name}</AttachmentTitle>
-                  <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight">failed</AttachmentDescription>
+                  <AttachmentTitle className="text-[11px] text-danger">{name}</AttachmentTitle>
+                  <AttachmentDescription className="mt-0 font-mono text-[10px] uppercase tracking-tight">failed</AttachmentDescription>
                 </AttachmentContent>
                 <AttachmentActions>
                   <AttachmentAction
                     aria-label={`Dismiss failed upload ${name}`}
                     onClick={() => setFailedUploads((prev) => prev.filter((n) => n !== name))}
-                    className="size-5 dark:text-red-300/60 light:text-red-700/60"
+                    className="size-5 text-danger"
                   >
                     <XIcon />
                   </AttachmentAction>
@@ -819,7 +819,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
               </Attachment>
             ))}
             {uploading && (
-              <span className="flex items-center gap-1.5 self-center font-mono text-[10px] dark:text-[#ffb400]/80 light:text-[#d49600]">
+              <span className="flex items-center gap-1.5 self-center font-mono text-[10px] text-brand">
                 <Spinner className="size-2.5" />
                 uploading…
               </span>
@@ -852,9 +852,9 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
             <div
               data-slot="composer-dropzone"
               aria-hidden
-              className="absolute inset-0 z-20 flex items-center justify-center rounded-[26px] border-2 border-dashed dark:border-[#ffb400]/50 light:border-[#d49600]/60 dark:bg-[#ffb400]/[0.04] light:bg-[#d49600]/[0.04] pointer-events-none"
+              className="absolute inset-0 z-20 flex items-center justify-center rounded-[26px] border-2 border-dashed border-primary/50 bg-primary/5 pointer-events-none"
             >
-              <span className="font-mono text-[12px] dark:text-[#ffb400] light:text-[#d49600]">
+              <span className="font-mono text-[12px] text-brand">
                 drop files to attach
               </span>
             </div>
@@ -903,7 +903,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
               rows={1}
               minRows={1}
               maxRows={8}
-              className="min-h-[44px] max-h-[240px] w-full resize-none bg-transparent px-3 pt-3 pb-1 text-[15px] leading-[1.6] outline-none dark:text-[#e5e5e5] light:text-[#262626] placeholder:text-[#505050] light:placeholder:text-[#8a8a8a] caret-[#ffb400] light:caret-[#8a5c00]"
+              className="min-h-[44px] max-h-[240px] w-full resize-none bg-transparent px-3 pt-3 pb-1 text-[15px] leading-[1.6] outline-none text-foreground placeholder:text-muted-foreground caret-primary"
             />
             <InputGroupAddon align="block-end" className="relative cursor-default justify-between gap-1.5 px-1.5 pt-0 pb-1.5 min-w-0 font-normal text-foreground">
               <ComposerAttachMenu
@@ -942,7 +942,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                         ghostButton,
                         "grid size-9 shrink-0 place-items-center rounded-full max-sm:size-11 disabled:opacity-35 disabled:pointer-events-none",
                         dictation.listening &&
-                          "dark:text-[#ffb400] light:text-[#d49600] dark:bg-[#ffb400]/[0.12] light:bg-[#d49600]/[0.14]",
+                          "text-brand bg-primary/10",
                       )}
                     >
                       <MicIcon
@@ -976,7 +976,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
             </InputGroupAddon>
           </ComposerBar>
         </form>
-        <p id="composer-disclaimer" className="mt-2 text-center font-mono text-[10px] dark:text-[#757575] light:text-[#737373]">
+        <p id="composer-disclaimer" className="mt-2 text-center font-mono text-[10px] text-muted-foreground">
           Leopard can make mistakes. Verify important info.
         </p>
       </div>

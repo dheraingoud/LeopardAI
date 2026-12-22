@@ -38,17 +38,17 @@ function nextRetentionRun(): string {
   return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-const hairline = "dark:border-white/[0.07] light:border-black/[0.07]";
-const muted = "dark:text-[#737373] light:text-[#737373]";
-const faint = "dark:text-[#757575] light:text-[#737373]";
+const hairline = "border-hairline";
+const muted = "text-muted-foreground";
+const faint = "text-muted-foreground";
 
 function Section({ title, hint, danger, children }: {
   title: string; hint?: string; danger?: boolean; children: ReactNode;
 }) {
   return (
-    <section className={cn(paper, "elev-2 rounded-xl", danger && "dark:border-red-500/15 light:border-red-500/20")}>
+    <section className={cn(paper, "elev-2 rounded-xl", danger && "border-danger/15")}>
       <header className={cn("border-b px-5 py-3.5", hairline)}>
-        <h2 className={cn("text-[13px] font-medium tracking-tight", danger ? "text-red-400" : "dark:text-[#ececec] light:text-[#171717]")}>
+        <h2 className={cn("text-[13px] font-medium tracking-tight", danger ? "text-danger" : "text-foreground")}>
           {title}
         </h2>
         {hint && <p className={cn(mono, "mt-0.5", faint)}>{hint}</p>}
@@ -64,7 +64,7 @@ function Row({ label, description, children, last }: {
   return (
     <div className={cn("flex items-center justify-between gap-6 py-3.5", !last && "border-b", hairline)}>
       <div className="min-w-0">
-        <p className="text-[13px] dark:text-[#d4d4d4] light:text-[#262626]">{label}</p>
+        <p className="text-[13px] text-foreground">{label}</p>
         {description && <p className={cn(mono, "mt-0.5", faint)}>{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>
@@ -85,8 +85,8 @@ function ActionButton({ danger, onClick, disabled, children }: {
         pressable,
         "flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-normal outline-none disabled:opacity-40",
         danger
-          ? "border border-red-500/25 text-red-400 transition-colors hover:bg-red-500/10 dark:hover:bg-red-500/10 hover:text-red-400"
-          : cn(fieldInteractive, hairline, "border dark:text-[#d4d4d4] light:text-[#404040]"),
+          ? "border border-danger/25 text-danger transition-colors hover:bg-danger/10 hover:text-danger"
+          : cn(fieldInteractive, hairline, "border text-foreground"),
       )}
     >
       {children}
@@ -130,8 +130,8 @@ function ThemeControl() {
             pressable,
             "flex h-7 items-center gap-1.5 rounded px-2.5 text-xs font-normal outline-none transition-colors hover:bg-transparent aria-pressed:bg-transparent",
             current === o.id
-              ? "dark:bg-[#ffb400]/10 light:bg-[#d49600]/10 dark:aria-pressed:bg-[#ffb400]/10 light:aria-pressed:bg-[#d49600]/10 dark:text-[#ffb400] light:text-[#d49600] dark:hover:text-[#ffb400] light:hover:text-[#d49600]"
-              : cn(muted, "hover:dark:text-white hover:light:text-black"),
+              ? "bg-primary/10 aria-pressed:bg-primary/10 text-brand hover:text-brand"
+              : cn(muted, "hover:text-foreground"),
           )}
         >
           <o.icon className="size-3.5" />
@@ -261,9 +261,9 @@ export default function SettingsPage() {
           transition={{ duration: 0.35 }}
           className="mb-8"
         >
-          <p className={cn(mono, "mb-1.5 uppercase dark:text-[#ffb400] light:text-[#d49600]")}>Settings</p>
-          <h1 className="text-[26px] font-medium tracking-[-0.02em] dark:text-[#ececec] light:text-[#171717]">
-            Den control<span className="dark:text-[#ffb400] light:text-[#d49600]">.</span>
+          <p className={cn(mono, "mb-1.5 uppercase text-brand")}>Settings</p>
+          <h1 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+            Den control<span className="text-brand">.</span>
           </h1>
         </motion.header>
 
@@ -306,8 +306,8 @@ export default function SettingsPage() {
                   pressable,
                   "flex shrink-0 items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] outline-none transition-colors",
                   section === s.id
-                    ? cn(fieldInteractive, hairline, "border dark:text-[#ffb400] light:text-[#d49600]")
-                    : cn(muted, "hover:dark:text-white hover:light:text-black"),
+                    ? cn(fieldInteractive, hairline, "border text-brand")
+                    : cn(muted, "hover:text-foreground"),
                 )}
               >
                 <s.icon className="size-3.5 shrink-0" />
@@ -329,9 +329,9 @@ export default function SettingsPage() {
             {section === "profile" && (
               <Section title="Profile" hint="from your account provider">
                 <Row label="Avatar">
-                  <Avatar className="h-10 w-10 ring-1 dark:ring-[#ffb400]/25 light:ring-[#d49600]/30">
+                  <Avatar className="h-10 w-10 ring-1 ring-ring/25">
                     <AvatarImage src={user?.imageUrl} />
-                    <AvatarFallback className="bg-[#ffb40015] text-[#ffb400] font-mono font-semibold">
+                    <AvatarFallback className="bg-primary/10 text-brand font-mono font-semibold">
                       {user?.firstName?.[0] || "U"}
                     </AvatarFallback>
                   </Avatar>
@@ -366,10 +366,10 @@ export default function SettingsPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-[13px] font-medium dark:text-[#d4d4d4] light:text-[#262626]">{m.name}</p>
+                            <p className="text-[13px] font-medium text-foreground">{m.name}</p>
                             <span className={cn(mono, faint)}>{m.provider}</span>
                             {m.supportsVision && (
-                              <span className={cn(mono, "rounded-full px-1.5 py-px dark:bg-[#ffb400]/10 light:bg-[#d49600]/10 dark:text-[#ffb400] light:text-[#d49600]")}>
+                              <span className={cn(mono, "rounded-full px-1.5 py-px bg-primary/10 text-brand")}>
                                 vision
                               </span>
                             )}
@@ -380,7 +380,7 @@ export default function SettingsPage() {
                           className={cn(
                             mono,
                             "shrink-0 rounded-full px-1.5 py-px",
-                            "dark:bg-[#ffb400]/10 light:bg-[#d49600]/10 dark:text-[#ffb400] light:text-[#a87700]",
+                            "bg-primary/10 text-brand",
                           )}
                         >
                           {m.speedTier}
@@ -398,7 +398,7 @@ export default function SettingsPage() {
                             key={slot}
                             value={value}
                             onChange={(e) => { setter(e.target.value); setAccepted(false); }}
-                            className={cn(fieldInteractive, hairline, "min-w-0 flex-1 rounded-md border px-2 py-1.5 text-xs dark:text-[#d4d4d4] light:text-[#404040]")}
+                            className={cn(fieldInteractive, hairline, "min-w-0 flex-1 rounded-md border px-2 py-1.5 text-xs text-foreground")}
                             aria-label={`Compare model ${slot.toUpperCase()}`}
                           >
                             {liveModels.map((m) => (
@@ -457,7 +457,7 @@ export default function SettingsPage() {
                         className={cn(
                           mono,
                           muted,
-                          "inline-block h-4 w-12 animate-pulse rounded dark:bg-white/[0.06] light:bg-black/[0.06] align-middle",
+                          "inline-block h-4 w-12 animate-pulse rounded bg-fill align-middle",
                         )}
                         aria-label="Loading"
                       />
@@ -548,7 +548,7 @@ function ReasoningDefaults({ models }: { models: ReturnType<typeof getActiveMode
               setPreview(null);
             }}
             aria-label="Model for reasoning default"
-            className={cn(fieldInteractive, hairline, "h-8 rounded-md border bg-transparent px-2 text-xs dark:text-[#d4d4d4] light:text-[#404040] outline-none")}
+            className={cn(fieldInteractive, hairline, "h-8 rounded-md border bg-transparent px-2 text-xs text-foreground outline-none")}
           >
             {reasoningModels.map((m) => (
               <option key={m.id} value={m.id}>{m.name}</option>
@@ -558,10 +558,10 @@ function ReasoningDefaults({ models }: { models: ReturnType<typeof getActiveMode
         {stops.length > 0 ? (
           <>
             <div className="mb-2.5 flex items-center justify-between">
-              <span className={cn(mono, "dark:text-[#a3a3a3] light:text-[#525252]")}>
+              <span className={cn(mono, "text-soft")}>
                 Reasoning effort
               </span>
-              <span className={cn(mono, "text-[#ffb400]")}>
+              <span className={cn(mono, "text-brand")}>
                 {active?.label ?? "Off"}
               </span>
             </div>
@@ -576,9 +576,9 @@ function ReasoningDefaults({ models }: { models: ReturnType<typeof getActiveMode
                 if (tier) update({ reasoning: { ...saved, [mid]: tier.id } });
               }}
             />
-            <div className="mt-2.5 flex justify-between text-[9px] font-mono dark:text-[#757575] light:text-[#737373]">
+            <div className="mt-2.5 flex justify-between text-[10px] font-mono text-muted-foreground">
               {stops.map((s, i) => (
-                <span key={s.id} className={cn(i === idx && "text-[#ffb400]")}>
+                <span key={s.id} className={cn(i === idx && "text-brand")}>
                   {s.label}
                 </span>
               ))}

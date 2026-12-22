@@ -9,7 +9,7 @@ const Popover = MenuPrimitive.Root;
 const PopoverTrigger = MenuPrimitive.Trigger;
 
 const POPUP_BASE =
-  "max-h-(--available-height) max-w-(--available-width) overflow-y-auto outline-none";
+  "max-w-(--available-width) outline-none";
 
 const POPUP_MOTION =
   "origin-[var(--transform-origin)] transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,1.28,0.5,1)] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:translate-y-1 data-[ending-style]:duration-150 data-[ending-style]:ease-out data-[starting-style]:scale-[0.95] data-[starting-style]:opacity-0 data-[starting-style]:translate-y-2";
@@ -29,10 +29,10 @@ function PanelShell({
 }) {
   return (
     <div
-      className={
-        shellClassName ??
-        "rounded-[26px] border dark:border-white/10 light:border-black/10 dark:bg-[#141414] light:bg-white shadow-[0_16px_50px_rgba(0,0,0,0.5)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] light:shadow-[0_12px_40px_rgba(0,0,0,0.12)]"
-      }
+      className={cn(
+        "max-h-(--available-height) overflow-x-hidden overflow-y-auto",
+        shellClassName ?? "rounded-[26px] border border-border bg-popover shadow-float",
+      )}
     >
       <div className={cn("min-w-[230px] max-w-full py-2.5", bodyClassName)}>
         {children}
@@ -106,8 +106,8 @@ function PopoverItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        "mx-2.5 flex cursor-pointer select-none items-center gap-4 rounded-[14px] px-3 py-2.5 text-[#1d1d1f] outline-none data-[highlighted]:bg-black/8 dark:text-[#f5f5f7] dark:data-[highlighted]:bg-white/12",
-        destructive && "text-[#e5484d] dark:text-[#ff6369]",
+        "mx-2.5 flex cursor-pointer select-none items-center gap-4 rounded-xl px-3 py-2.5 text-foreground outline-none data-[highlighted]:bg-fill-strong",
+        destructive && "text-danger",
         className
       )}
       label={label}
@@ -136,7 +136,7 @@ function PopoverSeparator({
 }: MenuPrimitive.Separator.Props) {
   return (
     <MenuPrimitive.Separator
-      className={cn("mx-5 my-2 h-px bg-black/10 dark:bg-white/12", className)}
+      className={cn("mx-5 my-2 h-px bg-fill-strong", className)}
       {...props}
     />
   );

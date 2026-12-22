@@ -4,62 +4,49 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { useTheme } from "@/components/theme-provider";
 
+const SHARED = {
+  borderRadius: "0.75rem",
+  fontFamily: '"Instrument Sans", "Bricolage Grotesque", sans-serif',
+};
+
+const ELEMENTS = {
+  card: "glass-intense",
+  socialButtonsBlockButton: "!bg-wash !border-border hover:!bg-fill !text-foreground",
+  formButtonPrimary: "!bg-primary !text-primary-foreground hover:!bg-primary/90 !font-mono",
+  footerActionLink: "!text-brand",
+  headerTitle: "!text-brand !font-mono",
+  headerSubtitle: "!text-muted-foreground !font-mono",
+  identityPreviewText: "!text-soft",
+  formFieldLabel: "!text-muted-foreground !font-mono !text-xs",
+  formFieldInput: "!bg-wash !border-border !text-foreground !font-mono",
+  dividerLine: "!bg-fill",
+  dividerText: "!text-muted-foreground",
+};
+
 const DARK_APPEARANCE = {
   baseTheme: dark,
   variables: {
+    ...SHARED,
     colorPrimary: "#ffb400",
-    colorBackground: "#0a0a0a",
+    colorBackground: "#14110d",
     colorText: "#f5f5f5",
-    colorInputBackground: "rgba(255,255,255,0.03)",
+    colorInputBackground: "rgba(255,255,255,0.035)",
     colorInputText: "#f5f5f5",
-    borderRadius: "0.75rem",
-    fontFamily: '"Instrument Sans", "Bricolage Grotesque", sans-serif',
   },
-  elements: {
-    card: "glass-intense !border-white/[0.08]",
-    socialButtonsBlockButton:
-      "!bg-white/[0.03] !border-white/[0.08] hover:!bg-white/[0.06] !text-[#d4d4d4]",
-    formButtonPrimary:
-      "!bg-[#ffb400] !text-black hover:!bg-[#e6a300] !font-mono",
-    footerActionLink: "!text-[#ffb400]",
-    headerTitle: "!text-white !font-mono",
-    headerSubtitle: "!text-[#525252] !font-mono",
-    identityPreviewText: "!text-[#a3a3a3]",
-    formFieldLabel: "!text-[#737373] !font-mono !text-xs",
-    formFieldInput:
-      "!bg-white/[0.03] !border-white/[0.06] !text-white !font-mono",
-    dividerLine: "!bg-white/[0.06]",
-    dividerText: "!text-[#404040]",
-  },
+  elements: ELEMENTS,
 } as const;
 
 const LIGHT_APPEARANCE = {
   baseTheme: undefined,
   variables: {
+    ...SHARED,
     colorPrimary: "#d49600",
-    colorBackground: "#fdf6e3",
+    colorBackground: "#ffffff",
     colorText: "#171717",
-    colorInputBackground: "rgba(0,0,0,0.02)",
+    colorInputBackground: "rgba(0,0,0,0.03)",
     colorInputText: "#171717",
-    borderRadius: "0.75rem",
-    fontFamily: '"Instrument Sans", "Bricolage Grotesque", sans-serif',
   },
-  elements: {
-    card: "glass-intense !border-black/[0.08]",
-    socialButtonsBlockButton:
-      "!bg-black/[0.02] !border-black/[0.08] hover:!bg-black/[0.04] !text-[#404040]",
-    formButtonPrimary:
-      "!bg-[#d49600] !text-white hover:!bg-[#9e7200] !font-mono",
-    footerActionLink: "!text-[#d49600]",
-    headerTitle: "!text-[#171717] !font-mono",
-    headerSubtitle: "!text-[#8c8c8c] !font-mono",
-    identityPreviewText: "!text-[#525252]",
-    formFieldLabel: "!text-[#737373] !font-mono !text-xs",
-    formFieldInput:
-      "!bg-black/[0.02] !border-black/[0.06] !text-[#171717] !font-mono",
-    dividerLine: "!bg-black/[0.04]",
-    dividerText: "!text-[#a3a3a3]",
-  },
+  elements: ELEMENTS,
 } as const;
 
 export function DynamicClerkProvider({

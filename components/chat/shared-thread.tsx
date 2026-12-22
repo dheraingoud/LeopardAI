@@ -63,7 +63,7 @@ export const SharedThread = memo(function SharedThread({
   if (!messages || messages.length === 0) {
     return (
       <div className="flex-1 flex items-center justify-center px-6">
-        <p className="text-sm font-mono dark:text-[#808080] light:text-[#6b6b6b]">
+        <p className="text-sm font-mono text-muted-foreground">
           No messages in this conversation.
         </p>
       </div>
@@ -82,7 +82,7 @@ export const SharedThread = memo(function SharedThread({
               .join("");
             return (
               <div key={m._id} className="flex justify-end">
-                <p className="max-w-[68ch] text-right text-[15px] leading-[1.65] whitespace-pre-wrap break-words text-foreground/85">
+                <p className="max-w-[68ch] text-right text-[15px] leading-[1.65] whitespace-pre-wrap break-words text-foreground">
                   {text}
                 </p>
               </div>

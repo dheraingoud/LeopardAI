@@ -117,9 +117,9 @@ function renderTranscript(
         <Marker
           key={`day-${day}`}
           variant="separator"
-          className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 dark:before:bg-[rgba(255,255,255,0.07)] dark:after:bg-[rgba(255,255,255,0.07)] light:before:bg-black/[0.04] light:after:bg-black/[0.04]"
+          className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 before:bg-fill after:bg-fill"
         >
-          <MarkerContent className="font-mono text-[11px] tracking-tight dark:text-[#737373] light:text-[#6b6b6b]">
+          <MarkerContent className="font-mono text-[11px] tracking-tight text-muted-foreground">
             {day}
           </MarkerContent>
         </Marker>,
@@ -504,12 +504,12 @@ export function Messages() {
             route folds old history into a summary when compaction is on —
             without a chip the context silently shrank with zero signal. */}
         {chat.compactionNotice && (
-          <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-foreground/[0.1] bg-foreground/[0.04] px-3 py-1.5 text-[12px] text-foreground/60">
+          <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-border bg-wash px-3 py-1.5 text-[12px] text-muted-foreground">
             <span>Earlier messages were summarized to fit the context window.</span>
             <Button
               variant="ghost"
               size="xs"
-              className="h-auto rounded-md px-1.5 py-0.5 text-[12px] font-medium text-inherit hover:bg-foreground/[0.08] hover:text-inherit dark:hover:bg-foreground/[0.08]"
+              className="h-auto rounded-md px-1.5 py-0.5 text-[12px] font-medium text-inherit hover:bg-fill hover:text-inherit"
               onClick={() => chat.dismissCompactionNotice()}
               aria-label="Dismiss compaction notice"
             >
@@ -529,12 +529,12 @@ export function Messages() {
             last.parts.some((p) => (p as { type?: string }).type === "data-truncated");
           if (!truncated) return null;
           return (
-            <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.08] px-3 py-1.5 text-[12px] text-amber-600 dark:text-amber-400">
+            <div className="my-3 inline-flex items-center gap-3 rounded-lg border border-warning/25 bg-warning/10 px-3 py-1.5 text-[12px] text-warning">
               <span>The reply hit the length limit and was cut off.</span>
               <Button
                 variant="ghost"
                 size="xs"
-                className="h-auto rounded-md border border-amber-500/30 px-2 py-0.5 text-[12px] font-medium text-inherit hover:bg-amber-500/10 hover:text-inherit dark:hover:bg-amber-500/10"
+                className="h-auto rounded-md border border-warning/25 px-2 py-0.5 text-[12px] font-medium text-inherit hover:bg-warning/10 hover:text-inherit"
                 onClick={() => chat.regenerateMessage(last.id)}
               >
                 Continue
@@ -546,10 +546,10 @@ export function Messages() {
             (kimi/deepseek headers-timeout pattern). Without this the user saw a
             frozen "Working on it…" for 40s+ with no explanation (audit 2026-10-06). */}
         {chat.stallSignal && status !== "error" && (
-          <div className="my-3 inline-flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/[0.08] px-3 py-1.5 text-[12px] text-amber-600 dark:text-amber-400">
+          <div className="my-3 inline-flex items-center gap-2 rounded-lg border border-warning/25 bg-warning/10 px-3 py-1.5 text-[12px] text-warning">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-amber-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warning opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-warning" />
             </span>
             Reconnecting — the model stalled. Retrying
             {/* attempt A with maxRetries R left = attempt A of A+R total */}
@@ -662,10 +662,10 @@ function Greeting() {
         className="relative w-full max-w-3xl text-center"
       >
         <Empty className="mx-auto max-w-3xl flex-none gap-7 p-0 text-wrap">
-          <h1 className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both font-greeting mb-2 text-center text-[34px] font-medium leading-[42px] tracking-[-0.02em] duration-500 motion-reduce:animate-none dark:text-[#ececec] light:text-[#171717]">
+          <h1 className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both font-greeting mb-2 text-center text-[34px] font-medium leading-[42px] tracking-[-0.02em] duration-500 motion-reduce:animate-none text-foreground">
             {line}
             {!/[?!.]$/.test(line) && (
-              <span className="dark:text-[#ffb400] light:text-[#d49600]">.</span>
+              <span className="text-brand">.</span>
             )}
           </h1>
           {/* Clone-style: composer wide + centered in the empty state; no
@@ -676,7 +676,7 @@ function Greeting() {
           </div>
           {/* Keyboard hint (audit 2026-10-10): ⌘K + / exist but had no
               in-app discoverability — the greeting is the natural spot. */}
-          <p className="mt-6 text-center font-mono text-[10px] dark:text-[#757575] light:text-[#737373]">
+          <p className="mt-6 text-center font-mono text-[10px] text-muted-foreground">
             <Kbd>⌘/Ctrl K</Kbd>{" "}
             palette · <Kbd>/</Kbd>{" "}
             skills · <Kbd>@</Kbd>{" "}

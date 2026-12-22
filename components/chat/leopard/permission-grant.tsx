@@ -34,8 +34,8 @@ export function PermissionGrant({
           mono,
           "h-auto gap-2 rounded-full px-3 py-1.5 font-normal [&>svg]:size-3.5!",
           granted
-            ? "dark:text-[#ffb400] light:text-[#d49600]"
-            : "text-red-400 light:text-red-600",
+            ? "text-brand"
+            : "text-danger",
         )}
       >
         {granted ? <CheckIcon /> : <XIcon />}

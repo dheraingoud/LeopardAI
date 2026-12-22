@@ -50,7 +50,7 @@ export function ErrorState({
       key="error"
       className={cn(
         "fade-in animate-in w-full max-w-sm rounded-2xl px-4 py-3 duration-300 motion-reduce:animate-none",
-        "dark:bg-black dark:border-red-500/25 light:bg-white light:border-red-500/20",
+        "bg-background border-danger/25",
         className,
       )}
       {...props}

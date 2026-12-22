@@ -49,7 +49,7 @@ export function MentionMenu({
         // Share the kit's floating surface (glass + hairline + elevation) so
         // the mention menu matches the slash menu it sits beside.
         floating,
-        "absolute bottom-full start-0 z-30 mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl",
+        "absolute bottom-full start-0 z-30 mb-2 w-full max-h-[36dvh] overflow-y-auto sm:w-64 rounded-2xl",
         "flex max-h-72 flex-col overflow-y-auto p-1.5",
       )}
       role="listbox"
@@ -57,8 +57,8 @@ export function MentionMenu({
     >
       {titles.length === 0 ? (
         <div className="flex items-center gap-2 px-2 py-2">
-          <MessageSquareIcon className="size-3 dark:text-[#737373] light:text-[#6b6b6b]" />
-          <span className="font-mono text-[11px] dark:text-[#737373] light:text-[#6b6b6b]">
+          <MessageSquareIcon className="size-3 text-muted-foreground" />
+          <span className="font-mono text-[11px] text-muted-foreground">
             No chats yet
           </span>
         </div>
@@ -78,13 +78,13 @@ export function MentionMenu({
               className={cn(
                 "flex w-full items-center gap-2 rounded-[6px] px-2 py-2 text-start transition-colors",
                 active
-                  ? "dark:bg-white/[0.06] light:bg-black/[0.05]"
-                  : "hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]",
+                  ? "bg-fill"
+                  : "hover:bg-wash",
               )}
             >
               <span
                 className={cn(
-                  "w-[2px] shrink-0 rounded-full bg-[#ffb400] transition-opacity",
+                  "w-[2px] shrink-0 rounded-full bg-primary transition-opacity",
                   active ? "opacity-100" : "opacity-0",
                 )}
               />
@@ -92,15 +92,15 @@ export function MentionMenu({
                 className={cn(
                   "size-3.5 shrink-0",
                   active
-                    ? "dark:text-[#ffb400] light:text-[#d49600]"
-                    : "dark:text-[#737373] light:text-[#6b6b6b]",
+                    ? "text-brand"
+                    : "text-muted-foreground",
                 )}
               />
               <span
                 className={cn(
-                  "truncate text-[13px] dark:text-[#e5e5e5] light:text-[#262626]",
+                  "truncate text-[13px] text-foreground",
                   active &&
-                    "dark:text-[#ffb400] light:text-[#d49600]",
+                    "text-brand",
                 )}
               >
                 {title}

@@ -7,8 +7,6 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant light (&:is(.light *));
-
-/* ─── Font Face Declarations with Fallbacks ─── */
 /* Signature font: Momo Signature (deferred to system mono if not installed) */
 @font-face {
   font-family: "Momo Signature";
@@ -38,31 +36,8 @@
   --radius-ds-pill: 100px; /* big CTAs */
 
   /* Leopard brand colors — theme-aware via CSS vars */
-  --color-leopard-amber: var(--leopard-amber);
-  --color-leopard-amber-dim: var(--leopard-amber-dim);
-  --color-leopard-amber-glow: var(--leopard-amber-glow);
-  --color-leopard-amber-subtle: var(--leopard-amber-subtle);
-  --color-leopard-amber-muted: var(--leopard-amber-muted);
-  --color-leopard-black: var(--leopard-black);
-  --color-leopard-surface: var(--leopard-surface);
-  --color-leopard-surface-elevated: var(--leopard-surface-elevated);
-  --color-leopard-surface-glass: var(--leopard-surface-glass);
-  --color-leopard-border-subtle: var(--leopard-border-subtle);
-  --color-leopard-border: var(--leopard-border);
-  --color-leopard-border-strong: var(--leopard-border-strong);
-  --color-leopard-border-bright: var(--leopard-border-bright);
-  --color-leopard-text: var(--leopard-text);
-  --color-leopard-text-muted: var(--leopard-text-muted);
-  --color-leopard-text-dim: var(--leopard-text-dim);
-  --color-leopard-secondary: var(--leopard-secondary);
 
   /* Shadow system */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 20px rgba(255, 180, 0, 0.15);
-  --shadow-glow-intense: 0 0 40px rgba(255, 180, 0, 0.25);
 
   /* Shadcn mappings */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -101,28 +76,54 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand: var(--brand);
+  --color-soft: var(--soft);
+  --color-hairline: var(--hairline);
+  --color-wash: var(--wash);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-scrim: var(--scrim);
+  --shadow-float: var(--float-shadow);
+  --shadow-panel: var(--panel-shadow);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
 }
 
 /* ─── Light Theme ─── */
 .light {
-  --background: #faf8f1;
+  --background: #ffffff;
   --foreground: #171717;
-  --card: #f7f1e3;
+  --card: #faf8f1;
   --card-foreground: #171717;
-  --popover: #f7f1e3;
+  --popover: #ffffff;
   --popover-foreground: #171717;
   --primary: #d49600;
-  --primary-foreground: #ffffff;
-  --secondary: #f5edd6;
+  --primary-foreground: #0a0907;
+  --secondary: #f3ecdb;
   --secondary-foreground: #171717;
-  --muted: #f5edd6;
-  --muted-foreground: #737373;
-  --accent: #d49600;
-  --accent-foreground: #ffffff;
-  --destructive: #ef4444;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: rgba(0, 0, 0, 0.1);
+  --muted: #f3ecdb;
+  --muted-foreground: #646464;
+  --accent: rgba(212, 150, 0, 0.12);
+  --accent-foreground: #171717;
+  --destructive: #dc2626;
+  --border: rgba(0, 0, 0, 0.12);
+  --input: rgba(0, 0, 0, 0.14);
   --ring: #d49600;
+  --destructive-foreground: #ffffff;
+  --brand: #8a6100;
+  --soft: #4a4a4a;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --wash: rgba(0, 0, 0, 0.03);
+  --fill: rgba(0, 0, 0, 0.055);
+  --fill-strong: rgba(0, 0, 0, 0.1);
+  --scrim: rgba(0, 0, 0, 0.35);
+  --danger: #b91c1c;
+  --success: #046c4e;
+  --warning: #a14a06;
+  --info: #0b5cad;
   --code-surface: #f3ecdb;
   --code-header: #ebe1c8;
   --code-border: rgba(120, 85, 20, 0.18);
@@ -130,13 +131,13 @@
   --code-muted: #6f6149;
   --code-gutter: #a8977a;
   --code-hover: rgba(164, 95, 0, 0.09);
-  --sidebar: #f7f1e3;
+  --sidebar: #faf8f1;
   --sidebar-foreground: #171717;
   --sidebar-primary: #d49600;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: #0a0907;
   --sidebar-accent: rgba(212, 150, 0, 0.08);
-  --sidebar-accent-foreground: #d49600;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
+  --sidebar-accent-foreground: #8a6100;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
   --sidebar-ring: #d49600;
   --chart-1: #d49600;
   --chart-2: #cc5500;
@@ -148,62 +149,48 @@
   --font-body: var(--font-geist), var(--font-instrument), "Segoe UI", sans-serif;
 
   /* Leopard brand tokens (light values) */
-  --leopard-amber: #d49600;
-  --leopard-amber-dim: #9e7200;
-  --leopard-amber-glow: #d4960040;
-  --leopard-amber-subtle: rgba(212, 150, 0, 0.08);
-  --leopard-amber-muted: rgba(212, 150, 0, 0.15);
-  --leopard-black: #faf8f1;
-  --leopard-surface: #f7f1e3;
-  --leopard-surface-elevated: #f5edd6;
-  --leopard-surface-glass: rgba(253, 246, 227, 0.4);
-  --leopard-border-subtle: rgba(0, 0, 0, 0.06);
-  --leopard-border: rgba(0, 0, 0, 0.1);
-  --leopard-border-strong: rgba(0, 0, 0, 0.15);
-  --leopard-border-bright: rgba(212, 150, 0, 0.2);
-  --leopard-text: #171717;
-  --leopard-text-muted: #737373;
-  --leopard-text-dim: #a3a3a3;
-  --leopard-overlay-faint: rgba(0, 0, 0, 0.015);
-  --leopard-overlay-light: rgba(0, 0, 0, 0.03);
-  --leopard-overlay-medium: rgba(0, 0, 0, 0.05);
-  --leopard-border-faint: rgba(0, 0, 0, 0.04);
-  --leopard-secondary: #ece2c9;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --shadow-glow: 0 0 20px rgba(212, 150, 0, 0.1);
-  --shadow-glow-intense: 0 0 40px rgba(212, 150, 0, 0.2);
   --radius: 0.75rem;
 
   /* Scrollbar & Glass */
   --scrollbar-thumb: rgba(0, 0, 0, 0.12);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.22);
-  --glass-premium-bg: #ffffff;
-  --glass-premium-border: rgba(0, 0, 0, 0.06);
+  --float-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  --panel-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+  --shadow-strength: 0.4;
 }
 
 /* ─── Dark Theme (default) ─── */
 .dark {
-  --background: #0a0907;
+  --background: #000000;
   --foreground: #f5f5f5;
   --card: #100e0b;
   --card-foreground: #f5f5f5;
   --popover: #14110d;
   --popover-foreground: #f5f5f5;
   --primary: #ffb400;
-  --primary-foreground: #000000;
+  --primary-foreground: #0a0907;
   --secondary: #1a1a1a;
   --secondary-foreground: #f5f5f5;
   --muted: #1a1a1a;
-  --muted-foreground: #737373;
-  --accent: #ffb400;
-  --accent-foreground: #000000;
+  --muted-foreground: #8f8f8f;
+  --accent: rgba(255, 180, 0, 0.12);
+  --accent-foreground: #f5f5f5;
   --destructive: #ef4444;
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.12);
   --ring: #ffb400;
+  --destructive-foreground: #ffffff;
+  --brand: #ffb400;
+  --soft: #b4b4b4;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --wash: rgba(255, 255, 255, 0.035);
+  --fill: rgba(255, 255, 255, 0.065);
+  --fill-strong: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --danger: #f87171;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --info: #7ecbff;
   --code-surface: #17130d;
   --code-header: #1d1811;
   --code-border: rgba(244, 174, 69, 0.13);
@@ -220,44 +207,24 @@
   --sidebar: #070605;
   --sidebar-foreground: #f5f5f5;
   --sidebar-primary: #ffb400;
-  --sidebar-primary-foreground: #000000;
+  --sidebar-primary-foreground: #0a0907;
   --sidebar-accent: rgba(255, 180, 0, 0.08);
   --sidebar-accent-foreground: #ffb400;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #ffb400;
 
   /* Leopard brand tokens (dark values) */
-  --leopard-amber: #ffb400;
-  --leopard-amber-dim: #b37e00;
-  --leopard-amber-glow: #ffb40040;
-  --leopard-amber-subtle: rgba(255, 180, 0, 0.08);
-  --leopard-amber-muted: rgba(255, 180, 0, 0.15);
-  --leopard-black: #0a0907;
-  --leopard-surface: #100e0b;
-  --leopard-surface-elevated: #14110d;
-  --leopard-surface-glass: rgba(255, 255, 255, 0.03);
-  --leopard-border-subtle: rgba(255, 255, 255, 0.08);
-  --leopard-border: rgba(255, 255, 255, 0.12);
-  --leopard-border-strong: rgba(255, 255, 255, 0.18);
-  --leopard-border-bright: rgba(255, 180, 0, 0.15);
-  --leopard-text: #f5f5f5;
-  --leopard-text-muted: #737373;
-  --leopard-text-dim: #525252;
-  --leopard-overlay-faint: rgba(255, 255, 255, 0.03);
-  --leopard-overlay-light: rgba(255, 255, 255, 0.05);
-  --leopard-overlay-medium: rgba(255, 255, 255, 0.08);
-  --leopard-border-faint: rgba(255, 255, 255, 0.04);
-  --leopard-secondary: #1a1a1a;
 
   /* Scrollbar & Glass (dark values) */
   --scrollbar-thumb: rgba(255, 255, 255, 0.1);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.2);
-  --glass-premium-bg: #141414;
-  --glass-premium-border: rgba(255, 255, 255, 0.04);
 
   /* Typography System */
   --font-display: "Bricolage Grotesque", "Instrument Sans", "Segoe UI", sans-serif;
   --font-body: var(--font-geist), var(--font-instrument), "Segoe UI", sans-serif;
+  --float-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --panel-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  --shadow-strength: 1;
 }
 
 /* ─── Diagrammatic chart tokens ───
@@ -273,7 +240,7 @@
   --dg-c3: var(--chart-3);
   --dg-c4: var(--chart-4);
   --dg-c5: var(--chart-5);
-  --dg-c6: var(--leopard-amber-dim);
+  --dg-c6: var(--brand);
   --dg-c7: var(--muted-foreground);
   --dg-pos: var(--chart-1);
   --dg-neg: var(--destructive);
@@ -290,7 +257,7 @@
      rule covers every focusable element (button, input, a, [tabindex], etc.)
      so Tab navigation reads at a glance without being visually loud. */
   :focus-visible {
-    outline: 2px solid rgba(255, 180, 0, 0.55);
+    outline: 2px solid color-mix(in srgb, var(--ring) 55%, transparent);
     outline-offset: 2px;
   }
 
@@ -323,43 +290,9 @@
   }
 
   ::selection {
-    background: var(--leopard-amber-glow, rgba(255, 180, 0, 0.25));
-    color: var(--leopard-text, #fff);
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+    color: var(--foreground);
   }
-}
-
-/* ─── Light Mode Overrides ─── */
-
-/* Glass classes */
-.light .glass {
-  background: #ffffff;
-  border: 1px solid #ebebeb;
-}
-.light .glass-elevated {
-  background: #ffffff;
-  border: 1px solid #ebebeb;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 8px 16px -4px rgba(0, 0, 0, 0.04),
-              inset 0 0 0 1px rgba(0, 0, 0, 0.02);
-}
-.light .glass-intense {
-  background: #ffffff;
-  border: 1px solid #ebebeb;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 8px 16px -4px rgba(0, 0, 0, 0.04),
-              0 24px 32px -8px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(0, 0, 0, 0.02);
-}
-.light .glass-card {
-  background: #ffffff;
-  border: 1px solid #ebebeb;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02), 0 2px 2px rgba(0, 0, 0, 0.04),
-              inset 0 0 0 1px rgba(0, 0, 0, 0.01);
-}
-.light .glass-premium {
-  background: rgba(253, 246, 227, 0.85);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-.light .glass-amber, .light .glass-amber-subtle {
-  background: rgba(212, 150, 0, 0.04);
-  border: 1px solid rgba(212, 150, 0, 0.12);
 }
 
 /* Noise overlay — static paper grain for light mode (GPU-cached, no animation) */
@@ -369,299 +302,55 @@
   animation: none;
 }
 
-/* Glow effects */
-.light .glow-amber { box-shadow: 0 0 20px rgba(212, 150, 0, 0.1); }
-.light .glow-amber-intense { box-shadow: 0 0 30px rgba(212, 150, 0, 0.15), 0 0 60px rgba(212, 150, 0, 0.05); }
-.light .text-glow-amber { text-shadow: 0 0 12px rgba(212, 150, 0, 0.2); }
-.light .hover-glow:hover { box-shadow: 0 0 16px rgba(212, 150, 0, 0.1); }
-.light .hover-lift-glow:hover { box-shadow: 0 0 16px rgba(212, 150, 0, 0.1); border-color: rgba(212, 150, 0, 0.12); }
-
-/* Scrollbars */
-.light ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); }
-.light ::-webkit-scrollbar-thumb:hover { background: rgba(212, 150, 0, 0.3); }
-.light * { scrollbar-color: rgba(0, 0, 0, 0.12) transparent; }
-.light .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); }
-.light .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
-
-/* ──── Bulk hardcoded Tailwind overrides ──── */
-
-/* bg-black → warm paper background */
-.light .bg-black { background: #faf8f1 !important; }
-
-/* bg-[#050505], bg-[#0a0a0a], bg-[#111], bg-[#111111] → warm paper surfaces */
-.light [class*="bg-[#050505]"] { background: #faf8f1 !important; }
-.light [class*="bg-[#0a0a0a]"] { background: #f7f1e3 !important; }
-.light [class*="bg-[#111]"] { background: #f7f1e3 !important; }
-.light [class*="bg-[#111111]"] { background: #f7f1e3 !important; }
-.light [class*="bg-[#1a1a1a]"] { background: #f5edd6 !important; }
-.light [class*="bg-[#171717]"] { background: #f5edd6 !important; }
-
-/* bg-white/[0.XX] → inverted dark overlays on light */
-.light :is([class^="bg-white/"], [class*=" bg-white/"]) { background: rgba(0, 0, 0, var(--tw-bg-opacity, 0.04)) !important; }
-.light [class~="bg-white/[0.03]"] { background: rgba(0, 0, 0, 0.02) !important; }
-.light [class~="bg-white/[0.04]"] { background: rgba(0, 0, 0, 0.025) !important; }
-.light [class~="bg-white/[0.05]"] { background: rgba(0, 0, 0, 0.03) !important; }
-.light [class~="bg-white/[0.06]"] { background: rgba(0, 0, 0, 0.04) !important; }
-.light [class~="bg-white/[0.08]"] { background: rgba(0, 0, 0, 0.05) !important; }
-.light [class~="bg-white/[0.1]"] { background: rgba(0, 0, 0, 0.06) !important; }
-.light [class~="bg-white/[0.12]"] { background: rgba(0, 0, 0, 0.07) !important; }
-
-/* hover:bg-white/[0.XX] → hover dark overlays */
-.light :is([class^="hover:bg-white/"], [class*=" hover:bg-white/"]) { --tw-bg-opacity-hover: 0.06; }
-.light [class~="hover:bg-white/[0.05]"]:hover { background: rgba(0, 0, 0, 0.04) !important; }
-.light [class~="hover:bg-white/[0.06]"]:hover { background: rgba(0, 0, 0, 0.05) !important; }
-.light [class~="hover:bg-white/[0.08]"]:hover { background: rgba(0, 0, 0, 0.06) !important; }
-
-/* border-white/[0.XX] → inverted borders */
-.light [class*="border-white/"] { border-color: rgba(0, 0, 0, 0.08) !important; }
-.light [class*="border-white/[0.04]"] { border-color: rgba(0, 0, 0, 0.05) !important; }
-.light [class*="border-white/[0.06]"] { border-color: rgba(0, 0, 0, 0.07) !important; }
-.light [class*="border-white/[0.08]"] { border-color: rgba(0, 0, 0, 0.09) !important; }
-.light [class*="border-white/[0.1]"] { border-color: rgba(0, 0, 0, 0.1) !important; }
-.light [class*="border-white/[0.12]"] { border-color: rgba(0, 0, 0, 0.12) !important; }
-
-/* ring-white/[0.XX] */
-.light [class*="ring-white/"] { --tw-ring-color: rgba(0, 0, 0, 0.1) !important; }
-
-/* divide-white/[0.XX] */
-.light [class*="divide-white/"] { border-color: rgba(0, 0, 0, 0.08) !important; }
-
-/* text-white → dark text */
-.light .text-white { color: #171717 !important; }
-
-/* Common hardcoded hex text colors */
-.light [class*="text-[#f5f5f5]"] { color: #171717 !important; }
-.light [class*="text-[#e5e5e5]"] { color: #262626 !important; }
-.light [class*="text-[#d4d4d4]"] { color: #404040 !important; }
-.light [class*="text-[#a3a3a3]"] { color: #525252 !important; }
-.light [class*="text-[#737373]"] { color: #737373 !important; }
-.light [class*="text-[#525252]"] { color: #8c8c8c !important; }
-.light [class*="text-[#404040]"] { color: #a3a3a3 !important; }
-.light [class*="text-[#dadada]"] { color: #333333 !important; }
-.light [class*="text-[#0a0a0a]"] { color: #0a0a0a !important; }
-.light [class*="text-[#505050]"] { color: #737373 !important; }
-
-/* Guards: the substring remap above also matches light:-prefixed tokens and
-   double-converts them (e.g. light:text-[#525252] — the intended sidebar-row
-   color — was being hijacked to #8c8c8c, 3.0:1 on the cream sidebar; axe
-   color-contrast flagged 23 nodes). Re-assert the intended value for
-   light:-prefixed tokens; these come later in the file, same !important
-   specificity, so they win. */
-.light [class*="light:text-[#171717]"] { color: #171717 !important; }
-.light [class*="light:text-[#262626]"] { color: #262626 !important; }
-.light [class*="light:text-[#333333]"] { color: #333333 !important; }
-.light [class*="light:text-[#404040]"] { color: #404040 !important; }
-.light [class*="light:text-[#525252]"] { color: #525252 !important; }
-.light [class*="light:text-[#8c8c8c]"] { color: #8c8c8c !important; }
-.light [class*="light:text-[#a3a3a3]"] { color: #a3a3a3 !important; }
-.light [class*="light:text-[#0a0a0a]"] { color: #0a0a0a !important; }
-/* Exception: the remap above uses substring matching, which also catches
-   variant-prefixed tokens — the composer textarea's `placeholder:text-[#505050]`
-   got its own text color hijacked to #737373 (4.46:1, under AA). Restore the
-   intended light text color; the placeholder keeps its own rule. */
-.light textarea[class*="placeholder:text-[#505050]"] { color: #262626 !important; }
-
-/* hover:text-white → hover dark */
-.light [class*="hover:text-white"]:hover { color: #171717 !important; }
-
-/* hover:text-[#hex] patterns */
-.light [class*="hover:text-[#e5e5e5]"]:hover { color: #262626 !important; }
-.light [class*="hover:text-[#a3a3a3]"]:hover { color: #525252 !important; }
-
-/* Selection */
-.light ::selection {
-  background: rgba(212, 150, 0, 0.2);
-  color: #171717;
-}
-
-/* Ambient glow background */
-.light [class*="bg-[radial-gradient(circle,rgba(255,180,0"] {
-  background: radial-gradient(circle, rgba(212, 150, 0, 0.04) 0%, transparent 70%) !important;
-}
-
-/* Markdown body */
-.light .markdown-body { color: #333; }
-.light .markdown-body h1, .light .markdown-body h2, .light .markdown-body h3 { color: #171717; }
-.light .markdown-body a { color: #b37e00; }
-.light .markdown-body code { background: rgba(0, 0, 0, 0.06); }
-.light .markdown-body blockquote { border-left-color: rgba(212, 150, 0, 0.3); color: #666; }
-.light .markdown-body th, .light .markdown-body td { border-color: rgba(0, 0, 0, 0.1); }
-.light .markdown-body th { background: rgba(0, 0, 0, 0.02); }
-.light .markdown-body > pre { background: #f7f1e3 !important; border-color: rgba(0, 0, 0, 0.1); }
-
-/* Streaming cursor */
-.light .streaming-cursor::after { color: #d49600; }
-
-/* Sidebar overlay */
-.light .sidebar-overlay { background: rgba(0, 0, 0, 0.3); }
-
-/* Schema canvas specific */
-.light .schema-canvas-grid {
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.12) 1px, transparent 1px) !important;
-}
-.light [class*="border-[#ffb4004d]"] { border-color: rgba(212, 150, 0, 0.3) !important; }
-.light [class*="bg-[#ffb40010]"] { background: rgba(212, 150, 0, 0.06) !important; }
-/* #a87700 (not #d49600) on cream: the brand wordmark measured 2.34:1 — axe
-   color-contrast. Darker amber passes AA-large for the signature sizes. */
-.light [class*="text-[#ffb400]"] { color: #8a6100 !important; }
-.light [class*="hover:text-[#ffb400]"]:hover { color: #8a6100 !important; }
-
-/* Pulsing dot (online indicators etc) */
-.light [class*="bg-emerald-400"] { --tw-bg-opacity: 1; }
-
-/* Shadow system for light */
-.light [class*="shadow-2xl"] { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1) !important; }
-.light [class*="shadow-xl"] { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important; }
-
-/* Placeholder colors */
-.light .placeholder\:text-muted-foreground::placeholder { color: #6b6b6b; }
-
-/* Brand amber adjustments for light */
-.light .text-leopard-amber { color: #d49600; }
-.light .bg-leopard-amber { background: #d49600; }
-.light .border-leopard-amber { border-color: #d49600; }
-
 /* ─── Leopard Texture Background ─── */
 .leopard-texture {
-  background-image: radial-gradient(ellipse 8px 6px at 20px 20px, rgba(255, 180, 0, 0.03) 0%, transparent 100%),
-                    radial-gradient(ellipse 6px 8px at 60px 50px, rgba(255, 180, 0, 0.025) 0%, transparent 100%),
-                    radial-gradient(ellipse 10px 7px at 100px 30px, rgba(255, 180, 0, 0.02) 0%, transparent 100%),
-                    radial-gradient(ellipse 7px 9px at 40px 80px, rgba(255, 180, 0, 0.03) 0%, transparent 100%),
-                    radial-gradient(ellipse 8px 6px at 120px 70px, rgba(255, 180, 0, 0.025) 0%, transparent 100%);
+  background-image: radial-gradient(ellipse 8px 6px at 20px 20px, color-mix(in srgb, var(--primary) 3%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 6px 8px at 60px 50px, color-mix(in srgb, var(--primary) 2.5%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 10px 7px at 100px 30px, color-mix(in srgb, var(--primary) 2%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 7px 9px at 40px 80px, color-mix(in srgb, var(--primary) 3%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 8px 6px at 120px 70px, color-mix(in srgb, var(--primary) 2.5%, transparent) 0%, transparent 100%);
   background-size: 140px 100px;
 }
 
 /* Half-strength paper identity for the chat main — warm amber fiber, GPU-cached static tile */
 .chat-paper-identity {
-  background-image: radial-gradient(ellipse 8px 6px at 20px 20px, rgba(255, 180, 0, 0.015) 0%, transparent 100%),
-                    radial-gradient(ellipse 6px 8px at 60px 50px, rgba(255, 180, 0, 0.0125) 0%, transparent 100%),
-                    radial-gradient(ellipse 10px 7px at 100px 30px, rgba(255, 180, 0, 0.01) 0%, transparent 100%),
-                    radial-gradient(ellipse 7px 9px at 40px 80px, rgba(255, 180, 0, 0.015) 0%, transparent 100%),
-                    radial-gradient(ellipse 8px 6px at 120px 70px, rgba(255, 180, 0, 0.0125) 0%, transparent 100%);
+  background-image: radial-gradient(ellipse 8px 6px at 20px 20px, color-mix(in srgb, var(--primary) 1.5%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 6px 8px at 60px 50px, color-mix(in srgb, var(--primary) 1.3%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 10px 7px at 100px 30px, color-mix(in srgb, var(--primary) 1%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 7px 9px at 40px 80px, color-mix(in srgb, var(--primary) 1.5%, transparent) 0%, transparent 100%),
+                    radial-gradient(ellipse 8px 6px at 120px 70px, color-mix(in srgb, var(--primary) 1.3%, transparent) 0%, transparent 100%);
   background-size: 140px 100px;
-}
-
-/* ─── Liquid Glass (Apple-style) ─── */
-.glass {
-  background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* ─── Solid surfaces (2026-08-26 glass retirement, DESIGN.md) ─────────────
  * Class names kept so existing consumers don't churn; every rule is now an
  * OPAQUE surface with the DESIGN.md elevation recipe: stacked small-offset
  * shadows + inset hairline. No backdrop-filter anywhere. */
-.glass-elevated {
-  background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 8px 16px -4px rgba(0, 0, 0, 0.25),
-              inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.glass-amber {
-  background: #141414;
-  border: 1px solid rgba(255, 180, 0, 0.15);
-}
-
-.glass-card {
-  background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 0 2px 2px rgba(0, 0, 0, 0.15),
-              inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
 
 .glass-intense {
-  background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 8px 16px -4px rgba(0, 0, 0, 0.25),
-              0 24px 32px -8px rgba(0, 0, 0, 0.3),
-              inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 1px rgb(0 0 0 / calc(0.2 * var(--shadow-strength))), 0 8px 16px -4px rgb(0 0 0 / calc(0.25 * var(--shadow-strength))),
+              0 24px 32px -8px rgb(0 0 0 / calc(0.3 * var(--shadow-strength))),
+              inset 0 1px 0 var(--hairline);
 }
 
 /* ─── Amber Glow Effects ─── */
-.glow-amber {
-  box-shadow: 0 0 20px rgba(255, 180, 0, 0.15),
-              0 0 60px rgba(255, 180, 0, 0.05);
-}
 
-.glow-amber-intense {
-  box-shadow: 0 0 30px rgba(255, 180, 0, 0.25),
-              0 0 80px rgba(255, 180, 0, 0.1),
-              0 0 120px rgba(255, 180, 0, 0.05);
-}
-
-.text-glow-amber {
-  text-shadow: 0 0 20px rgba(255, 180, 0, 0.3),
-               0 0 40px rgba(255, 180, 0, 0.15);
+.dark .text-glow-amber {
+  text-shadow: 0 0 20px color-mix(in srgb, var(--primary) 30%, transparent),
+               0 0 40px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 /* ─── Keyframe Animations ─── */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-@keyframes pulseAmber {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(255, 180, 0, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(255, 180, 0, 0.3),
-                0 0 80px rgba(255, 180, 0, 0.1);
-  }
-}
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-/* Φ9: removed `@keyframes grain` — was only consumed by the noise overlay
- * above, which now sits static (GPU-cached SVG turbulence). Dead keyframes
- * deleted to keep FRAMEWORK entry tidy. */
-
-@keyframes spotShift {
-  0%   { background-position: 0% 0%; }
-  25%  { background-position: 50% 25%; }
-  50%  { background-position: 25% 50%; }
-  75%  { background-position: 75% 75%; }
-  100% { background-position: 0% 0%; }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-.animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
-}
-.animate-shimmer {
-  animation: shimmer 2s linear infinite;
-  background-size: 200% 100%;
-}
-.animate-pulse-amber {
-  animation: pulseAmber 3s ease-in-out infinite;
-}
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-/* ─── Noise Grain Overlay ─── */
 /* Φ9: keyframe animation removed. The previous `grain 8s steps(10) infinite`
  * ran the noisy pseudo-element every 8s — the animated version barely
  * shifted at 200% viewport scale but burned frames under sustained sessions
@@ -710,21 +399,21 @@ pre code {
 
 /* Standalone pre blocks (not inside CodeBlock component) */
 .markdown-body > pre {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--wash) !important;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1rem 1.25rem;
 }
 
 /* ─── Markdown Content ─── */
 .markdown-body {
-  color: #e5e5e5;
+  color: var(--foreground);
   line-height: 1.7;
 }
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3 {
-  color: #f5f5f5;
+  color: var(--foreground);
   font-weight: 600;
   margin-top: 1.5em;
   margin-bottom: 0.5em;
@@ -733,22 +422,22 @@ pre code {
   margin-bottom: 1em;
 }
 .markdown-body a {
-  color: #ffb400;
+  color: var(--brand);
   text-decoration: none;
 }
 .markdown-body a:hover {
   text-decoration: underline;
 }
 .markdown-body code {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--fill);
   padding: 0.15em 0.4em;
   border-radius: 8px;
   font-size: 0.9em;
 }
 .markdown-body blockquote {
-  border-left: 3px solid rgba(255, 180, 0, 0.3);
+  border-left: 3px solid color-mix(in srgb, var(--primary) 30%, transparent);
   padding-left: 1em;
-  color: #a3a3a3;
+  color: var(--soft);
   margin: 1em 0;
 }
 .markdown-body ul,
@@ -779,28 +468,16 @@ pre code {
 }
 .markdown-body th,
 .markdown-body td {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
   padding: 0.5em 0.75em;
   text-align: left;
 }
 .markdown-body th {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--wash);
   font-weight: 600;
 }
 
 /* ─── Streaming cursor ─── */
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-.streaming-cursor::after {
-  content: '▊';
-  color: #ffb400;
-  animation: blink 0.8s step-end infinite;
-  margin-left: 2px;
-}
-
-/* ─── Mobile Responsiveness ─── */
 
 /* Prevent iOS zoom on input focus */
 @media (max-width: 768px) {
@@ -815,7 +492,7 @@ pre code {
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--scrim);
   }
   .sidebar-mobile {
     position: fixed;
@@ -868,11 +545,11 @@ pre code {
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, rgba(255, 255, 255, 0.08));
+  background: var(--scrollbar-thumb, var(--fill));
   border-radius: 4px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, rgba(255, 255, 255, 0.15));
+  background: var(--scrollbar-thumb-hover, var(--fill-strong));
 }
 
 /* Responsive text in markdown */
@@ -895,24 +572,6 @@ pre code {
   font-family: var(--font-body);
 }
 
-.text-display-lg {
-  font-size: 3rem;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.text-display-md {
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.text-display-sm {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 /* ─── Transition Curves ─── */
 :root {
   --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -921,88 +580,7 @@ pre code {
 }
 
 /* ─── Staggered Animations ─── */
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-stagger > * {
-  animation: fade-in-up 600ms var(--ease-out) backwards;
-}
-
-.animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.animate-stagger > *:nth-child(2) { animation-delay: 80ms; }
-.animate-stagger > *:nth-child(3) { animation-delay: 160ms; }
-.animate-stagger > *:nth-child(4) { animation-delay: 240ms; }
-.animate-stagger > *:nth-child(5) { animation-delay: 320ms; }
-.animate-stagger > *:nth-child(6) { animation-delay: 400ms; }
-.animate-stagger > *:nth-child(7) { animation-delay: 480ms; }
-.animate-stagger > *:nth-child(8) { animation-delay: 560ms; }
-
-.animate-stagger-scale > * {
-  animation: scale-in 600ms var(--ease-spring) backwards;
-}
-
-.animate-stagger-scale > *:nth-child(1) { animation-delay: 0ms; }
-.animate-stagger-scale > *:nth-child(2) { animation-delay: 80ms; }
-.animate-stagger-scale > *:nth-child(3) { animation-delay: 160ms; }
-.animate-stagger-scale > *:nth-child(4) { animation-delay: 240ms; }
-.animate-stagger-scale > *:nth-child(5) { animation-delay: 320ms; }
-
-/* ─── Premium Hover States ─── */
-.hover-lift {
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-}
-
-.hover-lift:hover {
-  transform: scale(1.02);
-}
-
-.hover-glow:hover {
-  box-shadow: 0 0 20px rgba(255, 180, 0, 0.15);
-}
-
-.hover-border-amber:hover {
-  border-color: rgba(255, 180, 0, 0.15);
-}
-
-.hover-lift-glow {
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
-}
-
-.hover-lift-glow:hover {
-  transform: scale(1.02);
-  box-shadow: 0 0 20px rgba(255, 180, 0, 0.15);
-  border-color: rgba(255, 180, 0, 0.15);
-}
-
-/* ─── Enhanced Glass Classes ─── */
-.glass-premium {
-  background: var(--glass-premium-bg, #141414);
-  border: 1px solid var(--glass-premium-border, rgba(255, 255, 255, 0.08));
-}
-
-.glass-amber-subtle {
-  background: rgba(255, 180, 0, 0.05);
-  border: 1px solid rgba(255, 180, 0, 0.12);
-}
 
 /* ─── macOS-style thin scrollbars ─── */
 ::-webkit-scrollbar {
@@ -1013,18 +591,18 @@ pre code {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, rgba(255, 255, 255, 0.1));
+  background: var(--scrollbar-thumb, var(--fill-strong));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, rgba(255, 255, 255, 0.2));
+  background: var(--scrollbar-thumb-hover, var(--fill-strong));
 }
 
 /* Firefox scrollbar (thin + theme-aware thumb). WebKit handled by the
    token-based ::-webkit-scrollbar block above. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb, rgba(255, 255, 255, 0.1)) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 /* Reveal-on-hover controls (message action bars, chat kebab). Subtle on
@@ -1046,25 +624,7 @@ pre code {
 }
 
 /* Greeting lens breath — CSS-driven (no rAF). Reduced-motion honored. */
-@keyframes glass-breath {
-  0%,
-  100% {
-    opacity: 0.65;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-.glass-breath {
-  animation: glass-breath 8s ease-in-out infinite;
-  will-change: transform, opacity;
-}
 @media (prefers-reduced-motion: reduce) {
-  .glass-breath {
-    animation: none;
-  }
   /* Catch-all (audit 2026-10-10): several surfaces (trace-waterfall,
      agent-status, thinking-indicator, chart, file-tree, todo-list, timeline,
      regenerate-menu) use animate-in/animate-pulse without a motion-reduce
@@ -1074,15 +634,11 @@ pre code {
   .animate-pulse,
   .animate-ping,
   .animate-spin,
-  .animate-bounce,
-  .animate-pulse-amber,
-  .animate-shimmer {
+  .animate-bounce {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }
-
-/* ─── StreamItDown: shiki dual-theme token swap + code-block chrome ─── */
 /* shiki codeToHtml(.., {themes:{dark,light}, defaultColor:false}) emits
    --shiki-dark / --shiki-light on each token; the resolved color swaps by the
    .light ancestor so a single highlighted string reads in both modes (no
@@ -1182,23 +738,15 @@ pre code {
 /* Run button: filled accent pill, not a ghost — the only colored element in
    the header. Signals "this code is executable." */
 .markdown-body .cb-btn-run {
-  background: rgba(255, 180, 0, 0.12);
-  color: #ffb400;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--brand);
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 6px;
 }
 .markdown-body .cb-btn-run:hover {
-  background: rgba(255, 180, 0, 0.22);
-  color: #ffb400;
-}
-.light .markdown-body .cb-btn-run {
-  background: rgba(180, 130, 0, 0.1);
-  color: #8a5c00;
-}
-.light .markdown-body .cb-btn-run:hover {
-  background: rgba(180, 130, 0, 0.18);
-  color: #6b4400;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--brand);
 }
 .markdown-body .cb-body {
   padding: 14px 16px 14px 16px;
@@ -1358,7 +906,7 @@ pre code {
 }
 .markdown-body .cb-mermaid-loading {
   padding: 12px 14px;
-  color: #707070;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-family: var(--font-mono);
 }
@@ -1370,12 +918,12 @@ pre code {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  color: #8a8a8a;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-family: var(--font-mono);
 }
 .markdown-body .cb-mermaid-softfail .cb-mermaid-sourcebtn {
-  color: var(--ag-amber, #d49600);
+  color: var(--brand);
 }
 /* Inline (no-canvas) mermaid: a plain centered column that expands down the
    page like normal chat content. The "view source" toggle is a quiet mono
@@ -1397,16 +945,13 @@ pre code {
   font-size: 10px;
   font-family: var(--font-mono);
   cursor: pointer;
-  color: #606060;
+  color: var(--muted-foreground);
   transition: color 120ms ease, opacity 120ms ease;
   opacity: 0.65;
 }
 .markdown-body .cb-mermaid-sourcebtn:hover {
-  color: #ffb400;
+  color: var(--brand);
   opacity: 1;
-}
-.light .markdown-body .cb-mermaid-sourcebtn {
-  color: #8a6d2f;
 }
 /* Floating chrome — top-right, minimal & quiet. Anti-ai-slop: no icons, just text. */
 .markdown-body .cb-mermaid-chrome {
@@ -1418,14 +963,10 @@ pre code {
   align-items: center;
   padding: 3px 6px;
   border-radius: 12px;
-  background: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--popover);
+  border: 1px solid var(--hairline);
   pointer-events: auto;
   z-index: 1;
-}
-.light .markdown-body .cb-mermaid-chrome {
-  background: rgba(252, 248, 233, 0.85);
-  border-color: rgba(0, 0, 0, 0.06);
 }
 .markdown-body .cb-mermaid-btn {
   display: inline-flex;
@@ -1437,22 +978,15 @@ pre code {
   border-radius: 9999px;
   font-size: 11px;
   font-family: var(--font-mono);
-  color: #d6d6d6;
+  color: var(--foreground);
   background: transparent;
   border: 0;
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 .markdown-body .cb-mermaid-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-.light .markdown-body .cb-mermaid-btn {
-  color: #5a4a20;
-}
-.light .markdown-body .cb-mermaid-btn:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: #1f1607;
+  background: var(--fill);
+  color: var(--foreground);
 }
 .markdown-body .cb-mermaid-btn-z {
   min-width: 44px;
@@ -1464,12 +998,9 @@ pre code {
 .markdown-body .cb-mermaid-sep {
   width: 1px;
   height: 14px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--fill-strong);
   margin: 0 2px;
   flex-shrink: 0;
-}
-.light .markdown-body .cb-mermaid-sep {
-  background: rgba(0, 0, 0, 0.12);
 }
 /* code-mode: anchor the chrome to the bottom-left edge so it doesn't cover
    the diagram when the user toggles to source view. */
@@ -1484,13 +1015,9 @@ pre code {
    surface rather than floating on a void. */
 .markdown-body .cb-mermaid-viewport-fs {
   min-height: 60vh;
-  background: rgba(255, 250, 240, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--wash);
+  border: 1px solid var(--hairline);
   border-radius: 16px;
-}
-.light .markdown-body .cb-mermaid-viewport-fs {
-  background: #fffaf0;
-  border-color: rgba(0, 0, 0, 0.08);
 }
 .markdown-body .cb-mermaid-fullscreen {
   width: 100%;
@@ -1498,82 +1025,17 @@ pre code {
 /* Quiet paper tint behind the inline viewport too — the shape of the
    diagram now reads as a contained card rather than a transparent overlay. */
 .markdown-body .cb-mermaid-viewport {
-  background: rgba(255, 250, 240, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-.light .markdown-body .cb-mermaid-viewport {
-  background: #fffaf0;
-  border-color: rgba(0, 0, 0, 0.06);
+  background: var(--wash);
+  border: 1px solid var(--hairline);
 }
 
 /* Right-to-left glimmer sweep — the live "Thinking" indicator. A short light
    band rides a thin amber track, sweeping from the right edge to the left and
    fading at both ends. GPU-friendly (transform + opacity only). */
-.glimmer-track {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  width: 34px;
-  height: 4px;
-  border-radius: 9999px;
-  background: rgba(255, 180, 0, 0.14);
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-.glimmer-sweep {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 42%;
-  border-radius: 9999px;
-  background: linear-gradient(
-    270deg,
-    rgba(255, 180, 0, 0),
-    rgba(255, 200, 60, 0.95) 50%,
-    rgba(255, 180, 0, 0)
-  );
-  animation: glimmer-rl 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform, opacity;
-}
-@keyframes glimmer-rl {
-  0%, 8% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-76px); /* clears the 34px track + sweep width */
-    opacity: 0;
-  }
-}
 
 /* Reasoning-effort golden shimmer — a pulsing amber aura directly on the brain
    glyph (drop-shadow only; NO overlay rectangle) while reasoning is active.
    Ash state is just the icon recolored; no animation in off. */
-@keyframes brain-shimmer {
-  0%, 100% {
-    filter: drop-shadow(0 0 2px rgba(255, 180, 0, 0.55))
-      drop-shadow(0 0 0 rgba(255, 205, 70, 0));
-  }
-  50% {
-    filter: drop-shadow(0 0 6px rgba(255, 180, 0, 0.95))
-      drop-shadow(0 0 10px rgba(255, 205, 70, 0.55));
-  }
-}
-.brain-shimmer {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.brain-shimmer svg {
-  animation: brain-shimmer 1.3s ease-in-out infinite;
-}
 
 /* KaTeX (math) — light/warm theme overrides to keep the math paper-toned.
    Raised formula size (2026-08-17): inline = 1.22em, display blocks larger. */
@@ -1620,9 +1082,6 @@ pre code {
   height: auto;
   margin: 0 auto;
 }
-.light .markdown-body .katex {
-  color: #1f1607;
-}
 .markdown-body .katex .mord,
 .markdown-body .katex .mop,
 .markdown-body .katex .mbin,
@@ -1641,114 +1100,6 @@ pre code {
 .markdown-body .katex .mathcal,
 .markdown-body .katex .mathbf {
   color: inherit;
-}
-
-/* ─── Phase 11: chat-bubble / block hairlines + glass edge ─── */
-/* Per-mode hairline rings on user + assistant message blocks. Keeps dark
- * contrast quiet (<8% luma shift) and gives light mode a warm espresso edge
- * so amber bubbles have visible boundary against the cream background.
- * Assistant root inherits a 1px surround; reasoning gets its tighter left rail;
- * kaTeX display blocks get a subtle lined rule (Lux-typography nod). */
-
-.cb-reasoning {
-  position: relative;
-}
-.cb-reasoning::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 2px;
-  bottom: 2px;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 180, 0, 0.32) 0%,
-    rgba(255, 180, 0, 0.08) 100%
-  );
-}
-.light .cb-reasoning::before {
-  background: linear-gradient(
-    180deg,
-    rgba(212, 150, 0, 0.42) 0%,
-    rgba(212, 150, 0, 0.12) 100%
-  );
-}
-
-/* Expanded reasoning body — fades a hint of amber at the top to make the
- * "thinking" stream visually distinct from the markdown answer that follows
- * it. Hairline amber left-border picks up the same accent as the Brain
- * chevron header. Slightly cooler text color than the body so the eye reads
- * it as meta-content, not the answer. */
-.cb-reasoning-body {
-  position: relative;
-  padding-left: 12px;
-  border-left: 1px solid rgba(255, 180, 0, 0.25);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 180, 0, 0.04) 0%,
-    transparent 100%
-  );
-  border-radius: 0 12px 12px 0;
-}
-.light .cb-reasoning-body {
-  border-left-color: rgba(212, 150, 0, 0.35);
-  background: linear-gradient(
-    180deg,
-    rgba(212, 150, 0, 0.05) 0%,
-    transparent 100%
-  );
-}
-
-.cb-katex-block {
-  position: relative;
-  padding: 6px 14px;
-  margin: 14px 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.015);
-  border-radius: 12px;
-}
-.light .cb-katex-block {
-  border-left-color: rgba(120, 80, 20, 0.22);
-  background: rgba(120, 80, 20, 0.025);
-}
-
-/* Liquid-glass edge highlight — 1px inset hairline + inner shadow so glass
- * surfaces read as physical plates, not flat tinted panels. Attach with
- * data-cb-glass or class on the element. */
-.cb-glass-edge {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-.light .cb-glass-edge {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.04);
-}
-
-/* Status row — replaces the Loading… dots with a glyph-stamped line that
- * shares the assistant root line so chat-shell shimmer reads as part of the
- * conversation, not a separate frame. */
-.cb-status-row {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.32);
-}
-.light .cb-status-row {
-  color: rgba(0, 0, 0, 0.42);
-}
-.cb-status-row .cb-status-glyph {
-  font-size: 10px;
-  color: rgba(255, 180, 0, 0.6);
-  text-transform: uppercase;
-}
-.light .cb-status-row .cb-status-glyph {
-  color: rgba(212, 150, 0, 0.75);
 }
 
 /* ── Composer glimmer — a slow, subtle amber light travelling the composer
@@ -1773,7 +1124,7 @@ pre code {
     from var(--composer-glimmer-angle),
     transparent 0deg,
     transparent 295deg,
-    rgba(255, 180, 0, 0.55) 330deg,
+    color-mix(in srgb, var(--primary) 55%, transparent) 330deg,
     transparent 360deg
   );
   -webkit-mask:
@@ -1786,16 +1137,6 @@ pre code {
   mask-composite: exclude;
   pointer-events: none;
   animation: composer-glimmer-spin 8s linear infinite;
-}
-
-.light .composer-glimmer::before {
-  background: conic-gradient(
-    from var(--composer-glimmer-angle),
-    transparent 0deg,
-    transparent 295deg,
-    rgba(212, 150, 0, 0.5) 330deg,
-    transparent 360deg
-  );
 }
 
 @keyframes composer-glimmer-spin {
@@ -1836,7 +1177,7 @@ pre code {
   background-image: linear-gradient(
     90deg,
     transparent 40%,
-    rgba(255, 180, 0, 0.95) 50%,
+    color-mix(in srgb, var(--primary) 95%, transparent) 50%,
     transparent 60%
   );
   background-size: 300% 100%;
@@ -1845,15 +1186,6 @@ pre code {
   -webkit-text-fill-color: transparent;
   color: transparent;
   animation: text-glimmer-rtl 2s linear infinite;
-}
-
-.light .text-glimmer::before {
-  background-image: linear-gradient(
-    90deg,
-    transparent 40%,
-    rgba(212, 150, 0, 0.9) 50%,
-    transparent 60%
-  );
 }
 
 @keyframes text-glimmer-rtl {
@@ -1903,13 +1235,9 @@ pre code {
   vertical-align: -0.12em;
   animation: leopard-caret-pulse 0.9s ease-in-out infinite;
 }
-.dark .leopard-stream-caret {
-  background: #ffb400;
-  box-shadow: 0 0 10px rgba(255, 180, 0, 0.55);
-}
-.light .leopard-stream-caret {
-  background: #d49600;
-  box-shadow: 0 0 8px rgba(212, 150, 0, 0.4);
+.leopard-stream-caret {
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
 }
 @keyframes leopard-caret-pulse {
   0%, 100% { opacity: 1; }
@@ -1924,11 +1252,8 @@ pre code {
 .markdown-body .leopard-fresh-tail {
   transition: color 700ms ease;
 }
-.dark .markdown-body .leopard-fresh-tail {
-  color: #ffd274;
-}
-.light .markdown-body .leopard-fresh-tail {
-  color: #b47e00;
+.markdown-body .leopard-fresh-tail {
+  color: var(--brand);
 }
 @media (prefers-reduced-motion: reduce) {
   .markdown-body .leopard-fresh-tail { transition: none; }
@@ -1941,46 +1266,13 @@ pre code {
    default): black offsets (0.2–0.35) on dark + white-alpha inset hairlines
    (0.04–0.08). Light-theme values follow the DESIGN.md table (4–12% black)
    and live under .light. Never pair these with heavy single drop-shadows. */
-.elev-1 {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
 .elev-2 {
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-.elev-3 {
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3), 0 8px 8px -8px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-.elev-4 {
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3), 0 8px 16px -4px rgba(0, 0, 0, 0.3),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 1px 1px rgb(0 0 0 / calc(0.2 * var(--shadow-strength))), 0 2px 2px rgb(0 0 0 / calc(0.3 * var(--shadow-strength))),
+    inset 0 0 0 1px var(--hairline);
 }
 .elev-5 {
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 8px 16px -4px rgba(0, 0, 0, 0.3),
-    0 24px 32px -8px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-/* Light-theme elevation — per DESIGN.md table (4–12% black offsets + inset
-   hairline #00000014 ≈ rgba(0,0,0,0.08)) */
-.light .elev-1 {
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-.light .elev-2 {
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 2px 2px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-.light .elev-3 {
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1), 0 8px 8px -8px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-.light .elev-4 {
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1), 0 8px 16px -4px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-.light .elev-5 {
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 8px 16px -4px rgba(0, 0, 0, 0.1),
-    0 24px 32px -8px rgba(0, 0, 0, 0.15), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 1px rgb(0 0 0 / calc(0.25 * var(--shadow-strength))), 0 8px 16px -4px rgb(0 0 0 / calc(0.3 * var(--shadow-strength))),
+    0 24px 32px -8px rgb(0 0 0 / calc(0.35 * var(--shadow-strength))), inset 0 0 0 1px var(--hairline);
 }
 
 /* Empty-state greeting face — Space Grotesk (DESIGN.md editorial third face). */

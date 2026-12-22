@@ -83,12 +83,12 @@ export function FlowGraph({
           <div
             key={node.id}
             className={cn(
-              "fade-in zoom-in-95 animate-in fill-mode-both absolute flex items-center justify-center rounded-md border text-center text-[11.5px] leading-tight duration-300",
+              "fade-in zoom-in-95 animate-in fill-mode-both absolute flex items-center justify-center rounded-md border text-center text-[12px] leading-tight duration-300",
               node.state === "done" &&
-                "border-foreground/10 bg-foreground/[0.04] text-foreground/50",
+                "border-border bg-wash text-muted-foreground",
               node.state === "active" &&
-                "text-foreground/90 dark:border-[#ffb400]/30 dark:bg-[#ffb400]/10 light:border-[#d49600]/30 light:bg-[#d49600]/10",
-              node.state === "pending" && "border-foreground/8 text-foreground/35 border-dashed",
+                "text-foreground border-primary/25 bg-primary/10",
+              node.state === "pending" && "border-hairline text-muted-foreground border-dashed",
             )}
             style={{
               left: node.column * COL_W,

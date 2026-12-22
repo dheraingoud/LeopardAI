@@ -131,7 +131,7 @@ export function TurnRail({
                       "group-hover:w-6! group-focus-visible:w-6!",
                       onScreen
                         ? "bg-foreground/50 group-focus-within/rail:w-[18px] group-hover/rail:w-[18px]"
-                        : "bg-foreground/15",
+                        : "bg-fill-strong",
                     ),
               )}
             />
@@ -156,7 +156,7 @@ export function TurnRail({
                   {payload?.title}
                 </p>
                 {payload?.preview && (
-                  <p className="text-foreground/50 mt-1 line-clamp-3 text-[13px] leading-relaxed">
+                  <p className="text-muted-foreground mt-1 line-clamp-3 text-[13px] leading-relaxed">
                     {payload.preview}
                   </p>
                 )}

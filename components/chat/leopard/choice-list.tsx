@@ -27,7 +27,7 @@ export function ChoiceList({
   return (
     <div data-slot="choice-list" className={cn(paper, "my-2 flex flex-col gap-2.5 rounded-xl p-4")}>
       {title && (
-        <p className="text-[13.5px] font-medium dark:text-[#e8e8e8] light:text-[#1f1607]">{title}</p>
+        <p className="text-[13px] font-medium text-foreground">{title}</p>
       )}
       {options.map((option) => {
         const picked = chosen === option.name;
@@ -37,25 +37,25 @@ export function ChoiceList({
             className={cn(
               field,
               "flex items-center gap-3 rounded-xl px-3.5 py-3",
-              picked && "ring-1 ring-[#ffb400]/50",
+              picked && "ring-1 ring-ring/50",
             )}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-baseline gap-2">
-                <span className="text-[13.5px] font-medium dark:text-[#e8e8e8] light:text-[#1f1607]">
+                <span className="text-[13px] font-medium text-foreground">
                   {option.name}
                 </span>
                 {option.recommended && (
-                  <span className={cn(mono, "text-[10.5px] dark:text-[#ffb400] light:text-[#b07d00]")}>
+                  <span className={cn(mono, "text-[11px] text-brand")}>
                     Recommended
                   </span>
                 )}
               </span>
               {option.description && (
-                <span className="text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">{option.description}</span>
+                <span className="text-[13px] text-soft">{option.description}</span>
               )}
               {option.detail && (
-                <span className={cn(mono, "text-[11.5px] dark:text-[#737373] light:text-[#6b6b6b]")}>
+                <span className={cn(mono, "text-[12px] text-muted-foreground")}>
                   {option.detail}
                 </span>
               )}

@@ -45,8 +45,8 @@ export function Timeline({
               mono,
               "pt-[3px] text-end tabular-nums",
               event.when === "future"
-                ? "text-foreground/25"
-                : "text-foreground/40",
+                ? "text-muted-foreground"
+                : "text-muted-foreground",
             )}
           >
             {event.time}
@@ -57,7 +57,7 @@ export function Timeline({
               className={cn(
                 "mt-1 size-2 shrink-0 rounded-full",
                 event.when === "now" &&
-                  "dark:bg-[#ffb400] light:bg-[#d49600] ring-4 ring-[#ffb400]/15",
+                  "bg-primary ring-4 ring-ring/15",
                 event.when === "past" && "bg-foreground/30",
                 event.when === "future" &&
                   "border-foreground/20 border bg-transparent",
@@ -68,8 +68,8 @@ export function Timeline({
                 className={cn(
                   "w-px flex-1",
                   event.when === "future"
-                    ? "bg-foreground/[0.08]"
-                    : "bg-foreground/15",
+                    ? "bg-fill"
+                    : "bg-fill-strong",
                 )}
               />
             )}
@@ -85,15 +85,15 @@ export function Timeline({
               className={cn(
                 "text-[13px] break-words",
                 event.when === "future"
-                  ? "text-foreground/40"
-                  : "text-foreground/90",
+                  ? "text-muted-foreground"
+                  : "text-foreground",
                 event.when === "now" && "font-medium",
               )}
             >
               {event.title}
             </span>
             {event.detail && (
-              <span className="text-foreground/45 text-xs leading-relaxed break-words">
+              <span className="text-muted-foreground text-xs leading-relaxed break-words">
                 {event.detail}
               </span>
             )}

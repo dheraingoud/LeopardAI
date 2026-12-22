@@ -17,9 +17,9 @@ export interface TraceSpan {
 }
 
 const TONE: Record<SpanStatus, string> = {
-  running: "dark:bg-[#ffb400] light:bg-[#d49600]",
+  running: "bg-primary",
   completed: "bg-foreground/35",
-  failed: "bg-red-500/80",
+  failed: "bg-danger/80",
 };
 
 export function TraceWaterfall({
@@ -42,8 +42,8 @@ export function TraceWaterfall({
       {...props}
     >
       <div className="flex items-baseline justify-between">
-        <span className="text-[13.5px] font-medium">Trace</span>
-        <span className={cn(mono, "text-foreground/35 tabular-nums")}>{totalMs}ms</span>
+        <span className="text-[13px] font-medium">Trace</span>
+        <span className={cn(mono, "text-muted-foreground tabular-nums")}>{totalMs}ms</span>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -56,7 +56,7 @@ export function TraceWaterfall({
               className="fade-in slide-in-from-left-1 animate-in fill-mode-both grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-2 duration-300"
             >
               <span
-                className="text-foreground/70 min-w-0 truncate text-xs"
+                className="text-soft min-w-0 truncate text-xs"
                 style={{ paddingInlineStart: `${item.depth * 0.75}rem` }}
               >
                 {item.name}
@@ -71,7 +71,7 @@ export function TraceWaterfall({
                   style={{ insetInlineStart: `${left}%`, width: `${width}%` }}
                 />
               </span>
-              <span className={cn(mono, "text-foreground/30 text-end tabular-nums")}>
+              <span className={cn(mono, "text-muted-foreground text-end tabular-nums")}>
                 {item.durationMs}
               </span>
             </div>

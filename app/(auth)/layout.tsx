@@ -9,10 +9,10 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-[100dvh] flex flex-col dark:bg-black light:bg-white relative overflow-hidden">
+    <div className="min-h-[100dvh] flex flex-col bg-background relative overflow-hidden">
       {/* Ambient background */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[radial-gradient(circle,rgba(255,180,0,0.04)_0%,transparent_70%)]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--primary)_4%,transparent)_0%,transparent_70%)]" />
         <div className="absolute inset-0 leopard-texture opacity-20" />
       </div>
 
@@ -23,7 +23,7 @@ export default function AuthLayout({
         transition={{ duration: 0.5 }}
         className="relative z-10 flex items-center px-6 py-5"
       >
-        <Link href="/" className="font-signature text-2xl text-[#ffb400] text-glow-amber hover:tracking-wider transition-all">
+        <Link href="/" className="font-signature text-2xl text-brand text-glow-amber hover:tracking-wider transition-all">
           Leopard
         </Link>
       </motion.nav>

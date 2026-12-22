@@ -53,7 +53,7 @@ export function GenerationLoader({
           );
         })}
       </div>
-      <span className="text-foreground/55 shimmer motion-reduce:shimmer-none relative inline-block text-sm">
+      <span className="text-muted-foreground shimmer motion-reduce:shimmer-none relative inline-block text-sm">
         {label}
       </span>
     </div>

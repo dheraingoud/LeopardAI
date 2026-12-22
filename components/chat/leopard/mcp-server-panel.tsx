@@ -8,7 +8,7 @@ import { MCP_PRESETS, parseMcpJson, toMcpJson, type McpServerInput, type McpTran
 import { useMcpServers, type McpServerRow } from "@/hooks/use-mcp-servers";
 import { skillErrorMessage } from "@/lib/skill-store";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { field, mono, paper } from "./surfaces";
+import { field, mono } from "./surfaces";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -31,10 +31,10 @@ function checkState(server: McpServerRow, checking: boolean): CheckState {
 }
 
 const DOT: Record<CheckState, string> = {
-  ok: "bg-emerald-500",
-  failed: "bg-red-500",
-  unchecked: "dark:bg-[#404040] light:bg-[#c0c0c0]",
-  checking: "bg-[#ffb400] animate-pulse motion-reduce:animate-none",
+  ok: "bg-success",
+  failed: "bg-danger",
+  unchecked: "bg-muted-foreground/50",
+  checking: "bg-primary animate-pulse motion-reduce:animate-none",
 };
 
 function checkLabel(server: McpServerRow, state: CheckState): string {
@@ -47,8 +47,8 @@ function checkLabel(server: McpServerRow, state: CheckState): string {
 }
 
 const SWITCH =
-  "data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.22] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white";
-const SECTION = "pt-1 text-[10.5px] font-medium uppercase tracking-wide dark:text-[#5a5a5a] light:text-[#737373]";
+  "data-checked:bg-primary data-unchecked:bg-fill-strong";
+const SECTION = "pt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground";
 
 export function ServerRow({
   server,
@@ -78,7 +78,7 @@ export function ServerRow({
   const endpoint = server.transport === "stdio" ? server.command : server.url;
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-2 rounded-xl pe-1.5 transition-colors hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]">
+      <div className="flex items-center gap-2 rounded-xl pe-1.5 transition-colors hover:bg-wash">
       <button
         type="button"
         aria-expanded={expanded}
@@ -87,20 +87,20 @@ export function ServerRow({
       >
         <ChevronRightIcon
           className={cn(
-            "size-3 shrink-0 transition-transform duration-200 motion-reduce:transition-none dark:text-[#505050] light:text-[#a0a0a0]",
+            "size-3 shrink-0 transition-transform duration-200 motion-reduce:transition-none text-muted-foreground",
             expanded && "rotate-90",
           )}
         />
-        <PlugIcon className="size-3.5 shrink-0 dark:text-[#808080] light:text-[#6b6b6b]" />
+        <PlugIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <span
           className={cn(
-            "min-w-0 flex-1 truncate text-[13.5px]",
-            server.enabled ? "dark:text-[#e5e5e5] light:text-[#262626]" : "dark:text-[#666] light:text-[#909090]",
+            "min-w-0 flex-1 truncate text-[13px]",
+            server.enabled ? "text-foreground" : "text-muted-foreground",
           )}
         >
           {server.name}
         </span>
-        <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#737373]")}>{server.transport}</span>
+        <span className={cn(mono, "shrink-0 text-muted-foreground")}>{server.transport}</span>
         <span title={label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state])} />
         <span className="sr-only">{label}</span>
       </button>
@@ -116,7 +116,7 @@ export function ServerRow({
       {expanded && (
         <div className="flex flex-col gap-1.5 px-1.5 ps-8 pb-2">
           {endpoint && (
-            <span className={cn(field, mono, "w-fit max-w-full truncate rounded-md px-1.5 py-0.5 dark:text-[#7a7a7a] light:text-[#6a6a6a]")}>
+            <span className={cn(field, mono, "w-fit max-w-full truncate rounded-md px-1.5 py-0.5 text-muted-foreground")}>
               {server.transport}: {endpoint}
             </span>
           )}
@@ -125,7 +125,7 @@ export function ServerRow({
             data-slot="mcp-check"
             className={cn(
               "text-[12px] leading-snug",
-              state === "failed" ? "dark:text-red-400 light:text-red-600" : "dark:text-[#8a8a8a] light:text-[#6a6a6a]",
+              state === "failed" ? "text-danger" : "text-muted-foreground",
             )}
           >
             {label}
@@ -147,11 +147,11 @@ export function ServerRow({
                       className={SWITCH}
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className={cn(mono, "truncate", on ? "dark:text-[#c0c0c0] light:text-[#3a3a3a]" : "dark:text-[#505050] light:text-[#a8a8a8]")}>
+                      <span className={cn(mono, "truncate", on ? "text-soft" : "text-muted-foreground")}>
                         {tool.name}
                       </span>
                       {tool.description && (
-                        <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#737373]">{tool.description}</span>
+                        <span className="truncate text-[11px] text-muted-foreground">{tool.description}</span>
                       )}
                     </span>
                     <Button
@@ -163,7 +163,7 @@ export function ServerRow({
                       onClick={() => onToolPrefs(server._id, tool.name, { autoApprove: !auto })}
                       className={cn(
                         "h-6 w-[72px] rounded-md px-2 text-[10px] font-mono uppercase tracking-tight",
-                        auto ? "dark:text-[#e5e5e5] light:text-[#262626]" : "dark:text-[#666] light:text-[#909090]",
+                        auto ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {auto ? "no ask" : "ask first"}
@@ -180,9 +180,9 @@ export function ServerRow({
             <ul data-slot="mcp-prompts" className="flex flex-col gap-0.5">
               {server.check.prompts.map((prompt) => (
                 <li key={prompt.name} className="flex min-w-0 flex-col">
-                  <span className={cn(mono, "truncate dark:text-[#c0c0c0] light:text-[#3a3a3a]")}>{`/mcp__${server.name}__${prompt.name}`}</span>
+                  <span className={cn(mono, "truncate text-soft")}>{`/mcp__${server.name}__${prompt.name}`}</span>
                   {prompt.description && (
-                    <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#737373]">{prompt.description}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">{prompt.description}</span>
                   )}
                 </li>
               ))}
@@ -190,7 +190,7 @@ export function ServerRow({
             </>
           ) : null}
           {server.headerNames.length > 0 && (
-            <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#808080] light:text-[#6b6b6b]")}>
+            <span data-slot="mcp-header-names" className={cn(mono, "text-muted-foreground")}>
               {server.headerNames.map((h) => `${h}: ••••`).join(", ")}
             </span>
           )}
@@ -201,7 +201,7 @@ export function ServerRow({
               disabled={checking}
               onClick={() => onTest(server._id)}
               aria-label={`Test ${server.name}`}
-              className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#6a6a6a] hover:dark:text-white hover:light:text-black"
+              className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-foreground"
             >
               {checking ? "testing" : "test"}
             </Button>
@@ -211,7 +211,7 @@ export function ServerRow({
                 size="sm"
                 onClick={() => onSignOut(server._id)}
                 aria-label={`Sign out of ${server.name}`}
-                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#6a6a6a] hover:dark:text-white hover:light:text-black"
+                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-foreground"
               >
                 sign out
               </Button>
@@ -221,7 +221,7 @@ export function ServerRow({
                 size="sm"
                 onClick={() => onSignIn(server._id)}
                 aria-label={`Sign in to ${server.name}`}
-                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors dark:text-[#ffb400] light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.08] hover:light:bg-[#d49600]/[0.08]"
+                className="h-7 rounded-md px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors text-brand hover:bg-primary/10"
               >
                 sign in
               </Button>
@@ -232,7 +232,7 @@ export function ServerRow({
               onClick={() => onRemove(server._id)}
               aria-label="Remove server"
               title="Remove"
-              className="rounded-md transition-colors dark:text-[#5a5a5a] light:text-[#a0a0a0] hover:dark:bg-red-500/10 hover:light:bg-red-500/10 hover:dark:text-red-400 hover:light:text-red-500"
+              className="rounded-md transition-colors text-muted-foreground hover:bg-danger/10 hover:text-danger"
             >
               <Trash2 className="size-3.5" />
             </Button>
@@ -367,18 +367,18 @@ function PanelBody() {
 
   const enabled = servers.filter((s) => s.enabled).length;
   const inputCls =
-    "w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none dark:bg-black/40 light:bg-white/60 dark:text-[#e5e5e5] light:text-[#262626] dark:border dark:border-white/10 light:border light:border-black/10 placeholder:dark:text-[#505050] placeholder:light:text-[#aaaaaa] focus:dark:border-[#ffb400]/[0.5] focus:light:border-[#d49600]/[0.5]";
+    "w-full h-9 px-3 rounded-lg text-[12px] md:text-[12px] font-mono outline-none bg-wash text-foreground border border-border placeholder:text-muted-foreground focus:border-primary/50";
 
   return (
     <>
-            <div className="flex h-14 shrink-0 items-center justify-between border-b px-5 dark:border-white/[0.07] light:border-black/[0.07]">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b px-5 border-hairline">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-7 items-center justify-center rounded-lg dark:bg-[#ffb400]/[0.12] light:bg-[#d49600]/[0.14]">
-                  <PlugIcon className="size-3.5 dark:text-[#ffb400] light:text-[#d49600]" />
+                <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10">
+                  <PlugIcon className="size-3.5 text-brand" />
                 </div>
                 <div className="leading-tight">
-                  <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">MCP Servers</DialogTitle>
-                  <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#6b6b6b]")}>tools and prompts</p>
+                  <DialogTitle className="text-[13px] font-medium text-foreground">MCP Servers</DialogTitle>
+                  <p className={cn(mono, "text-muted-foreground")}>tools and prompts</p>
                 </div>
               </div>
               <DialogClose
@@ -396,8 +396,8 @@ function PanelBody() {
               )}
               {servers.length === 0 ? (
                 <div className="py-16 text-center">
-                  <p className="text-[13px] dark:text-[#737373] light:text-[#808080]">No servers configured yet.</p>
-                  <p className={cn(mono, "mt-1 dark:text-[#505050] light:text-[#a8a8a8]")}>
+                  <p className="text-[13px] text-muted-foreground">No servers configured yet.</p>
+                  <p className={cn(mono, "mt-1 text-muted-foreground")}>
                     Add one to expose its tools to the model.
                   </p>
                 </div>
@@ -447,10 +447,10 @@ function PanelBody() {
                     exit={{ opacity: 0, height: 0 }}
                     className="overflow-hidden"
                   >
-                    <div className="mt-3 rounded-xl border p-4 dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.02]">
+                    <div className="mt-3 rounded-xl border p-4 border-hairline bg-wash">
                       {MCP_PRESETS.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className={cn(mono, "uppercase dark:text-[#6a6a6a] light:text-[#909090]")}>quick add</span>
+                          <span className={cn(mono, "uppercase text-muted-foreground")}>quick add</span>
                           {MCP_PRESETS.map((p) => (
                             <Button
                               key={p.name}
@@ -461,8 +461,8 @@ function PanelBody() {
                               className={cn(
                                 "h-6 rounded-md border px-2.5 text-[10px] font-mono uppercase tracking-tight transition-colors",
                                 servers.some((s) => s.name === p.name)
-                                  ? "cursor-not-allowed dark:border-white/5 light:border-black/5 dark:text-[#505050] light:text-[#b8b8b8]"
-                                  : "dark:border-white/10 light:border-black/10 dark:text-[#a3a3a3] light:text-[#525252] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4] hover:dark:text-white hover:light:text-black",
+                                  ? "cursor-not-allowed border-hairline text-muted-foreground"
+                                  : "border-border text-soft hover:border-primary/40 hover:text-foreground",
                               )}
                             >
                               {p.name}
@@ -480,7 +480,7 @@ function PanelBody() {
                           setJsonError(null);
                         }}
                         spacing={1}
-                        className="mt-3 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40"
+                        className="mt-3 flex w-fit gap-1 rounded-lg border p-1 border-hairline bg-wash"
                       >
                         {(["manual", "json"] as const).map((val) => (
                           <ToggleGroupItem
@@ -489,8 +489,8 @@ function PanelBody() {
                             className={cn(
                               "h-7 rounded-md px-3 text-[10px] font-mono uppercase tracking-tight transition-colors",
                               mode === val
-                                ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:bg-[#ffb400] hover:text-black"
-                                : "dark:text-[#808080] light:text-[#808080] hover:bg-transparent hover:dark:text-white hover:light:text-black",
+                                ? "bg-primary text-primary-foreground aria-pressed:bg-primary hover:bg-primary hover:text-primary-foreground"
+                                : "text-muted-foreground hover:bg-transparent hover:text-foreground",
                             )}
                           >
                             {val === "json" ? "import json" : val}
@@ -511,7 +511,7 @@ function PanelBody() {
                             className={cn(inputCls, "h-auto resize-none py-2 text-[11px] leading-relaxed")}
                           />
                           {jsonError && (
-                            <p className="mt-1.5 text-[10px] font-mono dark:text-red-400 light:text-red-500">{jsonError}</p>
+                            <p className="mt-1.5 text-[10px] font-mono text-danger">{jsonError}</p>
                           )}
                           <div className="mt-2 flex justify-end">
                             <Button
@@ -520,8 +520,8 @@ function PanelBody() {
                               className={cn(
                                 "h-8 rounded-lg px-4 text-[11px] font-mono uppercase tracking-tight transition-colors",
                                 jsonDraft.trim()
-                                  ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white hover:brightness-110"
-                                  : "cursor-not-allowed dark:bg-white/[0.04] light:bg-black/[0.04] dark:text-[#505050] light:text-[#b0b0b0]",
+                                  ? "bg-primary text-primary-foreground hover:brightness-110"
+                                  : "cursor-not-allowed bg-wash text-muted-foreground",
                               )}
                             >
                               Import
@@ -543,7 +543,7 @@ function PanelBody() {
                               if (value[0] === "http" || value[0] === "stdio") setType(value[0]);
                             }}
                             spacing={1}
-                            className="mt-2 flex w-fit gap-1 rounded-lg border p-1 dark:border-white/[0.06] light:border-black/[0.06] dark:bg-black/30 light:bg-white/40"
+                            className="mt-2 flex w-fit gap-1 rounded-lg border p-1 border-hairline bg-wash"
                           >
                             {(["http", "stdio"] as McpTransport[]).map((val) => (
                               <ToggleGroupItem
@@ -552,8 +552,8 @@ function PanelBody() {
                                 className={cn(
                                   "h-7 rounded-md px-3 text-[10px] font-mono uppercase tracking-tight transition-colors",
                                   draft.transport === val
-                                    ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:bg-[#ffb400] hover:text-black"
-                                    : "dark:text-[#808080] light:text-[#808080] hover:bg-transparent hover:dark:text-white hover:light:text-black",
+                                    ? "bg-primary text-primary-foreground aria-pressed:bg-primary hover:bg-primary hover:text-primary-foreground"
+                                    : "text-muted-foreground hover:bg-transparent hover:text-foreground",
                                 )}
                               >
                                 {val}
@@ -576,7 +576,7 @@ function PanelBody() {
                             />
                           )}
                           {draft.transport === "stdio" && (
-                            <p data-slot="mcp-stdio-note" className="mt-1.5 text-[11px] dark:text-[#808080] light:text-[#707070]">
+                            <p data-slot="mcp-stdio-note" className="mt-1.5 text-[11px] text-muted-foreground">
                               Stdio servers run a program on Leopard&apos;s server, so they only work when Leopard runs locally.
                             </p>
                           )}
@@ -586,7 +586,7 @@ function PanelBody() {
                                 variant="ghost"
                                 size="xs"
                                 onClick={() => setShowHeaders((s) => !s)}
-                                className="h-auto gap-1 px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-black"
+                                className="h-auto gap-1 px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-foreground"
                               >
                                 {showHeaders ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
                                 headers
@@ -609,7 +609,7 @@ function PanelBody() {
                                 setFormOpen(false);
                                 resetDraft();
                               }}
-                              className="h-8 rounded-lg px-3 text-[11px] font-mono uppercase tracking-tight transition-colors dark:text-[#8a8a8a] light:text-[#808080] hover:dark:text-white hover:light:text-black"
+                              className="h-8 rounded-lg px-3 text-[11px] font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-foreground"
                             >
                               Cancel
                             </Button>
@@ -619,8 +619,8 @@ function PanelBody() {
                               className={cn(
                                 "h-8 rounded-lg px-4 text-[11px] font-mono uppercase tracking-tight transition-colors",
                                 canSave
-                                  ? "bg-[#ffb400] light:bg-[#d49600] text-black light:text-white hover:brightness-110"
-                                  : "cursor-not-allowed dark:bg-white/[0.04] light:bg-black/[0.04] dark:text-[#505050] light:text-[#b0b0b0]",
+                                  ? "bg-primary text-primary-foreground hover:brightness-110"
+                                  : "cursor-not-allowed bg-wash text-muted-foreground",
                               )}
                             >
                               Add server
@@ -634,16 +634,16 @@ function PanelBody() {
               </AnimatePresence>
             </div>
 
-            <div className="flex h-14 shrink-0 items-center justify-between border-t px-5 dark:border-white/[0.07] light:border-black/[0.07]">
+            <div className="flex h-14 shrink-0 items-center justify-between border-t px-5 border-hairline">
               <div className="flex items-center gap-3">
-                <p className={cn(mono, "dark:text-[#505050] light:text-[#a0a0a0]")}>
+                <p className={cn(mono, "text-muted-foreground")}>
                   {enabled} of {servers.length} enabled
                 </p>
                 <Button
                   variant="ghost"
                   size="xs"
                   onClick={exportJson}
-                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-brand"
                 >
                   export json
                 </Button>
@@ -651,7 +651,7 @@ function PanelBody() {
               <Button
                 variant="ghost"
                 onClick={() => setFormOpen((o) => !o)}
-                className="h-8 gap-1.5 rounded-lg border px-3.5 text-[11px] font-mono uppercase tracking-tight transition-colors dark:border-white/10 light:border-black/10 dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#e5e5e5] light:text-[#262626] hover:dark:border-[#ffb400]/[0.4] hover:light:border-[#d49600]/[0.4]"
+                className="h-8 gap-1.5 rounded-lg border px-3.5 text-[11px] font-mono uppercase tracking-tight transition-colors border-border bg-fill text-foreground hover:border-primary/40"
               >
                 <PlusIcon className="size-3.5" />
                 {formOpen ? "close form" : "add server"}
@@ -672,9 +672,9 @@ export function McpServerPanel({ open, onClose }: { open: boolean; onClose: () =
       <DialogContent
         showCloseButton={false}
         className={cn(
-          paper,
+          "border border-border bg-popover",
           "top-[12vh] flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-[960px] translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 text-foreground ring-0 sm:max-h-[70vh] sm:w-[70vw] sm:max-w-[960px]",
-          "dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] light:shadow-[0_24px_80px_rgba(0,0,0,0.25)]",
+          "shadow-panel",
         )}
       >
         <PanelBody />

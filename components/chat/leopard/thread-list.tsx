@@ -75,7 +75,7 @@ export const ThreadList = memo(function ThreadList({
       className={cn("flex w-full flex-col gap-0.5", className)}
       {...props}
     >
-      <div className={cn(mono, "text-foreground/35 light:text-foreground/60 px-3 pb-1.5")}>{label}</div>
+      <div className={cn(mono, "text-muted-foreground px-3 pb-1.5")}>{label}</div>
       {threads.map((thread) => {
         const active = thread.id === activeId;
         if (editingId === thread.id) {
@@ -90,7 +90,7 @@ export const ThreadList = memo(function ThreadList({
                   if (e.key === "Enter") onEditSubmit?.();
                   if (e.key === "Escape") onEditCancel?.();
                 }}
-                className="h-9 w-full rounded-xl border-0 bg-transparent px-2 text-sm outline-none ring-1 focus-visible:ring-1 dark:bg-transparent dark:ring-[#ffb400]/40 light:ring-[#d49600]/40"
+                className="h-9 w-full rounded-xl border-0 bg-transparent px-2 text-sm outline-none ring-1 focus-visible:ring-1 dark:bg-transparent ring-ring/40"
               />
             </div>
           );
@@ -109,14 +109,14 @@ export const ThreadList = memo(function ThreadList({
               }
             }}
             className={cn(
-              "group relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-start text-[13.5px] transition-colors",
+              "group relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-start text-[13px] transition-colors",
               active
-                ? "dark:bg-white/[0.08] light:bg-black/[0.05] dark:text-white light:text-[#171717]"
-                : "dark:text-[#a3a3a3] light:text-[#525252] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03]",
+                ? "bg-fill text-foreground"
+                : "text-soft hover:bg-wash",
             )}
           >
             {active && (
-              <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#ffb400] light:bg-[#d49600]" />
+              <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-primary" />
             )}
             {/* Title gets the full row width — the status dot + actions are
                 absolutely pinned at the trailing edge, so the title reserves
@@ -139,7 +139,7 @@ export const ThreadList = memo(function ThreadList({
                 title={thread.generating ? "Generating…" : "Unread"}
                 aria-label={thread.generating ? "Generating" : "Unread"}
                 className={cn(
-                  "absolute right-3 top-1/2 size-1.5 shrink-0 -translate-y-1/2 rounded-full bg-[#ffb400] light:bg-[#d49600] transition-opacity",
+                  "absolute right-3 top-1/2 size-1.5 shrink-0 -translate-y-1/2 rounded-full bg-primary transition-opacity",
                   thread.generating ? "animate-pulse" : "opacity-80",
                   "group-hover:opacity-0",
                   "[@media(hover:none)]:right-11",
@@ -150,7 +150,7 @@ export const ThreadList = memo(function ThreadList({
               <span
                 className={cn(
                   mono,
-                  "text-foreground/35 light:text-foreground/60 tabular-nums group-hover:hidden",
+                  "text-muted-foreground tabular-nums group-hover:hidden",
                 )}
               >
                 {thread.time}
@@ -162,7 +162,7 @@ export const ThreadList = memo(function ThreadList({
                 the title keeps the full row width. Touch devices have no
                 hover, so they get a persistent overflow trigger instead. */}
             <span className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
-              <span className="pointer-events-none hidden items-center gap-0.5 rounded-lg pl-6 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:hover)]:flex dark:bg-[linear-gradient(to_right,transparent,black_30%)] light:bg-[linear-gradient(to_right,transparent,white_30%)]">
+              <span className="pointer-events-none hidden items-center gap-0.5 rounded-lg pl-6 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:hover)]:flex bg-[linear-gradient(to_right,transparent,var(--sidebar)_30%)]">
                 <Button
                   type="button"
                   variant="ghost"
@@ -170,10 +170,10 @@ export const ThreadList = memo(function ThreadList({
                   aria-label={thread.pinned ? "Unpin chat" : "Pin chat"}
                   title={thread.pinned ? "Unpin" : "Pin"}
                   className={cn(
-                    "size-auto rounded-full p-1 hover:bg-foreground/[0.08] dark:hover:bg-foreground/[0.08]",
+                    "size-auto rounded-full p-1 hover:bg-fill",
                     thread.pinned
-                      ? "text-[#ffb400] dark:text-[#ffb400] light:text-[#d49600]"
-                      : "text-foreground/45 hover:text-foreground/90",
+                      ? "text-brand"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -187,7 +187,7 @@ export const ThreadList = memo(function ThreadList({
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Rename chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
+                  className="text-muted-foreground hover:bg-fill hover:text-foreground size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRename?.(thread.id);
@@ -201,7 +201,7 @@ export const ThreadList = memo(function ThreadList({
                   size="icon-xs"
                   aria-label={thread.archived ? "Unarchive chat" : "Archive chat"}
                   title={thread.archived ? "Unarchive" : "Archive"}
-                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-foreground/90 size-auto rounded-full p-1"
+                  className="text-muted-foreground hover:bg-fill hover:text-foreground size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onArchive?.(thread.id);
@@ -214,7 +214,7 @@ export const ThreadList = memo(function ThreadList({
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Delete chat"
-                  className="text-foreground/45 hover:bg-foreground/[0.06] dark:hover:bg-foreground/[0.06] hover:text-red-400 size-auto rounded-full p-1"
+                  className="text-muted-foreground hover:bg-fill hover:text-danger size-auto rounded-full p-1"
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete?.(thread.id);
@@ -232,7 +232,7 @@ export const ThreadList = memo(function ThreadList({
                       size="icon"
                       aria-label="Chat actions"
                       onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                      className="text-foreground/45 hover:bg-foreground/[0.06] hover:text-foreground/90 hidden size-8 shrink-0 items-center justify-center rounded-full [@media(hover:none)]:flex"
+                      className="text-muted-foreground hover:bg-fill hover:text-foreground hidden size-8 shrink-0 items-center justify-center rounded-full [@media(hover:none)]:flex"
                     />
                   }
                 >
