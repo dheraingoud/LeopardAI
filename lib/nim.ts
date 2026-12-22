@@ -200,7 +200,7 @@ export const TITLE_MODEL_CARD: ModelCapability = {
 // tools YES (finish_reason tool_calls, well-formed args), vision YES (reads a
 // 128x128 PNG and answers "Red"), 262,144-token context, reasoning_effort
 // modulates reasoning length but reasoning_content is never empty.
-export const DEFAULT_MODEL = "minimaxai/minimax-m3.1-flash";
+export const DEFAULT_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
 
 // ─── MODEL_REGISTRY (curated: text LLMs/VLMs mapped from /v1/models) ──────────
 // contextWindow + vision modality + reasoning config hard-coded from the
