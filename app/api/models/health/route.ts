@@ -11,7 +11,7 @@ import {
   usableNimKeyCount,
 } from "@/lib/ai/nim-keys";
 import { convexClient } from "@/lib/chat/db";
-import { api } from "@/convex/_generated/api";
+import { internal } from "@/convex/_generated/api";
 
 const CACHE_FRESH_MS = 35 * 60_000;
 
@@ -228,14 +228,14 @@ function recordResults(db: ReturnType<typeof convexClient>, results: Health[]) {
   const checkedAt = Date.now();
   for (const r of results) {
     void db
-      .mutation(api.health.record, {
+      .mutation(internal.health.record as never, {
         modelId: r.id,
         ok: r.ok,
         latencyMs: r.latencyMs ?? undefined,
         reason: r.reason,
         speed: r.speed,
         checkedAt,
-      })
+      } as never)
       .catch(() => {});
   }
 }
@@ -301,7 +301,7 @@ export async function GET(request: Request) {
 
   if (!recordMode && db) {
     try {
-      const rows = (await db.query(api.health.latest, {})) as Array<{
+      const rows = (await db.query(internal.health.latest as never, {} as never)) as Array<{
         modelId: string;
         ok: boolean;
         latencyMs?: number;

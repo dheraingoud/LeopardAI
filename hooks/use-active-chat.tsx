@@ -5,7 +5,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useChat, type UseChatHelpers } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { nanoid } from "nanoid";
-import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -14,7 +13,7 @@ import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { getDefaultChatModel, getModelById } from "@/lib/ai/models";
 import { chatReasoningKey, resolveLevelFor, savedChatReasoning } from "@/lib/ai/effort-tiers";
 import type { ReasoningLevel } from "@/lib/nim";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import { normalizeUIMessageParts } from "@/lib/ai/message-parts";
 import { isPendingApprovalPart } from "@/lib/approval-target";
 import { getInvokedSkillBodies } from "@/lib/skill-store";
@@ -98,9 +97,8 @@ const wasDecided = (row: Doc<"messages">) =>
   );
 
 export function ActiveChatProvider({ chatId, children }: { chatId: string; children: ReactNode }) {
-  const { user } = useUser();
   const router = useRouter();
-  const uid: string | undefined = user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : undefined);
+  const uid = useUserId();
   const isDraft = chatId === "draft";
   const badId = !isDraft && !/^[a-z0-9]{16,64}$/.test(chatId);
   const convexChatId = chatId as Id<"chats">;

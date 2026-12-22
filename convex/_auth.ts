@@ -2,7 +2,8 @@
 // requireChatOwner(ctx, chatId, userId) before any side-effect — kills the
 // repeated `if (!chat || chat.userId !== args.userId) throw …` pattern.
 // Returns the chat row so callers don't need a second `db.get` if they need
-// fields.
+// fields. Public functions first check the caller with isCaller/requireCaller:
+// the user id comes from the verified login, never from the arguments.
 
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -10,6 +11,19 @@ import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 type AnyCtx = MutationCtx | QueryCtx;
 type Chat = Doc<"chats">;
+
+export async function callerId(ctx: AnyCtx): Promise<string | null> {
+  const identity = await ctx.auth.getUserIdentity();
+  return identity?.subject ?? process.env.DEV_LOGIN_USER_ID ?? null;
+}
+
+export async function isCaller(ctx: AnyCtx, userId: string | undefined): Promise<boolean> {
+  return Boolean(userId) && (await callerId(ctx)) === userId;
+}
+
+export async function requireCaller(ctx: AnyCtx, userId: string | undefined): Promise<void> {
+  if (!(await isCaller(ctx, userId))) throw new Error("Unauthorized");
+}
 
 export async function requireChatOwner<C extends AnyCtx>(
   ctx: C,
@@ -21,33 +35,6 @@ export async function requireChatOwner<C extends AnyCtx>(
     throw new Error("Unauthorized or not found");
   }
   return chat;
-}
-
-type DocumentRow = { _id: Id<"documents">; id: string; userId: string; createdAt: number };
-
-export async function requireDocumentOwner<C extends AnyCtx>(
-  ctx: C,
-  id: string,
-  userId: string,
-  opts: { createdAt?: number } = {},
-): Promise<DocumentRow> {
-  // Use the composite index when a createdAt is supplied; otherwise resolve
-  // via the latest version with the same id.
-  const doc = (opts.createdAt
-    ? await ctx.db
-        .query("documents")
-        .withIndex("by_id_createdAt", (q) =>
-          q.eq("id", id).eq("createdAt", opts.createdAt!)
-        )
-        .first()
-    : await ctx.db
-        .query("documents")
-        .withIndex("by_public_id", (q) => q.eq("id", id))
-        .order("desc")
-        .first()) as DocumentRow | null;
-  if (!doc) throw new Error("Document version not found");
-  if (doc.userId !== userId) throw new Error("Unauthorized");
-  return doc;
 }
 
 // Re-export so mutation files can `import { v } from "./_auth"` and keep

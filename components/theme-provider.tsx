@@ -30,8 +30,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ConvexHttpClient } from "convex/browser";
-import { api } from "@/convex/_generated/api";
+import { writePrefs } from "@/lib/prefs-cache";
 
 export type LeopardTheme = "dark" | "light";
 
@@ -58,10 +57,8 @@ function readActiveClass(): LeopardTheme {
 
 export function ThemeProvider({
   children,
-  clerkId,
 }: {
   children: React.ReactNode;
-  clerkId?: string | null;
 }) {
   // SSR + first client render: dark (leopard default). The mount effect below
   // syncs to whatever class the server already put on <html>.
@@ -80,15 +77,9 @@ export function ThemeProvider({
       root.classList.remove("light", "dark");
       root.classList.add(next);
       root.style.colorScheme = next;
-      if (!clerkId) return;
-      const client = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
-      void client
-        .mutation(api.userPrefs.set, { clerkId, theme: next })
-        .catch((err) => {
-          console.warn("[theme] persist failed:", err);
-        });
+      writePrefs({ theme: next });
     },
-    [clerkId],
+    [],
   );
 
   const value = useMemo<ThemeContextValue>(

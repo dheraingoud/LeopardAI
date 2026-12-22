@@ -3,6 +3,7 @@
 import { v } from "convex/values";
 import { internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { BUILTIN_SKILL_NAMES, isSkillName, userSkillFrom } from "../lib/skills/format";
+import { isCaller, requireCaller } from "./_auth";
 
 const MAX_BODY = 100_000;
 
@@ -26,6 +27,7 @@ export const listMine = query({
   args: { userId: v.optional(v.string()) },
   returns: v.array(row),
   handler: async (ctx, { userId }) => {
+    if (!(await isCaller(ctx, userId))) return [];
     if (!userId) return [];
     const rows = await ctx.db.query("userSkills").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
@@ -49,6 +51,7 @@ export const save = mutation({
   },
   returns: v.id("userSkills"),
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     const description = args.description.trim();
     const body = args.body.trim();
     if (!isSkillName(args.name)) throw new Error("A skill name is lowercase words joined by hyphens.");
@@ -77,6 +80,7 @@ export const setEnabled = mutation({
   args: { userId: v.string(), name: v.string(), enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { userId, name, enabled }) => {
+    await requireCaller(ctx, userId);
     const existing = await find(ctx, userId, name);
     if (existing) await ctx.db.patch(existing._id, { enabled, updatedAt: Date.now() });
     return null;
@@ -87,6 +91,7 @@ export const remove = mutation({
   args: { userId: v.string(), name: v.string() },
   returns: v.null(),
   handler: async (ctx, { userId, name }) => {
+    await requireCaller(ctx, userId);
     const existing = await find(ctx, userId, name);
     if (existing) await ctx.db.delete(existing._id);
     return null;
@@ -97,6 +102,7 @@ export const importLegacy = mutation({
   args: { userId: v.string() },
   returns: v.number(),
   handler: async (ctx, { userId }) => {
+    await requireCaller(ctx, userId);
     const prefs = await ctx.db.query("userPrefs").withIndex("by_clerk_id", (q) => q.eq("clerkId", userId)).first();
     if (!prefs || !Array.isArray(prefs.skills)) return 0;
     let moved = 0;

@@ -2,6 +2,7 @@
 // and only the fields present in the patch are written.
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import { isCaller, requireCaller } from "./_auth";
 
 const prefsRow = v.object({
   _id: v.id("userPrefs"),
@@ -22,6 +23,7 @@ const prefsRow = v.object({
 export const get = query({
   args: { clerkId: v.string() },
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.clerkId))) return null;
     return await ctx.db
       .query("userPrefs")
       .withIndex("by_clerk_id", (q) => q.eq("clerkId", args.clerkId))
@@ -45,6 +47,7 @@ export const set = mutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.clerkId);
     const { clerkId, ...fields } = args;
     const patch: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {

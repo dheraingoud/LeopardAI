@@ -32,6 +32,11 @@ export function isInternalRequest(req: Request, secret: string | undefined): boo
   return !!h && h === secret;
 }
 
+export function isScheduledHealthCheck(req: Request): boolean {
+  const secret = process.env.LEOPARD_CRON_SECRET;
+  return !!secret && new URL(req.url).pathname === "/api/models/health" && req.headers.get("x-leopard-cron") === secret;
+}
+
 /**
  * Fold the fail-closed gate into a route: accepts a signed-in session (or the
  * internal service token / BYPASS_CLERK dev path). Returns `{ ok:true, userId }`

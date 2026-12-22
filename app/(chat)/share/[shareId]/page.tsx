@@ -13,8 +13,8 @@ export default function SharedChatPage() {
   const params = useParams();
   const shareId = params.shareId as string;
 
-  const chat = useQuery(api.chats.getByShareId, { shareId });
-  const messages = useQuery(api.messages.list, chat ? { chatId: chat._id } : "skip");
+  const chat = useQuery(api.chats.getShared, { shareId });
+  const messages = chat?.messages;
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
@@ -40,7 +40,7 @@ export default function SharedChatPage() {
         <div className="mx-auto flex w-full max-w-3xl items-baseline justify-between gap-4 py-3">
           <h1 className="truncate text-[15px] font-medium text-foreground">{chat?.title || "Shared chat"}</h1>
           <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-            {chat ? `${new Date(chat._creationTime).toLocaleDateString()} · read only` : ""}
+            {chat ? `${new Date(chat.createdAt).toLocaleDateString()} · read only` : ""}
           </span>
         </div>
       </div>

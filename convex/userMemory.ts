@@ -20,6 +20,7 @@
 import { query, mutation, internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
+import { isCaller, requireCaller } from "./_auth";
 
 /** Deterministic dedupe key: lowercase, trimmed, whitespace-collapsed. */
 export function normalizeMemoryKey(text: string): string {
@@ -49,6 +50,7 @@ export const listMine = query({
     }),
   ),
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.userId))) return [];
     if (!args.userId) return [];
     const rows = await ctx.db
       .query("userMemory")
@@ -64,25 +66,11 @@ export const listMine = query({
   },
 });
 
-/** Count (for the compose-area badge). */
-export const countMine = query({
-  args: { userId: v.optional(v.string()) },
-  returns: v.number(),
-  handler: async (ctx, args) => {
-    if (!args.userId) return 0;
-    const rows = await ctx.db
-      .query("userMemory")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId!))
-      .collect();
-    return rows.length;
-  },
-});
-
-/** Delete one memory the signed-in user owns. */
 export const forget = mutation({
   args: { memoryId: v.id("userMemory"), userId: v.optional(v.string()) },
   returns: v.boolean(),
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     if (!args.userId) return false;
     const row = await ctx.db.get(args.memoryId);
     if (!row || row.userId !== args.userId) return false;

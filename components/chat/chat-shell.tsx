@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
 import { useMutation } from "convex/react";
 import { motion } from "framer-motion";
 import { Download, Share2 } from "lucide-react";
@@ -10,7 +9,7 @@ import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { useActiveChat } from "@/hooks/use-active-chat";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import { getMessageText } from "./message";
 import { Messages } from "./messages";
 import { Composer } from "./leopard/composer";
@@ -35,10 +34,8 @@ import { HeaderQuotaBanner } from "./leopard/quota-banner";
  */
 export function ChatShell() {
   const { chatMeta, isLoading, isDraft, messages, status, serverStreaming } = useActiveChat();
-  const { user } = useUser();
   const router = useRouter();
-  // Clerk id, or DEV_USER_ID under BYPASS_CLERK (matches chat route + sidebar).
-  const userId = user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : null);
+  const userId = useUserId();
   const shareChat = useMutation(api.chats.share);
   const [shared, setShared] = useState(false);
   // Find-in-conversation (kit ConversationSearch): header magnifier toggles
@@ -212,7 +209,7 @@ export function ChatShell() {
     } catch {
       toast.error("Failed to share chat");
     }
-  }, [chatMeta, user, shareChat]);
+  }, [chatMeta, userId, shareChat]);
 
   const columnRef = useRef<HTMLDivElement>(null);
   const barKey = `${isLoading}|${messages.length > 0}|${pendingApprovals.map((g) => g.approvalId).join("|")}`;

@@ -29,7 +29,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 /** Group chats by relative date buckets */
@@ -90,10 +90,10 @@ function StaleGeneratingSweeper({
   userId,
 }: {
   chatId: Id<"chats">;
-  userId: string | null;
+  userId: string;
 }) {
   const setGenerating = useMutation(api.chats.setGenerating);
-  const messages = useQuery(api.messages.list, { chatId, userId: userId ?? undefined });
+  const messages = useQuery(api.messages.list, { chatId, userId });
   const clearedRef = useRef(false);
   useEffect(() => {
     if (!messages || !userId || clearedRef.current) return;
@@ -131,9 +131,7 @@ export default function Sidebar({
 
   const isMobile = useIsMobile();
 
-  // Effective user id — Clerk id, or DEV_USER_ID under BYPASS_CLERK so a fresh
-  // unauth'd browser can list/create chats (matches the chat route + new-chat page).
-  const userId = user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : null);
+  const userId = useUserId();
 
   // Convex data — paginated: the
   // unpaginated `.collect()` re-read every row on every mount; 40-row pages
@@ -414,10 +412,10 @@ export default function Sidebar({
                   never clears `generating` on settle — the row would blink
                   forever (X9.2). Watch each generating chat and clear once no
                   assistant row is still streaming. */}
-              {(chats ?? [])
+              {(userId ? (chats ?? []) : [])
                 .filter((c) => c.generating === true)
                 .map((c) => (
-                  <StaleGeneratingSweeper key={c._id} chatId={c._id} userId={userId} />
+                  <StaleGeneratingSweeper key={c._id} chatId={c._id} userId={userId!} />
                 ))}
               {/* Empty state (audit 2026-10-08: a fresh/fully-deleted account
                   rendered a blank void under the search box). */}

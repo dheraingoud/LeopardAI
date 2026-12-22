@@ -1,7 +1,7 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 
 // One-time migration to clear old data (retained for dev/reset).
-export const clearAll = mutation({
+export const clearAll = internalMutation({
   handler: async (ctx) => {
     // Clear all tables (all tables from schema — testing-phase reset)
     const tables = [
@@ -61,7 +61,7 @@ export const clearAll = mutation({
 //      → returns {messages, chats, users, schemaSessions} counts.
 //   3. Idempotent — safe to re-run; each step guards on field presence.
 // ═══════════════════════════════════════════════════════════════════════
-export const stringContentToParts = mutation({
+export const stringContentToParts = internalMutation({
   handler: async (ctx) => {
     let messages = 0;
     let chats = 0;

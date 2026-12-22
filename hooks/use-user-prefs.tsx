@@ -4,9 +4,8 @@
 
 import { useCallback, useEffect, useMemo } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { useUser } from "@clerk/nextjs";
 import { api } from "@/convex/_generated/api";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import { clearPrefsWriter, hydratePrefs, setPrefsWriter, writePrefs, type PrefsWriter } from "@/lib/prefs-cache";
 
 export type UserPrefs = {
@@ -20,11 +19,6 @@ export type UserPrefs = {
   permanentToggles?: Record<string, boolean>;
   skillOverrides?: Record<string, string>;
 };
-
-export function useUserId(): string | undefined {
-  const { user } = useUser();
-  return user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : undefined);
-}
 
 export function useUserPrefs() {
   const clerkId = useUserId();

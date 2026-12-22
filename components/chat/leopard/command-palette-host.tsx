@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useLeopardTheme } from "@/components/theme-provider";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import {
   MessageSquarePlus,
   SunMoon,
@@ -41,8 +40,7 @@ export function CommandPaletteHost() {
   const lastFocusRef = useRef<HTMLElement | null>(null);
   const router = useRouter();
   const { toggleTheme } = useLeopardTheme();
-  const { user } = useUser();
-  const userId = user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : null);
+  const userId = useUserId();
   const chats = useQuery(api.chats.list, userId ? { userId } : "skip");
 
   useEffect(() => {

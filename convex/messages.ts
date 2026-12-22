@@ -1,14 +1,14 @@
 import { v } from "convex/values";
 import { query, mutation, internalMutation } from "./_generated/server";
-import { requireChatOwner } from "./_auth";
+import { isCaller, requireCaller, requireChatOwner } from "./_auth";
 import { isPendingApprovalPart } from "@/lib/approval-target";
-import { canReadChat } from "@/lib/chat/access";
 
 
 export const list = query({
-  args: { chatId: v.id("chats"), userId: v.optional(v.string()) },
+  args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
-    if (!canReadChat(await ctx.db.get(args.chatId), args.userId)) return [];
+    if (!(await isCaller(ctx, args.userId))) return [];
+    if ((await ctx.db.get(args.chatId))?.userId !== args.userId) return [];
     return await ctx.db
       .query("messages")
       .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
@@ -36,6 +36,7 @@ export const send = mutation({
     model: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     try {
       // SECURITY: Ensure chat ownership
       await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized: You do not own this chat"
@@ -165,6 +166,7 @@ export const settleStreaming = mutation({
   args: { messageId: v.id("messages"), userId: v.string() },
   returns: v.object({ settled: v.boolean() }),
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     const msg = await ctx.db.get(args.messageId);
     if (!msg) throw new Error("Not found");
     const chat = await ctx.db.get(msg.chatId);
@@ -217,53 +219,6 @@ export const deleteEmptyAssistant = internalMutation({
   },
 });
 
-export const update = mutation({
-  args: {
-    messageId: v.id("messages"),
-    userId: v.string(),
-    content: v.optional(v.string()),
-    parts: v.optional(v.array(v.any())),
-    attachments: v.optional(v.array(v.any())),
-  },
-  handler: async (ctx, args) => {
-    // SECURITY: gate - fetch target message
-    const m = await ctx.db.get(args.messageId);
-    if (!m) throw new Error("Not found");
-    // SECURITY: gate - confirm ownership via parent chat
-    const c = await ctx.db.get(m.chatId);
-    if (!c || c.userId !== args.userId) throw new Error("Unauthorized");
-    const patch: Record<string, unknown> = {};
-    if (args.content !== undefined) patch.content = args.content;
-    if (args.parts !== undefined) {
-      patch.parts = args.parts;
-      // Φ3: parts is now source of truth — clear legacy content.
-      patch.content = undefined;
-    }
-    if (args.attachments !== undefined) patch.attachments = args.attachments;
-    await ctx.db.patch(args.messageId, patch);
-  },
-});
-
-export const remove = mutation({
-  args: { messageId: v.id("messages"), userId: v.string() },
-  handler: async (ctx, args) => {
-    const msg = await ctx.db.get(args.messageId);
-    if (!msg) throw new Error("Not found");
-    const chat = await ctx.db.get(msg.chatId);
-    if (!chat || chat.userId !== args.userId) throw new Error("Unauthorized");
-    if (msg.id) {
-      const votes = await ctx.db
-        .query("votes")
-        .withIndex("by_message", (q) => q.eq("messageId", msg.id as string))
-        .collect();
-      for (const vt of votes) await ctx.db.delete(vt._id);
-    }
-    await ctx.db.delete(args.messageId);
-  },
-});
-
-// Φ3 NEW: delete messages in a chat at-or-after a timestamp (edit/regenerate
-// support, mirrors vercel-chatbot deleteMessagesByChatIdAfterTimestamp).
 export const deleteAfterTimestamp = mutation({
   args: {
     chatId: v.id("chats"),
@@ -271,6 +226,7 @@ export const deleteAfterTimestamp = mutation({
     userId: v.string(),
   },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
     // Φ9: composite by_chat_createdAt index replaces the unbounded
     // `.filter(q.gte(createdAt))` table scan.
@@ -294,36 +250,3 @@ export const deleteAfterTimestamp = mutation({
   },
 });
 
-export const storeSummary = mutation({
-  args: {
-    chatId: v.id("chats"),
-    startMessageIndex: v.number(),
-    endMessageIndex: v.number(),
-    summary: v.string(),
-    tokenCount: v.number(),
-    userId: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const chat = await ctx.db.get(args.chatId);
-    if (!chat || chat.userId !== args.userId) throw new Error("Unauthorized");
-    return await ctx.db.insert("summaries", {
-      chatId: args.chatId,
-      startMessageIndex: args.startMessageIndex,
-      endMessageIndex: args.endMessageIndex,
-      summary: args.summary,
-      tokenCount: args.tokenCount,
-      createdAt: Date.now(),
-    });
-  },
-});
-
-export const getSummaries = query({
-  args: { chatId: v.id("chats") },
-  handler: async (ctx, args) => {
-    return await ctx.db
-      .query("summaries")
-      .withIndex("by_chat", (q) => q.eq("chatId", args.chatId))
-      .order("desc")
-      .collect();
-  },
-});

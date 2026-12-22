@@ -71,7 +71,7 @@ export const sweepReturnSchema = v.object({
 /** Run the retention sweep. Dry-run (deletes nothing) unless `LEOPARD_RETENTION_DAYS`
  *  is a positive integer. No auth requirement: destructive power is gated by the
  *  operator env var, not by who calls it, so the cron and `convex run` both behave. */
-export const sweep = mutation({
+export const sweep = internalMutation({
   args: {},
   returns: sweepReturnSchema,
   handler: async (ctx) => {

@@ -1,13 +1,19 @@
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
-import { query, mutation } from "./_generated/server";
-import { requireChatOwner } from "./_auth";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { isCaller, requireCaller, requireChatOwner } from "./_auth";
 
 import { nanoid } from "nanoid";
+
+const shareableParts = (row: { parts?: unknown[]; content?: string }) =>
+  ((row.parts ?? [{ type: "text", text: row.content ?? "" }]) as Array<{ type?: string; text?: string }>).flatMap((p) =>
+    (p.type === "text" || p.type === "reasoning") && p.text ? [{ type: p.type, text: p.text }] : [],
+  );
 
 export const list = query({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.userId))) return [];
     return await ctx.db
       .query("chats")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
@@ -27,6 +33,7 @@ export const listPage = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.userId))) return { page: [], isDone: true, continueCursor: "" };
     return await ctx.db
       .query("chats")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
@@ -47,42 +54,46 @@ export const listPage = query({
 });
 
 export const get = query({
-  args: { chatId: v.id("chats"), userId: v.optional(v.string()) },
+  args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.userId))) return null;
     const chat = await ctx.db.get(args.chatId);
-    if (!chat) return null;
-
-    // If not shared and userId doesn't match, deny (if userId provided)
-    if (!chat.shared && args.userId && chat.userId !== args.userId) {
-      return null;
-    }
-    return chat;
+    return chat?.userId === args.userId ? chat : null;
   },
 });
 
-// Φ3 NEW: fetch by client UUID `id` (vercel-chatbot port routes chats by id).
-export const getById = query({
-  args: { id: v.string(), userId: v.optional(v.string()) },
+export const getShared = query({
+  args: { shareId: v.string() },
+  returns: v.union(
+    v.null(),
+    v.object({
+      title: v.string(),
+      createdAt: v.number(),
+      messages: v.array(
+        v.object({
+          _id: v.id("messages"),
+          role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
+          parts: v.array(v.object({ type: v.string(), text: v.string() })),
+        }),
+      ),
+    }),
+  ),
   handler: async (ctx, args) => {
     const chat = await ctx.db
       .query("chats")
-      .withIndex("by_public_id", (q) => q.eq("id", args.id))
-      .first();
-    if (!chat) return null;
-    if (!chat.shared && args.userId && chat.userId !== args.userId) {
-      return null;
-    }
-    return chat;
-  },
-});
-
-export const getByShareId = query({
-  args: { shareId: v.string() },
-  handler: async (ctx, args) => {
-    return await ctx.db
-      .query("chats")
       .withIndex("by_share_id", (q) => q.eq("shareId", args.shareId))
       .first();
+    if (!chat?.shared) return null;
+    const rows = await ctx.db
+      .query("messages")
+      .withIndex("by_chat", (q) => q.eq("chatId", chat._id))
+      .order("asc")
+      .collect();
+    return {
+      title: chat.title,
+      createdAt: chat._creationTime,
+      messages: rows.map((row) => ({ _id: row._id, role: row.role, parts: shareableParts(row) })),
+    };
   },
 });
 
@@ -95,6 +106,7 @@ export const create = mutation({
     id: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     const now = Date.now();
     return await ctx.db.insert("chats", {
       userId: args.userId,
@@ -115,7 +127,7 @@ export const create = mutation({
  * stamps when the chat still has its placeholder title — a user rename must
  * never be clobbered by a late-arriving generated title.
  */
-export const setTitleIfUntitled = mutation({
+export const setTitleIfUntitled = internalMutation({
   args: { chatId: v.id("chats"), userId: v.string(), title: v.string() },
   handler: async (ctx, args) => {
     await requireChatOwner(ctx, args.chatId, args.userId);
@@ -132,6 +144,7 @@ export const setTitleIfUntitled = mutation({
 export const updateTitle = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), title: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
     await ctx.db.patch(args.chatId, {
       title: args.title,
@@ -146,6 +159,7 @@ export const updateTitle = mutation({
 export const setPinned = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), pinned: v.boolean() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);
     await ctx.db.patch(args.chatId, { pinned: args.pinned });
   },
@@ -158,6 +172,7 @@ export const setPinned = mutation({
 export const setArchived = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), archived: v.boolean() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);
     await ctx.db.patch(args.chatId, { archived: args.archived });
   },
@@ -171,6 +186,7 @@ export const setArchived = mutation({
 export const setGenerating = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), generating: v.boolean() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     // A deleted chat is a no-op, NOT an error: the sidebar sweeper's clear can
     // land after chats.remove deleted the row (X9.3 console noise). Wrong-owner
     // still throws via requireChatOwner below.
@@ -184,13 +200,14 @@ export const setGenerating = mutation({
 export const requestAbort = mutation({
   args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);
     await ctx.db.patch(args.chatId, { abortRequestedAt: Date.now() });
   },
   returns: v.null(),
 });
 
-export const getAbortRequest = query({
+export const getAbortRequest = internalQuery({
   args: { chatId: v.id("chats") },
   handler: async (ctx, args) => {
     const chat = await ctx.db.get(args.chatId);
@@ -202,6 +219,7 @@ export const getAbortRequest = query({
 export const remove = mutation({
   args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
 
     // Delete all messages in the chat
@@ -229,6 +247,7 @@ export const remove = mutation({
 export const share = mutation({
   args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
 
     const shareId = nanoid(12);
@@ -244,6 +263,7 @@ export const share = mutation({
 export const unshare = mutation({
   args: { chatId: v.id("chats"), userId: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
 
     await ctx.db.patch(args.chatId, {
@@ -257,6 +277,7 @@ export const unshare = mutation({
 export const updateModel = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), model: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);  // "Unauthorized or not found"
 
     await ctx.db.patch(args.chatId, {
@@ -266,44 +287,10 @@ export const updateModel = mutation({
   },
 });
 
-export const touch = mutation({
-  args: { chatId: v.id("chats") },
-  handler: async (ctx, args) => {
-    await ctx.db.patch(args.chatId, { updatedAt: Date.now() });
-  },
-});
-
-/**
- * One-shot cleanup: delete a user's chats that have ZERO messages (the old
- * eager-create flow minted an empty "New Chat" row on every /chat visit).
- * Safe to keep around — deletes nothing once the deferred-create flow has
- * been the only writer for a while.
- */
-export const purgeEmpty = mutation({
-  args: { userId: v.string() },
-  handler: async (ctx, args) => {
-    const mine = await ctx.db
-      .query("chats")
-      .withIndex("by_user", (q) => q.eq("userId", args.userId))
-      .collect();
-    let removed = 0;
-    for (const chat of mine) {
-      const first = await ctx.db
-        .query("messages")
-        .withIndex("by_chat", (q) => q.eq("chatId", chat._id))
-        .first();
-      if (!first) {
-        await ctx.db.delete(chat._id);
-        removed++;
-      }
-    }
-    return { removed };
-  },
-});
-
 export const saveDraft = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), draft: v.string() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);
     await ctx.db.patch(args.chatId, { draft: args.draft });
   },
@@ -313,6 +300,7 @@ export const saveDraft = mutation({
 export const markRead = mutation({
   args: { chatId: v.id("chats"), userId: v.string(), readAt: v.number() },
   handler: async (ctx, args) => {
+    await requireCaller(ctx, args.userId);
     await requireChatOwner(ctx, args.chatId, args.userId);
     await ctx.db.patch(args.chatId, { readAt: args.readAt });
   },

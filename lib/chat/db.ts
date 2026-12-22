@@ -10,40 +10,34 @@ import type { McpCheck } from "@/lib/mcp/probe";
 
 export type GenerationStatus = "streaming" | "completed";
 
+function deployKey(url: string | undefined): string | undefined {
+  const slug = url?.match(/^https:\/\/([^.]+)\.convex\.cloud/)?.[1];
+  const candidates = [process.env.CONVEX_DEPLOY_KEY, process.env.CONVEX_DEPLOY_KEY_DEV].filter((k): k is string => !!k);
+  if (!slug) return candidates[0];
+  const key = candidates.find((k) => k.match(/^(?:prod|dev):([^|]+)\|/)?.[1] === slug);
+  if (!key && candidates.length > 0) {
+    logWarn(`no deploy key matches deployment "${slug}" — server-side persistence off (set CONVEX_DEPLOY_KEY_DEV for the dev deployment)`);
+  }
+  return key;
+}
+
+function adminClient(actingAs?: { subject: string; issuer: string }): ConvexHttpClient | null {
+  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+  const key = deployKey(url);
+  if (!url || !key) return null;
+  const client = new ConvexHttpClient(url);
+  (client as unknown as { setAdminAuth: (key: string, identity?: unknown) => void }).setAdminAuth(key, actingAs);
+  return client;
+}
+
 let _client: ConvexHttpClient | null = null;
 
 export function convexClient(): ConvexHttpClient | null {
-  if (_client) return _client;
-  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
-  const slug = url?.match(/^https:\/\/([^.]+)\.convex\.cloud/)?.[1];
-  const candidates = [
-    process.env.CONVEX_DEPLOY_KEY,
-    process.env.CONVEX_DEPLOY_KEY_DEV,
-  ].filter((k): k is string => !!k);
-  const key =
-    candidates.find((k) => {
-      const m = k.match(/^(?:prod|dev):([^|]+)\|/);
-      return m && m[1] === slug;
-    }) ?? (slug ? undefined : candidates[0]); // no slug in URL → legacy single-key setup
-  if (!url || !key) {
-    if (url && candidates.length > 0) {
-      logWarn(
-        `no deploy key matches deployment "${slug}" — server-side persistence off (set CONVEX_DEPLOY_KEY_DEV for the dev deployment)`,
-      );
-    }
-    return null;
-  }
-  try {
-    const c = new ConvexHttpClient(url);
-    (c as unknown as { setAdminAuth: (t: string, act?: unknown) => void }).setAdminAuth(
-      key,
-    );
-    _client = c;
-    return c;
-  } catch (err) {
-    logWarn("[convex] admin client construction failed:", String(err).slice(0, 200));
-    return null;
-  }
+  return (_client ??= adminClient());
+}
+
+export function convexAs(userId: string): ConvexHttpClient | null {
+  return adminClient({ subject: userId, issuer: "https://leopard.server" });
 }
 
 export async function persistAssistantRow(input: {
@@ -71,7 +65,7 @@ export async function readModelHealth(): Promise<HealthRow[]> {
   const c = convexClient();
   if (!c) return [];
   try {
-    return (await c.query(api.health.latest, {})) as HealthRow[];
+    return (await c.query(internal.health.latest as never, {} as never)) as HealthRow[];
   } catch (e) {
     console.warn("[health] read failed:", String(e).slice(0, 200));
     return [];
@@ -80,8 +74,8 @@ export async function readModelHealth(): Promise<HealthRow[]> {
 
 export async function readDocument(id: string, userId: string): Promise<string | undefined> {
   try {
-    const doc = await convexClient()?.query(api.documents.getLatest, { id });
-    return doc?.userId === userId ? doc.content : undefined;
+    const doc = await convexAs(userId)?.query(api.documents.getLatest, { id });
+    return doc?.content;
   } catch (e) {
     console.warn("[document] read failed:", String(e).slice(0, 200));
     return undefined;
@@ -90,7 +84,7 @@ export async function readDocument(id: string, userId: string): Promise<string |
 
 export async function recordModelDown(modelId: string): Promise<void> {
   await convexClient()
-    ?.mutation(api.health.record, { modelId, ok: false, reason: "timeout", checkedAt: Date.now() })
+    ?.mutation(internal.health.record as never, { modelId, ok: false, reason: "timeout", checkedAt: Date.now() } as never)
     .catch((e) => console.warn("[health] record failed:", String(e).slice(0, 200)));
 }
 
@@ -105,7 +99,7 @@ export async function persistChatTitle(input: {
     return;
   }
   try {
-    await c.mutation(api.chats.setTitleIfUntitled as never, {
+    await c.mutation(internal.chats.setTitleIfUntitled as never, {
       chatId: input.chatId,
       userId: input.userId,
       title: input.title,
@@ -120,7 +114,7 @@ export async function readChatTitle(input: {
   chatId: string;
   userId: string;
 }): Promise<string | null> {
-  const c = convexClient();
+  const c = convexAs(input.userId);
   if (!c) return null;
   try {
     const chat = (await c.query(api.chats.get as never, {

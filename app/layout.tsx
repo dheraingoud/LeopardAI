@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { auth } from "@clerk/nextjs/server";
-import { ConvexHttpClient } from "convex/browser";
+import { convexAs } from "@/lib/chat/db";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ExternalLinksNewTab } from "@/components/external-links";
 import { ConvexClientProvider } from "./ConvexClientProvider";
@@ -88,8 +88,7 @@ async function resolveServerTheme(
 ): Promise<"dark" | "light"> {
   try {
     if (!clerkId) return "dark";
-    const client = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
-    const prefs = await client.query(api.userPrefs.get, { clerkId });
+    const prefs = await convexAs(clerkId)?.query(api.userPrefs.get, { clerkId });
     return prefs?.theme === "light" ? "light" : "dark";
   } catch {
     return "dark";
@@ -142,7 +141,7 @@ export default async function RootLayout({
             the right theme — no client init script, no flash. */}
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground noise-overlay">
-        <ThemeProvider clerkId={clerkId}>
+        <ThemeProvider>
           <DynamicClerkProvider>
             <ConvexClientProvider>
               <MotionConfigProvider>

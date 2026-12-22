@@ -6,9 +6,9 @@
 // read the cached rows (see convex/health.ts `latest`); /api/models/health
 // serves the cache when fresh and only probes live when the cache is stale.
 
-import { internalAction, mutation, query } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
-import { api } from "./_generated/api";
+import { internal } from "./_generated/api";
 
 type ProbeResult = {
   id: string;
@@ -21,7 +21,7 @@ type ProbeResult = {
 /** Read the cached health rows (client + the Next route both read this). One
  * row per registered model — bounded by the catalogue size, but still taken
  * with an explicit cap so a pathological table can't balloon the read. */
-export const latest = query({
+export const latest = internalQuery({
   args: {},
   returns: v.array(
     v.object({
@@ -47,7 +47,7 @@ export const latest = query({
 });
 
 /** Upsert one probe result (called by the Next route after a live probe). */
-export const record = mutation({
+export const record = internalMutation({
   args: {
     modelId: v.string(),
     ok: v.boolean(),
@@ -109,7 +109,7 @@ export const sweep = internalAction({
       const json = (await res.json()) as { results?: ProbeResult[] };
       const checkedAt = Date.now();
       for (const r of json.results ?? []) {
-        await ctx.runMutation(api.health.record, {
+        await ctx.runMutation(internal.health.record, {
           modelId: r.id,
           ok: r.ok,
           latencyMs: r.latencyMs ?? undefined,

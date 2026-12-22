@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useUserId } from "@/hooks/use-user-prefs";
+import { useUserId } from "@/hooks/use-user-id";
 import { setSkillsWriter, setUserSkills } from "@/lib/skill-store";
 
 /**

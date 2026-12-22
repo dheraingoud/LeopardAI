@@ -8,6 +8,7 @@ import { internalMutation, internalQuery, mutation, query, type MutationCtx } fr
 import { mcpCheck } from "./schema";
 import type { Id } from "./_generated/dataModel";
 import { checkServer, isSignedIn, MCP_TRANSPORTS, type McpServerInput } from "../lib/mcp/format";
+import { isCaller, requireCaller } from "./_auth";
 
 const transport = v.union(v.literal("http"), v.literal("sse"), v.literal("stdio"));
 
@@ -50,6 +51,7 @@ export const listMine = query({
   args: { userId: v.optional(v.string()) },
   returns: v.array(row),
   handler: async (ctx, { userId }) => {
+    if (!(await isCaller(ctx, userId))) return [];
     if (!userId) return [];
     const rows = await ctx.db.query("mcpServers").withIndex("by_user", (q) => q.eq("userId", userId)).collect();
     return rows
@@ -74,6 +76,7 @@ export const save = mutation({
   },
   returns: v.id("mcpServers"),
   handler: async (ctx, { userId, id, headers, enabled, ...input }) => {
+    await requireCaller(ctx, userId);
     const fields = clean(input);
     const clash = await byName(ctx, userId, fields.name);
     if (clash && clash._id !== id) throw new Error(`You already have a server called ${fields.name}.`);
@@ -95,6 +98,7 @@ export const setEnabled = mutation({
   args: { userId: v.string(), id: v.id("mcpServers"), enabled: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { userId, id, enabled }) => {
+    await requireCaller(ctx, userId);
     await owned(ctx, userId, id);
     await ctx.db.patch(id, { enabled, updatedAt: Date.now() });
     return null;
@@ -105,6 +109,7 @@ export const remove = mutation({
   args: { userId: v.string(), id: v.id("mcpServers") },
   returns: v.null(),
   handler: async (ctx, { userId, id }) => {
+    await requireCaller(ctx, userId);
     await owned(ctx, userId, id);
     await ctx.db.delete(id);
     return null;
@@ -115,6 +120,7 @@ export const importLegacy = mutation({
   args: { userId: v.string() },
   returns: v.number(),
   handler: async (ctx, { userId }) => {
+    await requireCaller(ctx, userId);
     const prefs = await ctx.db.query("userPrefs").withIndex("by_clerk_id", (q) => q.eq("clerkId", userId)).first();
     if (!prefs || !Array.isArray(prefs.mcpServers)) return 0;
     let moved = 0;
@@ -207,6 +213,7 @@ export const setToolPrefs = mutation({
   args: { userId: v.string(), id: v.id("mcpServers"), tool: v.string(), enabled: v.optional(v.boolean()), autoApprove: v.optional(v.boolean()) },
   returns: v.null(),
   handler: async (ctx, { userId, id, tool, enabled, autoApprove }) => {
+    await requireCaller(ctx, userId);
     const doc = await owned(ctx, userId, id);
     await ctx.db.patch(id, {
       ...(enabled === undefined ? {} : { disabledTools: toggle(doc.disabledTools, tool, !enabled) }),
@@ -240,6 +247,7 @@ export const signOut = mutation({
   args: { userId: v.string(), id: v.id("mcpServers") },
   returns: v.null(),
   handler: async (ctx, { userId, id }) => {
+    await requireCaller(ctx, userId);
     await owned(ctx, userId, id);
     await ctx.db.patch(id, { oauth: undefined, oauthState: undefined, check: undefined, updatedAt: Date.now() });
     return null;

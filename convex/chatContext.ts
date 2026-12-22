@@ -2,7 +2,7 @@
 // folded away by compaction. One row per chat.
 import { v } from "convex/values";
 import { query, internalQuery, internalMutation } from "./_generated/server";
-import { requireChatOwner } from "./_auth";
+import { isCaller, requireChatOwner } from "./_auth";
 
 const contextRow = v.object({
   summary: v.optional(v.string()),
@@ -14,6 +14,7 @@ export const get = query({
   args: { chatId: v.id("chats"), userId: v.string() },
   returns: v.union(v.null(), contextRow),
   handler: async (ctx, args) => {
+    if (!(await isCaller(ctx, args.userId))) return null;
     await requireChatOwner(ctx, args.chatId, args.userId);
     const row = await ctx.db
       .query("chatContext")

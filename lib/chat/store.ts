@@ -2,25 +2,25 @@
 
 import type { UIMessage } from "ai";
 
-import { api } from "@/convex/_generated/api";
-import { convexClient, persistAssistantRow } from "@/lib/chat/db";
+import { api, internal } from "@/convex/_generated/api";
+import { convexAs, convexClient, persistAssistantRow } from "@/lib/chat/db";
 import { rowsToUIMessages, type MessageRow } from "./history";
 import type { SaveStatus } from "./persist";
 
 type StoredRow = MessageRow & { createdAt: number };
 
-function client() {
-  const c = convexClient();
+function client(userId?: string) {
+  const c = userId ? convexAs(userId) : convexClient();
   if (!c) throw new Error("Server persistence is not configured (CONVEX_DEPLOY_KEY).");
   return c;
 }
 
 const listRows = (chatId: string, userId: string) =>
-  client().query(api.messages.list as never, { chatId, userId } as never) as Promise<StoredRow[]>;
+  client(userId).query(api.messages.list as never, { chatId, userId } as never) as Promise<StoredRow[]>;
 
 export async function loadOwnedChat(chatId: string, userId: string): Promise<UIMessage[] | null> {
   try {
-    const chat = (await client().query(api.chats.get as never, { chatId, userId } as never)) as {
+    const chat = (await client(userId).query(api.chats.get as never, { chatId, userId } as never)) as {
       userId: string;
     } | null;
     if (!chat || chat.userId !== userId) return null;
@@ -32,7 +32,7 @@ export async function loadOwnedChat(chatId: string, userId: string): Promise<UIM
 }
 
 export async function saveUserMessage(chatId: string, userId: string, message: UIMessage, model: string) {
-  await client().mutation(api.messages.send as never, {
+  await client(userId).mutation(api.messages.send as never, {
     chatId,
     userId,
     role: "user",
@@ -57,7 +57,7 @@ export async function deleteTrailingReplies(chatId: string, userId: string) {
   let index = rows.length;
   while (index > 0 && rows[index - 1].role === "assistant") index--;
   if (index === rows.length) return;
-  await client().mutation(api.messages.deleteAfterTimestamp as never, {
+  await client(userId).mutation(api.messages.deleteAfterTimestamp as never, {
     chatId,
     userId,
     timestamp: rows[index].createdAt,
@@ -69,7 +69,7 @@ export function watchStopRequest(chatId: string, onStop: () => void, intervalMs 
   const startedAt = Date.now();
   const timer = setInterval(async () => {
     try {
-      const at = (await c.query(api.chats.getAbortRequest as never, { chatId } as never)) as number | null;
+      const at = (await c.query(internal.chats.getAbortRequest as never, { chatId } as never)) as number | null;
       if (at && at >= startedAt) onStop();
     } catch {}
   }, intervalMs);

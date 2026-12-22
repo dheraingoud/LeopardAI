@@ -3,7 +3,7 @@
 import { useUser, useClerk } from "@clerk/nextjs";
 import { useQuery, useMutation, useConvex } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { BYPASS_CLERK, DEV_USER_ID } from "@/lib/dev-user";
+import { useUserId } from "@/hooks/use-user-id";
 import { motion } from "framer-motion";
 import { useTheme } from "@/components/theme-provider";
 import {
@@ -146,7 +146,7 @@ export default function SettingsPage() {
   const { user } = useUser();
   const { signOut } = useClerk();
   const deleteChat = useMutation(api.chats.remove);
-  const userId = user?.id ?? (BYPASS_CLERK ? DEV_USER_ID : null);
+  const userId = useUserId();
   const chats = useQuery(api.chats.list, userId ? { userId } : "skip");
   const convex = useConvex();
   const liveModels = getActiveModels().filter((m) => m.kind !== "image" && m.kind !== "video");
@@ -213,7 +213,7 @@ export default function SettingsPage() {
       // per chat — 124 chats took ~minutes. allSettled so one dead row
       // doesn't kill the export; failures fold into the markdown as a note.
       const results = await Promise.allSettled(
-        chats.map((chat) => convex.query(api.messages.list, { chatId: chat._id, userId: userId ?? undefined })),
+        chats.map((chat) => convex.query(api.messages.list, { chatId: chat._id, userId: userId! })),
       );
       let skipped = 0;
       chats.forEach((chat, i) => {
@@ -430,8 +430,8 @@ export default function SettingsPage() {
                         confidenceLabel={recommended.speedTier}
                         acceptedLabel="Default model updated"
                         onAccept={() => {
-                          if (!user) return;
-                          void updateSettings({ clerkId: user.id, defaultModel: recommended.id })
+                          if (!userId) return;
+                          void updateSettings({ clerkId: userId, defaultModel: recommended.id })
                             .then(() => { setAccepted(true); toast.success("Default model updated"); })
                             .catch(() => toast.error("Failed to update model"));
                         }}

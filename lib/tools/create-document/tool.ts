@@ -5,7 +5,7 @@ import { tool, type UIMessageStreamWriter } from "ai";
 import { z } from "zod";
 import { api } from "@/convex/_generated/api";
 import { documentPrompt, writeDocument } from "@/lib/artifacts/write";
-import { convexClient, readDocument } from "@/lib/chat/db";
+import { convexAs, readDocument } from "@/lib/chat/db";
 import type { ChatMessage } from "@/lib/types";
 
 const STALL_MS = 60_000;
@@ -87,7 +87,7 @@ export const createDocument = ({
       dataStream.write({ type: "data-finish", data: null, transient: true });
       if (!content.trim()) throw new Error("The file could not be written: the model returned nothing.");
 
-      void convexClient()
+      void convexAs(userId)
         ?.mutation(api.documents.save, { id, title: title || "Untitled", kind, content, userId })
         .catch(() => {});
 
