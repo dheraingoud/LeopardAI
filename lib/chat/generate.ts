@@ -14,7 +14,7 @@ import { loadMcpTools } from "@/lib/mcp/connect";
 import { resolvePromptPicks } from "@/lib/mcp/prompts";
 import { summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
-import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
+import { attemptChain, shouldTryNext } from "@/lib/ai/backup";
 import { statusFromRows } from "@/lib/ai/model-status";
 import { chatUsageTelemetry } from "@/lib/ai/telemetry";
 import {
@@ -147,7 +147,7 @@ export async function generateReply({
   }, mcp.autoApprove);
   const needs = mediaKinds(context.messages);
   const firstChunkMs = needs.length ? FIRST_CHUNK_WITH_MEDIA_MS : FIRST_CHUNK_MS;
-  const chain = buildFallbackModelChain(modelId, { max: 3, needs, status: statusFromRows(health) });
+  const chain = attemptChain(modelId, { needs, status: statusFromRows(health) });
   const startedAt: number[] = [];
   const attempts = chain.map((attemptId, attempt) => (partial?: string) => {
     const config = getModelById(attemptId);
@@ -230,8 +230,7 @@ export async function generateReply({
     }, stopped);
   });
 
-  const worthRetrying = (errorText: string) =>
-    !stopped() && (/timeout|timed out|too long|aborted/i.test(errorText) || isFallbackableErrorText(errorText));
+  const worthRetrying = (errorText: string) => !stopped() && shouldTryNext(errorText, chain);
 
   return {
     stream: streamWithFallback(

@@ -62,7 +62,7 @@ import {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type Provider = "nim" | "gateway";
+export type Provider = "nim" | "gateway" | "openrouter";
 export type SpeedTier = "fast" | "balanced" | "slow";
 export type ModelKind = "text" | "image" | "video";
 
@@ -235,8 +235,23 @@ export function getActiveModels(): ChatModel[] {
   return _active;
 }
 
+export const BACKUP_MODEL: ChatModel = {
+  id: "google/gemma-4-31b-it:free",
+  name: "Gemma 4 31B (backup)",
+  provider: "openrouter",
+  description: "Answers when NVIDIA cannot",
+  speedTier: "balanced",
+  supportsVision: true,
+  visionModalities: ["image"],
+  supportsReasoning: false,
+  supportsTools: true,
+  contextWindow: 256_000,
+  reasoningConfig: { enabled: false, toggleable: false, defaultEffort: "off" },
+  kind: "text",
+};
+
 export function getModelById(id: string): ChatModel | undefined {
-  return getActiveModels().find((m) => m.id === id);
+  return getActiveModels().find((m) => m.id === id) ?? (id === BACKUP_MODEL.id ? BACKUP_MODEL : undefined);
 }
 
 export function getDefaultChatModel(): ChatModel {

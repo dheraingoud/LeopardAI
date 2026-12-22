@@ -21,6 +21,7 @@
 import { gateway, wrapLanguageModel, type LanguageModel } from "ai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { NIM_BASE } from "@/lib/nim";
+import { backupModel } from "@/lib/ai/backup";
 import { textToolCallMiddleware } from "@/lib/ai/text-tool-calls";
 import { getDefaultChatModel, getModelById, getTitleModelConfig, getUtilityModel } from "@/lib/ai/models";
 
@@ -63,6 +64,9 @@ export function getLanguageModel(modelId: string): LanguageModel {
   }
   if (model?.provider === "gateway") {
     return wrapLanguageModel({ model: gateway.languageModel(modelId) as never, middleware: textToolCallMiddleware() }) as unknown as LanguageModel;
+  }
+  if (model?.provider === "openrouter") {
+    return wrapLanguageModel({ model: backupModel() as never, middleware: textToolCallMiddleware() }) as unknown as LanguageModel;
   }
   // Unknown id → NEVER silently relay to an arbitrary provider. In the old
   // code any non-nim id (including a client-crafted string) fell through to
