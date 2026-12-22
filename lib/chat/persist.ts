@@ -21,8 +21,21 @@ export async function persistUIStream({
   let lastSaved = 0;
   const hasContent = (message: UIMessage | undefined) => !!message?.parts.some((part) => part.type !== "step-start");
   let writing: Promise<void> = Promise.resolve();
+  const thoughts = new Map<number, { start: number; end?: number }>();
+  const timeThoughts = (message: UIMessage) =>
+    message.parts.forEach((part, i) => {
+      if (part.type !== "reasoning" || "durationMs" in part) return;
+      const thought = thoughts.get(i) ?? { start: Date.now() };
+      thoughts.set(i, thought);
+      if (part.state === "done") thought.end ??= Date.now();
+    });
+  const withThinkingTime = (message: UIMessage) =>
+    message.parts.map((part, i) => {
+      const thought = thoughts.get(i);
+      return thought ? { ...part, durationMs: (thought.end ?? Date.now()) - thought.start } : part;
+    });
   const write = (message: UIMessage, status: SaveStatus) => {
-    const snapshot = structuredClone({ ...message, id: messageId });
+    const snapshot = structuredClone({ ...message, parts: withThinkingTime(message), id: messageId });
     writing = writing
       .then(() => save(snapshot, status))
       .catch((error) => console.warn("[persist] write failed:", String(error).slice(0, 200)));
@@ -36,6 +49,7 @@ export async function persistUIStream({
     });
     for await (const message of snapshots) {
       latest = message;
+      timeThoughts(message);
       if (hasContent(message) && Date.now() - lastSaved >= intervalMs) {
         lastSaved = Date.now();
         write(message, "streaming");

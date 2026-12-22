@@ -62,7 +62,7 @@ export function AskUserCard({
         <ItemFooter>
           <span className="flex items-center gap-2">
           {progress && (
-            <span className={cn(mono, "dark:text-[#737373] light:text-[#8a8a8a]")}>{progress}</span>
+            <span className={cn(mono, "dark:text-[#737373] light:text-[#6b6b6b]")}>{progress}</span>
           )}
           {onBack && (
             <Button
@@ -71,7 +71,7 @@ export function AskUserCard({
               onClick={onBack}
               className={cn(
                 mono,
-                "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#8a8a8a] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+                "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#6b6b6b] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
               )}
             >
               Back
@@ -84,7 +84,7 @@ export function AskUserCard({
             onClick={onSkip}
             className={cn(
               mono,
-              "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#8a8a8a] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
+              "rounded-full px-2.5 font-normal dark:text-[#737373] light:text-[#6b6b6b] dark:hover:bg-white/[0.06] light:hover:bg-black/[0.05] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40",
             )}
           >
             Skip — you decide

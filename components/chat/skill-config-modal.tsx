@@ -128,7 +128,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                   <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">
                     Skills
                   </DialogTitle>
-                  <p className="text-[10px] font-mono dark:text-[#6a6a6a] light:text-[#8a8a8a]">
+                  <p className="text-[10px] font-mono dark:text-[#6a6a6a] light:text-[#6b6b6b]">
                     reusable instructions
                   </p>
                 </div>
@@ -150,7 +150,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
               {browseOpen && <SkillRegistryPanel />}
               {builtin.length > 0 && (
                 <section className="mb-4">
-                  <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">Built-in</p>
+                  <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#6b6b6b]">Built-in</p>
                   <ul className="flex flex-col gap-2">
                     {builtin.map((s) => (
                       <SkillRow key={s.id} skill={s} onToggle={toggleSkill} onRemove={removeSkill} />
@@ -159,7 +159,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                 </section>
               )}
               <section>
-                <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">Your skills</p>
+                <p className="mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#6b6b6b]">Your skills</p>
                 {mine.length === 0 ? (
                   <p className="rounded-xl border border-dashed px-3.5 py-4 text-[12px] dark:border-white/[0.08] light:border-black/[0.08] dark:text-[#737373] light:text-[#808080]">
                     None yet. Add one by typing it, pasting a SKILL.md or loading a file.
@@ -199,7 +199,7 @@ export function SkillConfigModal({ open, onClose }: Props) {
                         variant="ghost"
                         size="xs"
                         onClick={() => fileRef.current?.click()}
-                        className="mt-2 h-auto gap-1.5 px-0 hover:bg-transparent text-[10px] font-mono uppercase tracking-tight dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600] transition-colors"
+                        className="mt-2 h-auto gap-1.5 px-0 hover:bg-transparent text-[10px] font-mono uppercase tracking-tight dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-[#ffb400] hover:light:text-[#d49600] transition-colors"
                       >
                         <Upload className="h-3 w-3" />
                         {filename ? `loaded ${filename}` : "load from file"}

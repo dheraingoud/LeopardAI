@@ -281,7 +281,7 @@ export default function Sidebar({
           <Link
             href="/settings"
             aria-label="Settings"
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
             title="Settings"
           >
             <Settings className="h-4 w-4" />
@@ -290,7 +290,7 @@ export default function Sidebar({
           variant="ghost"
           size="icon"
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+          className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
           onClick={toggleTheme}
           title={theme === "dark" ? "Light" : "Dark"}
         >
@@ -336,7 +336,7 @@ export default function Sidebar({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+              className="size-8 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
               onClick={onToggle}
               aria-label="Collapse sidebar" title="Collapse sidebar"
             >
@@ -349,7 +349,7 @@ export default function Sidebar({
               size="icon"
               aria-label="Close sidebar"
               title="Close"
-              className="size-8 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+              className="size-8 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
               onClick={onClose}
             >
               <X className="h-4 w-4" />
@@ -363,7 +363,7 @@ export default function Sidebar({
       {!searchQuery.trim() && (
         <div className="px-4 pb-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 dark:text-[#525252] light:text-[#8c8c8c]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 dark:text-[#808080] light:text-[#6b6b6b]" />
             <Input
               type="search"
               placeholder="Search chats…"
@@ -428,7 +428,7 @@ export default function Sidebar({
                       <p className="text-[13px] font-medium dark:text-[#a3a3a3] light:text-[#525252]">
                         All chats archived
                       </p>
-                      <p className="mt-1 text-[11px] dark:text-[#6b6b6b] light:text-[#8a8a8a]">
+                      <p className="mt-1 text-[11px] dark:text-[#808080] light:text-[#6b6b6b]">
                         Restore one below, or start fresh.
                       </p>
                     </>
@@ -437,7 +437,7 @@ export default function Sidebar({
                       <p className="text-[13px] font-medium dark:text-[#a3a3a3] light:text-[#525252]">
                         No chats yet
                       </p>
-                      <p className="mt-1 text-[11px] dark:text-[#6b6b6b] light:text-[#8a8a8a]">
+                      <p className="mt-1 text-[11px] dark:text-[#808080] light:text-[#6b6b6b]">
                         Start one — your conversations show up here.
                       </p>
                     </>
@@ -551,7 +551,7 @@ export default function Sidebar({
           </div>
           <Link
             href="/settings"
-            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
+            className="h-9 w-9 flex items-center justify-center rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-[#171717] hover:dark:bg-white/5 hover:light:bg-black/5 transition-colors"
             title="Settings"
             onClick={() => isMobile && onClose && onClose()}
           >
@@ -560,7 +560,7 @@ export default function Sidebar({
       <Button
         variant="ghost"
         size="icon"
-        className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
+        className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-[#ffb400] hover:dark:bg-[#ffb40010] hover:light:bg-[#d4960010] transition-colors"
         onClick={toggleTheme}
         title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -570,7 +570,7 @@ export default function Sidebar({
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-full dark:text-[#525252] light:text-[#8c8c8c] hover:text-red-400 hover:bg-red-500/5 dark:hover:bg-red-500/5 transition-colors"
+            className="size-9 rounded-full dark:text-[#808080] light:text-[#6b6b6b] hover:text-red-400 hover:bg-red-500/5 dark:hover:bg-red-500/5 transition-colors"
             onClick={() => signOut()}
             aria-label="Sign out" title="Sign out"
           >

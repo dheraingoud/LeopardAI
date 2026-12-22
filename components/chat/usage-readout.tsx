@@ -132,7 +132,7 @@ export function UsageReadout({ chatId }: { chatId?: string }) {
       <PopoverTrigger
         title={title}
         aria-label="Chat usage details"
-        className="hidden sm:inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] leading-none tracking-tight tabular-nums transition-colors dark:text-[#5f5f5f] light:text-[#a3a3a3] hover:dark:bg-white/[0.05] hover:light:bg-black/[0.04] hover:dark:text-[#a3a3a3] hover:light:text-[#525252]"
+        className="hidden sm:inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] leading-none tracking-tight tabular-nums transition-colors dark:text-[#5f5f5f] light:text-[#737373] hover:dark:bg-white/[0.05] hover:light:bg-black/[0.04] hover:dark:text-[#a3a3a3] hover:light:text-[#525252]"
       >
         <span className="truncate max-w-[120px]">
           {u.count} {u.count === 1 ? "turn" : "turns"} · {compact(u.totalTokens)} tok

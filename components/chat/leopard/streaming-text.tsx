@@ -809,6 +809,8 @@ function FlowBlock({ code }: { code: string }) {
 
 const LIVE_GAP_MS = 300;
 
+const MIN_DIAGRAM_SCALE = 0.65;
+
 function MermaidBlock({ code, streaming }: { code: string; streaming: boolean }) {
   const rawId = useId();
   const id = `mmd-${rawId.replace(/[^a-zA-Z0-9-]/g, "")}`;
@@ -906,7 +908,7 @@ function MermaidBlock({ code, streaming }: { code: string; streaming: boolean })
   const panState = useRef<{ x: number; y: number; l: number; t: number } | null>(null);
   const onPanDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = panRef.current;
-    if (!el) return;
+    if (!el || e.pointerType !== "mouse") return;
     panState.current = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop };
     el.setPointerCapture(e.pointerId);
   };
@@ -933,7 +935,7 @@ function MermaidBlock({ code, streaming }: { code: string; streaming: boolean })
         __html: naturalDims
           ? svg.replace(
               /(<svg[^>]*?)\swidth="100%"/,
-              `$1 style="width:${Math.round(naturalDims.w)}px !important;max-width:none !important;height:auto !important;margin:0 auto"`,
+              `$1 style="width:${Math.round(naturalDims.w)}px !important;max-width:100% !important;min-width:${Math.round(naturalDims.w * MIN_DIAGRAM_SCALE)}px;height:auto !important;margin:0 auto"`,
             )
           : svg,
       }}

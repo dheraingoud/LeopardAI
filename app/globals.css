@@ -1337,14 +1337,14 @@ pre code {
   /* Tall diagrams pan vertically too (cap so a giant flowchart doesn't eat
      the transcript) — drag-to-pan handles both axes. */
   overflow-y: auto;
-  max-height: 70vh;
+  max-height: max(70vh, 900px);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   padding-bottom: 4px; /* room for the scrollbar */
 }
 .markdown-body .cb-mermaid .cb-mermaid-pan {
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-x pan-y;
 }
 .markdown-body .cb-mermaid .cb-mermaid-pan:active {
   cursor: grabbing;

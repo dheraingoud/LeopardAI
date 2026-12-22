@@ -398,7 +398,7 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
                   <DialogTitle className="truncate text-sm font-body font-medium dark:text-[#e5e5e5] light:text-[#262626]">
                     {title || "Untitled"}
                   </DialogTitle>
-                  <span className="text-[10px] font-mono uppercase tracking-tighter dark:text-[#606060] light:text-[#8a8a8a]">
+                  <span className="text-[10px] font-mono uppercase tracking-tighter dark:text-[#808080] light:text-[#6b6b6b]">
                     {extLabel} · {content.length.toLocaleString()} chars
                   </span>
                 </div>
@@ -1428,7 +1428,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               size="xs"
               onClick={handleCopyUser}
               aria-label="Copy message"
-              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#e5e5e5] hover:light:text-[#1f1607] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#808080] light:text-[#525252] hover:dark:text-[#e5e5e5] hover:light:text-[#1f1607] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
             >
               {copiedUser ? (
                 <>
@@ -1445,7 +1445,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               size="xs"
               onClick={startEdit}
               aria-label="Edit message"
-              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#808080] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
             >
               <PencilLine className="h-3 w-3" /> Edit
            </Button>

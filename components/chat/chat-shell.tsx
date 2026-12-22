@@ -274,7 +274,7 @@ export function ChatShell() {
         {/* No header bar — floating pill, top-right (operator 2026-09-04). */}
         <div className="absolute top-3 right-4 max-md:-top-[42px] max-md:right-3 z-30 flex items-center gap-1 rounded-full border px-2 py-1 dark:border-white/[0.08] dark:bg-black/60 light:border-black/[0.08] light:bg-white/70 backdrop-blur-xl">
           <span className="max-w-[220px] max-md:max-w-[140px] truncate pl-1.5 pr-1 text-xs font-body dark:text-[#d4d4d4] light:text-[#404040]">
-            {chatMeta.title === "New Chat" ? "Start a conversation" : chatMeta.title}
+            {chatMeta.title}
           </span>
           <ConnectionDot />
           <HeaderQuotaBanner />
@@ -327,6 +327,12 @@ export function ChatShell() {
           </div>
         )}
 
+        {messages.length > 0 && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 max-md:hidden dark:bg-[linear-gradient(to_bottom,#000_30%,transparent)] light:bg-[linear-gradient(to_bottom,#fff_30%,transparent)]"
+          />
+        )}
         <Messages />
         {pendingApprovals.length > 0 ? (
           <ApprovalDock

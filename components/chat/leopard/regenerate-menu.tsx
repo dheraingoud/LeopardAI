@@ -93,7 +93,7 @@ export function RegenerateMenu({
                 "shrink-0",
                 option.id === currentId
                   ? "dark:text-[#ffb400] light:text-[#d49600]"
-                  : "dark:text-[#505050] light:text-[#8a8a8a]",
+                  : "dark:text-[#505050] light:text-[#6b6b6b]",
               )}
             >
               {option.id === currentId ? "current" : option.detail}

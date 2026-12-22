@@ -57,8 +57,8 @@ export function MentionMenu({
     >
       {titles.length === 0 ? (
         <div className="flex items-center gap-2 px-2 py-2">
-          <MessageSquareIcon className="size-3 dark:text-[#737373] light:text-[#8a8a8a]" />
-          <span className="font-mono text-[11px] dark:text-[#737373] light:text-[#8a8a8a]">
+          <MessageSquareIcon className="size-3 dark:text-[#737373] light:text-[#6b6b6b]" />
+          <span className="font-mono text-[11px] dark:text-[#737373] light:text-[#6b6b6b]">
             No chats yet
           </span>
         </div>
@@ -93,7 +93,7 @@ export function MentionMenu({
                   "size-3.5 shrink-0",
                   active
                     ? "dark:text-[#ffb400] light:text-[#d49600]"
-                    : "dark:text-[#737373] light:text-[#8a8a8a]",
+                    : "dark:text-[#737373] light:text-[#6b6b6b]",
                 )}
               />
               <span

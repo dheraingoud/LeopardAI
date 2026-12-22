@@ -60,7 +60,7 @@ export function QuotaBanner({
         <span
           className={cn(
             mono,
-            "ms-auto tabular-nums dark:text-[#525252] light:text-[#a3a3a3]",
+            "ms-auto tabular-nums dark:text-[#808080] light:text-[#737373]",
           )}
         >
           resets in {resetsIn}
@@ -83,7 +83,7 @@ export function QuotaBanner({
         <span
           className={cn(
             mono,
-            "tabular-nums dark:text-[#525252] light:text-[#a3a3a3]",
+            "tabular-nums dark:text-[#808080] light:text-[#737373]",
           )}
         >
           {used} of {limit} used

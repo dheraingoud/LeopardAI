@@ -119,7 +119,7 @@ function renderTranscript(
           variant="separator"
           className="mt-2 mb-4 gap-2.5 py-1 first:mt-0 before:mr-0 after:ml-0 dark:before:bg-[rgba(255,255,255,0.07)] dark:after:bg-[rgba(255,255,255,0.07)] light:before:bg-black/[0.04] light:after:bg-black/[0.04]"
         >
-          <MarkerContent className="font-mono text-[11px] tracking-tight dark:text-[#737373] light:text-[#8a8a8a]">
+          <MarkerContent className="font-mono text-[11px] tracking-tight dark:text-[#737373] light:text-[#6b6b6b]">
             {day}
           </MarkerContent>
         </Marker>,
@@ -265,12 +265,19 @@ export function Messages() {
     }
   }, [messages]);
 
+  const hasThread = messages.length > 0;
+  const lastScrollTopRef = useRef(0);
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    stickToBottomRef.current = atBottom;
-    if (atBottom) setUnseen(0);
+    if (atBottom) {
+      stickToBottomRef.current = true;
+      setUnseen(0);
+    } else if (el.scrollTop < lastScrollTopRef.current - 2) {
+      stickToBottomRef.current = false;
+    }
+    lastScrollTopRef.current = el.scrollTop;
   };
 
   // User-intent disengage: a programmatic scrollTop write + the async scroll
@@ -318,7 +325,7 @@ export function Messages() {
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [hasThread]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -345,7 +352,7 @@ export function Messages() {
     };
     el.addEventListener("toggle", onToggle, true); // capture — toggle doesn't bubble
     return () => el.removeEventListener("toggle", onToggle, true);
-  }, []);
+  }, [hasThread]);
   useEffect(() => {
     const el = scrollRef.current;
     const col = contentRef.current;
@@ -355,7 +362,7 @@ export function Messages() {
     });
     ro.observe(col);
     return () => ro.disconnect();
-  }, []);
+  }, [hasThread]);
 
   // Kit-fidelity fix (audit 2026-08-28): scroll to bottom on RUN START
   // even when the user had scrolled up (runStart → scheduleScrollToBottom).
@@ -669,7 +676,7 @@ function Greeting() {
           </div>
           {/* Keyboard hint (audit 2026-10-10): ⌘K + / exist but had no
               in-app discoverability — the greeting is the natural spot. */}
-          <p className="mt-6 text-center font-mono text-[10px] dark:text-[#3a3a3a] light:text-[#737373]">
+          <p className="mt-6 text-center font-mono text-[10px] dark:text-[#757575] light:text-[#737373]">
             <Kbd>⌘/Ctrl K</Kbd>{" "}
             palette · <Kbd>/</Kbd>{" "}
             skills · <Kbd>@</Kbd>{" "}

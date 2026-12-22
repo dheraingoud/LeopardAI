@@ -68,7 +68,7 @@ export function SettingsPanel({
     >
       {models && models.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className={cn(mono, "dark:text-[#525252] light:text-[#a3a3a3]")}>
+          <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
             model
           </span>
           <ToggleGroup
@@ -88,7 +88,7 @@ export function SettingsPanel({
                   "h-auto flex-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97] hover:bg-transparent aria-pressed:bg-transparent",
                   option === model
                     ? "bg-[#ffb400] light:bg-[#d49600] text-black hover:bg-[#ffb400] aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:text-black"
-                    : "dark:text-[#737373] light:text-[#8c8c8c] dark:hover:text-[#d4d4d4] light:hover:text-[#404040]",
+                    : "dark:text-[#737373] light:text-[#6b6b6b] dark:hover:text-[#d4d4d4] light:hover:text-[#404040]",
                 )}
               >
                 {option}
@@ -100,7 +100,7 @@ export function SettingsPanel({
 
       {systemPrompt !== undefined && (
         <div className="flex flex-col gap-1.5">
-          <span className={cn(mono, "dark:text-[#525252] light:text-[#a3a3a3]")}>
+          <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
             system prompt
           </span>
           <Textarea
@@ -119,7 +119,7 @@ export function SettingsPanel({
       {temperature !== undefined && (
         <div className="flex flex-col gap-1.5">
           <span className="flex items-baseline justify-between">
-            <span className={cn(mono, "dark:text-[#525252] light:text-[#a3a3a3]")}>
+            <span className={cn(mono, "dark:text-[#808080] light:text-[#737373]")}>
               temperature
             </span>
             <span className={cn(mono, "dark:text-[#a3a3a3] light:text-[#525252] tabular-nums")}>
@@ -149,7 +149,7 @@ export function SettingsPanel({
                 <span className="truncate text-[13px] dark:text-[#d4d4d4] light:text-[#404040]">
                   {toggle.label}
                 </span>
-                <span className="truncate text-xs dark:text-[#525252] light:text-[#a3a3a3]">
+                <span className="truncate text-xs dark:text-[#808080] light:text-[#737373]">
                   {toggle.detail}
                 </span>
               </span>

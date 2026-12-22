@@ -22,7 +22,7 @@ export const pressable =
   "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96] motion-reduce:transition-none";
 
 export const ghostButton =
-  "flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#8a8a8a] outline-none transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] focus-visible:ring-1 focus-visible:ring-[#ffb400]/40 motion-reduce:transition-none";
+  "flex items-center justify-center rounded-full dark:text-[#737373] light:text-[#6b6b6b] outline-none transition-[background-color,color,scale] duration-150 hover:dark:bg-white/[0.06] hover:light:bg-black/[0.05] hover:dark:text-white hover:light:text-black active:scale-[0.96] focus-visible:ring-1 focus-visible:ring-[#ffb400]/40 motion-reduce:transition-none";
 
 // The ONE solid-amber action (Allow once / selected suggestion) — matches the
 // send-button tint (255,180,0).

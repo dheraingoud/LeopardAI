@@ -53,7 +53,7 @@ export default function SharedChatPage() {
         <SharedThread messages={messages} />
       ) : chat === null ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-sm font-mono dark:text-[#404040] light:text-[#a3a3a3]">This shared chat is not available</p>
+          <p className="text-sm font-mono dark:text-[#757575] light:text-[#737373]">This shared chat is not available</p>
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center">
@@ -66,7 +66,7 @@ export default function SharedChatPage() {
       )}
 
       <div className="border-t dark:border-white/[0.03] light:border-black/[0.04] p-4 text-center shrink-0">
-        <p className="text-xs font-mono dark:text-[#404040] light:text-[#a3a3a3] mb-3">Start your own conversations with Leopard</p>
+        <p className="text-xs font-mono dark:text-[#757575] light:text-[#737373] mb-3">Start your own conversations with Leopard</p>
         <Link href="/sign-up">
           <Button className="bg-[#ffb400] text-black hover:bg-[#e6a300] font-mono text-sm">
             Get Started <ArrowRight className="h-4 w-4 ml-1.5" />

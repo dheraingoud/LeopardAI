@@ -76,7 +76,7 @@ export function ShortcutsOverlay() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="dark:text-[#737373] light:text-[#8a8a8a] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+                className="dark:text-[#737373] light:text-[#6b6b6b] dark:hover:text-white light:hover:text-black focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
               />
             }
           >

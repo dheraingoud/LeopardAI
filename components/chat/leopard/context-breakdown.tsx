@@ -151,7 +151,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
                 "tabular-nums",
                 pressure > 0.85
                   ? "dark:text-[#ffb400] light:text-[#d49600]"
-                  : "dark:text-[#606060] light:text-[#8a8a8a]",
+                  : "dark:text-[#808080] light:text-[#6b6b6b]",
               )}
             >
               {known ? `${fmt(dynamicUsed)} / ${fmt(limit)}` : "window unknown"}
@@ -193,7 +193,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
                 value={fmt(historyTokens)}
                 right={
                   <ChevronRight
-                    className={cn("size-3 dark:text-[#606060] light:text-[#8a8a8a] transition-transform", expanded && "rotate-90")}
+                    className={cn("size-3 dark:text-[#808080] light:text-[#6b6b6b] transition-transform", expanded && "rotate-90")}
                   />
                 }
               />
@@ -212,7 +212,7 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
                       <HistoryRow key={r.id} row={r} />
                     ))}
                     {rows.length > 20 && (
-                      <p className={cn(mono, "px-1 pt-1 dark:text-[#505050] light:text-[#9a9a9a]")}>
+                      <p className={cn(mono, "px-1 pt-1 dark:text-[#505050] light:text-[#737373]")}>
                         showing last 12 of {rows.length}
                       </p>
                     )}
@@ -227,10 +227,10 @@ export function ContextBreakdown({ contextWindow, text, attachmentCount, attachm
           </div>
 
           <div className="flex items-center justify-between border-t pt-2 dark:border-white/[0.05] light:border-black/[0.06]">
-            <span className={cn(mono, "dark:text-[#505050] light:text-[#9a9a9a]")}>
+            <span className={cn(mono, "dark:text-[#505050] light:text-[#737373]")}>
               {pressure > 0 ? `${Math.round(pressure * 100)}% of window used` : "estimates — chars/≈4"}
             </span>
-            <span className={cn(mono, "dark:text-[#505050] light:text-[#9a9a9a]")}>Esc to close</span>
+            <span className={cn(mono, "dark:text-[#505050] light:text-[#737373]")}>Esc to close</span>
           </div>
         </div>
       </PopoverContent>
@@ -243,7 +243,7 @@ function LegendRow({ tint, label, value, right }: { tint: string; label: string;
     <div className="-mx-1 flex items-center gap-2 rounded-md px-1 hover:dark:bg-white/[0.03] hover:light:bg-black/[0.02]">
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", tint)} />
       <span className="min-w-0 flex-1 truncate text-[13px] dark:text-[#9a9a9a] light:text-[#4a4a4a]">{label}</span>
-      {right ?? <span className={cn(mono, "shrink-0 tabular-nums dark:text-[#606060] light:text-[#8a8a8a]")}>{value}</span>}
+      {right ?? <span className={cn(mono, "shrink-0 tabular-nums dark:text-[#808080] light:text-[#6b6b6b]")}>{value}</span>}
     </div>
   );
 }
@@ -271,7 +271,7 @@ function HistoryRow({ row }: { row: Row }) {
         >
           {row.preview || (row.role === "user" ? "user message" : "assistant reply")}
         </span>
-        <span className={cn(mono, "block tabular-nums dark:text-[#4a4a4a] light:text-[#9a9a9a]")}>
+        <span className={cn(mono, "block tabular-nums dark:text-[#757575] light:text-[#737373]")}>
           {fmt(row.tokens)} tokens
         </span>
       </span>

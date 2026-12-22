@@ -40,7 +40,7 @@ function nextRetentionRun(): string {
 
 const hairline = "dark:border-white/[0.07] light:border-black/[0.07]";
 const muted = "dark:text-[#737373] light:text-[#737373]";
-const faint = "dark:text-[#4a4a4a] light:text-[#a3a3a3]";
+const faint = "dark:text-[#757575] light:text-[#737373]";
 
 function Section({ title, hint, danger, children }: {
   title: string; hint?: string; danger?: boolean; children: ReactNode;
@@ -576,7 +576,7 @@ function ReasoningDefaults({ models }: { models: ReturnType<typeof getActiveMode
                 if (tier) update({ reasoning: { ...saved, [mid]: tier.id } });
               }}
             />
-            <div className="mt-2.5 flex justify-between text-[9px] font-mono dark:text-[#4a4a4a] light:text-[#9a9a9a]">
+            <div className="mt-2.5 flex justify-between text-[9px] font-mono dark:text-[#757575] light:text-[#737373]">
               {stops.map((s, i) => (
                 <span key={s.id} className={cn(i === idx && "text-[#ffb400]")}>
                   {s.label}

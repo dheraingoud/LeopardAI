@@ -70,7 +70,7 @@ export function SkillRegistryPanel() {
   return (
     <section data-slot="skill-registry" className="mb-4 rounded-xl border p-3 dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.02] light:bg-black/[0.015]">
       <div className="flex items-center gap-2">
-        <Search className="size-3.5 shrink-0 dark:text-[#6a6a6a] light:text-[#8a8a8a]" />
+        <Search className="size-3.5 shrink-0 dark:text-[#6a6a6a] light:text-[#6b6b6b]" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -79,7 +79,7 @@ export function SkillRegistryPanel() {
           className="h-8 border-0 bg-transparent px-1 text-[12.5px] shadow-none focus-visible:ring-0 dark:bg-transparent"
         />
       </div>
-      <p className="mt-1 mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#8a8a8a]">
+      <p className="mt-1 mb-2 text-[10px] font-mono uppercase tracking-wide dark:text-[#6a6a6a] light:text-[#6b6b6b]">
         {query.trim().length >= 2 ? "Results" : "Popular on skills.sh"}
       </p>
       {listError && <p role="alert" className="text-[12px] dark:text-red-300 light:text-red-700">{listError}</p>}
@@ -101,7 +101,7 @@ export function SkillRegistryPanel() {
                   <span className="block truncate text-[12.5px] dark:text-[#e5e5e5] light:text-[#262626]">{item.name}</span>
                   <span className="block truncate text-[10.5px] font-mono dark:text-[#5a5a5a] light:text-[#999999]">{item.source}</span>
                 </span>
-                <span className="shrink-0 text-[10.5px] font-mono dark:text-[#6a6a6a] light:text-[#8a8a8a]">
+                <span className="shrink-0 text-[10.5px] font-mono dark:text-[#6a6a6a] light:text-[#6b6b6b]">
                   {item.installs.toLocaleString()} installs
                 </span>
               </Button>
@@ -123,7 +123,7 @@ export function SkillRegistryPanel() {
                         </p>
                       ))}
                       {detail.otherFiles > 0 && detail.installable && (
-                        <p className="mt-1 text-[11px] dark:text-[#6a6a6a] light:text-[#8a8a8a]">
+                        <p className="mt-1 text-[11px] dark:text-[#6a6a6a] light:text-[#6b6b6b]">
                           Only its SKILL.md is added; {detail.otherFiles} other {detail.otherFiles === 1 ? "file stays" : "files stay"} on skills.sh.
                         </p>
                       )}

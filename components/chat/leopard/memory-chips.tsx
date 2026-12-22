@@ -110,7 +110,7 @@ export function MemoryChips() {
                 </span>
               ))}
               {(!memories || memories.length === 0) && (
-                <span className={cn(mono, "px-1 py-1 dark:text-[#6a6a6a] light:text-[#8a8a8a]")}>
+                <span className={cn(mono, "px-1 py-1 dark:text-[#6a6a6a] light:text-[#6b6b6b]")}>
                   No memories yet.
                 </span>
               )}

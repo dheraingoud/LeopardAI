@@ -209,7 +209,7 @@ export default function LandingPage() {
 
           <motion.p
             variants={fadeUp}
-            className="text-[11px] font-mono dark:text-[#6b6b6b] light:text-[#8a8a8a] tracking-[0.18em] uppercase"
+            className="text-[11px] font-mono dark:text-[#808080] light:text-[#6b6b6b] tracking-[0.18em] uppercase"
           >
             Dherain Goud <span className="inline-block w-1 h-1 rounded-full bg-[#ffb400] align-middle mx-2" /> v1
           </motion.p>
@@ -272,7 +272,7 @@ export default function LandingPage() {
                     <p className="text-base font-mono text-[#ffb400] font-semibold leading-none tabular-nums">
                       {f.stat}
                     </p>
-                    <p className="text-[9px] font-mono dark:text-[#525252] light:text-[#8a8a8a] uppercase tracking-wider mt-1">
+                    <p className="text-[9px] font-mono dark:text-[#808080] light:text-[#6b6b6b] uppercase tracking-wider mt-1">
                       {f.statLabel}
                     </p>
                   </div>
@@ -296,7 +296,7 @@ export default function LandingPage() {
         transition={{ delay: 1 }}
         className="relative z-10 text-center py-6 border-t dark:border-white/[0.04] light:border-black/[0.05]"
       >
-        <p className="text-[11px] dark:text-[#6b6b6b] light:text-[#8a8a8a] font-mono">
+        <p className="text-[11px] dark:text-[#808080] light:text-[#6b6b6b] font-mono">
           © {new Date().getFullYear()} Leopard · Built with precision
         </p>
       </motion.footer>

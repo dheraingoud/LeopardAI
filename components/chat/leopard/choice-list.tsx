@@ -55,7 +55,7 @@ export function ChoiceList({
                 <span className="text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">{option.description}</span>
               )}
               {option.detail && (
-                <span className={cn(mono, "text-[11.5px] dark:text-[#737373] light:text-[#8a8a8a]")}>
+                <span className={cn(mono, "text-[11.5px] dark:text-[#737373] light:text-[#6b6b6b]")}>
                   {option.detail}
                 </span>
               )}

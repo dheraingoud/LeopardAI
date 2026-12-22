@@ -48,7 +48,7 @@ function checkLabel(server: McpServerRow, state: CheckState): string {
 
 const SWITCH =
   "data-checked:bg-[#ffb400] light:data-checked:bg-[#d49600] dark:data-unchecked:bg-white/[0.12] light:data-unchecked:bg-black/[0.22] [&_[data-slot=switch-thumb]]:data-checked:bg-black dark:[&_[data-slot=switch-thumb]]:data-unchecked:bg-[#d4d4d4] light:[&_[data-slot=switch-thumb]]:data-unchecked:bg-white";
-const SECTION = "pt-1 text-[10.5px] font-medium uppercase tracking-wide dark:text-[#5a5a5a] light:text-[#9a9a9a]";
+const SECTION = "pt-1 text-[10.5px] font-medium uppercase tracking-wide dark:text-[#5a5a5a] light:text-[#737373]";
 
 export function ServerRow({
   server,
@@ -91,7 +91,7 @@ export function ServerRow({
             expanded && "rotate-90",
           )}
         />
-        <PlugIcon className="size-3.5 shrink-0 dark:text-[#606060] light:text-[#8a8a8a]" />
+        <PlugIcon className="size-3.5 shrink-0 dark:text-[#808080] light:text-[#6b6b6b]" />
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-[13.5px]",
@@ -100,7 +100,7 @@ export function ServerRow({
         >
           {server.name}
         </span>
-        <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#9a9a9a]")}>{server.transport}</span>
+        <span className={cn(mono, "shrink-0 dark:text-[#505050] light:text-[#737373]")}>{server.transport}</span>
         <span title={label} className={cn("size-1.5 shrink-0 rounded-full", DOT[state])} />
         <span className="sr-only">{label}</span>
       </button>
@@ -151,7 +151,7 @@ export function ServerRow({
                         {tool.name}
                       </span>
                       {tool.description && (
-                        <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#9a9a9a]">{tool.description}</span>
+                        <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#737373]">{tool.description}</span>
                       )}
                     </span>
                     <Button
@@ -182,7 +182,7 @@ export function ServerRow({
                 <li key={prompt.name} className="flex min-w-0 flex-col">
                   <span className={cn(mono, "truncate dark:text-[#c0c0c0] light:text-[#3a3a3a]")}>{`/mcp__${server.name}__${prompt.name}`}</span>
                   {prompt.description && (
-                    <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#9a9a9a]">{prompt.description}</span>
+                    <span className="truncate text-[11px] dark:text-[#5f5f5f] light:text-[#737373]">{prompt.description}</span>
                   )}
                 </li>
               ))}
@@ -190,7 +190,7 @@ export function ServerRow({
             </>
           ) : null}
           {server.headerNames.length > 0 && (
-            <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#606060] light:text-[#8a8a8a]")}>
+            <span data-slot="mcp-header-names" className={cn(mono, "dark:text-[#808080] light:text-[#6b6b6b]")}>
               {server.headerNames.map((h) => `${h}: ••••`).join(", ")}
             </span>
           )}
@@ -378,7 +378,7 @@ function PanelBody() {
                 </div>
                 <div className="leading-tight">
                   <DialogTitle className="text-[13px] font-medium dark:text-[#e5e5e5] light:text-[#262626]">MCP Servers</DialogTitle>
-                  <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#8a8a8a]")}>tools and prompts</p>
+                  <p className={cn(mono, "dark:text-[#6a6a6a] light:text-[#6b6b6b]")}>tools and prompts</p>
                 </div>
               </div>
               <DialogClose
@@ -586,7 +586,7 @@ function PanelBody() {
                                 variant="ghost"
                                 size="xs"
                                 onClick={() => setShowHeaders((s) => !s)}
-                                className="h-auto gap-1 px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-white hover:light:text-black"
+                                className="h-auto gap-1 px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-white hover:light:text-black"
                               >
                                 {showHeaders ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
                                 headers
@@ -643,7 +643,7 @@ function PanelBody() {
                   variant="ghost"
                   size="xs"
                   onClick={exportJson}
-                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#606060] light:text-[#8a8a8a] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
+                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors dark:text-[#808080] light:text-[#6b6b6b] hover:dark:text-[#ffb400] hover:light:text-[#d49600]"
                 >
                   export json
                 </Button>
