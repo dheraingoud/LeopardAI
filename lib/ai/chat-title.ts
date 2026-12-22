@@ -57,5 +57,11 @@ export const cleanGeneratedTitle = (
   if (cleaned.toLowerCase() === UNTITLED_CHAT_TITLE.toLowerCase()) {
     return fallbackTitleFrom(source);
   }
-  return cleaned;
+  return fromSlug(cleaned);
+};
+
+const fromSlug = (title: string): string => {
+  if (!/^[a-z\d-]+( [a-z\d-]+)*$/.test(title) || !title.includes("-")) return title;
+  const words = title.split(/[- ]+/).filter(Boolean).slice(0, MAX_TITLE_WORDS);
+  return words.map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 };

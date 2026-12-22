@@ -36,6 +36,7 @@ const words = (name: string) =>
 
 const fields = (value: unknown) => (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
 
+export const toolExists = (name: string) => name in CATALOG || name.startsWith("mcp__");
 export const toolNames = () => Object.keys(CATALOG);
 
 export function toolMeta(name: string): ToolMeta {

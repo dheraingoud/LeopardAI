@@ -85,7 +85,7 @@ export function SettingsPanel({
                 key={option}
                 value={option}
                 className={cn(
-                  "h-auto flex-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97] hover:bg-transparent aria-pressed:bg-transparent",
+                  "h-auto grow basis-auto whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-[background-color,color,scale] duration-150 active:scale-[0.97] hover:bg-transparent aria-pressed:bg-transparent",
                   option === model
                     ? "bg-[#ffb400] light:bg-[#d49600] text-black hover:bg-[#ffb400] aria-pressed:bg-[#ffb400] light:aria-pressed:bg-[#d49600] hover:text-black"
                     : "dark:text-[#737373] light:text-[#6b6b6b] dark:hover:text-[#d4d4d4] light:hover:text-[#404040]",

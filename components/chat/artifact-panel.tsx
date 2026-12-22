@@ -45,19 +45,21 @@ function isPathLike(title: string): boolean {
 function buildTreeNodes(docs: { id: string; title: string }[]): FileTreeNode[] {
   const nodes: FileTreeNode[] = [];
   const folders = new Set<string>();
-  for (const doc of docs) {
+  docs.forEach((doc, n) => {
+    const same = docs.filter((d) => d.title === doc.title);
+    const version = same.length > 1 ? ` · v${docs.slice(0, n + 1).filter((d) => d.title === doc.title).length}` : "";
     const segs = doc.title.split(/[\\/]/).filter(Boolean);
     segs.forEach((seg, i) => {
       const path = segs.slice(0, i + 1).join("/");
       const isFile = i === segs.length - 1;
       if (isFile) {
-        nodes.push({ path: `${path}#${doc.id}`, name: seg, depth: i, kind: "file" });
+        nodes.push({ path: `${path}#${doc.id}`, name: `${seg}${version}`, depth: i, kind: "file" });
       } else if (!folders.has(path)) {
         folders.add(path);
         nodes.push({ path, name: seg, depth: i, kind: "folder" });
       }
     });
-  }
+  });
   return nodes;
 }
 

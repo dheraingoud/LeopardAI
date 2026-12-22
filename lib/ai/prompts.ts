@@ -3,16 +3,7 @@
  *
  * `systemPrompt({ supportsTools })` branches: with tools on, the artifacts
  * block is appended so the model knows when to call `createDocument` (and,
- * once ported, `editDocument` / `updateDocument` / `requestSuggestions`) and
- * — critically — to STOP after one tool call and not echo artifact content
- * into chat.
- *
- * Phase 6 wires `supportsTools: true` for text-model chats; the route passes
- * the live tool set. `editDocument` / `updateDocument` / `requestSuggestions`
- * are ported in a follow-up increment (they need server-side document reads —
- * a ConvexHttpClient decision held for Phase 9 auth hardening), so only
- * `createDocument` is live this increment; the prompt still describes the
- * others so the model's behavior stays stable when they land.
+ * the prompt never names a tool that does not exist).
  */
 
 import { renderSkillCatalog } from "@/lib/skills";
@@ -72,14 +63,14 @@ DEFAULT BEHAVIOR (this is critical):
 - The presence of \`createDocument\` in your tool list does not mean you should use it. Treat it as opt-in, not opt-out.
 
 CRITICAL RULES:
-1. READ-ONLY tools (fetch/search/memory/research lookups) MAY be called in parallel — up to 5 in one response when the task needs several independent lookups (e.g. comparing sources). After calling any create/edit/update tool, STOP. Do not chain write tools. Only call tools listed as available this turn; never invent tool names.
+1. READ-ONLY tools (fetch/search/memory/research lookups) MAY be called in parallel — up to 5 in one response when the task needs several independent lookups (e.g. comparing sources). After calling createDocument, STOP. Do not chain write tools. Only call tools listed as available this turn; never invent tool names.
 2. After creating or editing an artifact, NEVER output its content in chat. The user can already see it. Respond with only a 1-2 sentence confirmation.
 
 **When to use \`createDocument\`:**
 - The user asks for a real FILE: "make a .md file" / "a .txt file" / "a .json" / "a .csv" / "write it to a file" / "a script" / "draft and save" / "save this as a document" / "make me a spreadsheet" / "an essay on…" / "a report on…".
 - Also for any explicit "save/draft/write/generate this as an artifact/file".
 - Set kind='file' for arbitrary files (.md/.txt/.json/.csv/scripts) and INCLUDE THE EXTENSION IN THE TITLE (e.g. title="notes.md"). kind='code' for scripts, kind='text' for essays/writing, kind='sheet' for tabular data.
-- Include ALL content in the createDocument call. Do not create then edit.
+- Put everything the file needs in \`brief\`: requirements, facts and decisions from this chat, tone and length. The writer does not see the rest of the conversation.
 
 **When NOT to use \`createDocument\` (the common case):**
 - For any Q&A, explanation, math, debugging help, conversational response — answer inline.
@@ -87,26 +78,13 @@ CRITICAL RULES:
 - For any message that does NOT include an explicit ask to save/draft/store as a document.
 - NEVER speculatively create an artifact "because it might be useful".
 
-**Using \`editDocument\` (preferred for targeted changes):**
-- For scripts: fixing bugs, adding/removing lines, renaming variables, adding logs.
-- For documents: fixing typos, rewording paragraphs, inserting sections.
-- Uses find-and-replace: provide exact old_string and new_string.
-- Include 3-5 surrounding lines in old_string to ensure a unique match.
-- Use replace_all:true for renaming across the whole artifact.
+**Changing a file made earlier in this chat:**
+- Only when the user asks. Call \`createDocument\` again with exactly the same title and put the change in \`brief\`. The writer gets the file's current content.
+- There is no other tool for editing files. Never call it again right after creating a file in the same response.
 
-**Using \`updateDocument\` (full rewrite only):**
-- Only when most of the content needs to change AND an artifact already exists.
-
-**When NOT to use \`editDocument\` or \`updateDocument\`:**
-- Immediately after creating an artifact (in the same response).
-- Without an explicit user request to modify an existing artifact.
-
-**After any create/edit/update:**
+**After creating or changing a file:**
 - NEVER repeat, summarize, or output the artifact content in chat.
 - Only respond with a short confirmation.
-
-**Using \`requestSuggestions\`:**
-- ONLY when the user explicitly asks for suggestions on an existing document.
 `;
 
 /**
@@ -380,25 +358,3 @@ export const titlePrompt = `
 You generate a concise title (3-5 words, no quotes, no trailing punctuation)
 for a chat from the user's first message. Reply with the title only.
 `.trim();
-
-/**
- * System prompt for an `updateDocument` (full-rewrite) generation. Mirrors
- * vercel-chatbot: given the artifact's current content and kind, ask the model
- * to rewrite per the user's description. Used by the text artifact handler's
- * `onUpdateDocument` (the update tool itself lands with edit/update in the
- * next increment).
- */
-export function updateDocumentPrompt(
-  currentContent: string | null,
-  type: "text" | "code" | "sheet" | "image",
-) {
-  const mediaTypes: Record<string, string> = {
-    code: "script",
-    sheet: "spreadsheet",
-  };
-  const mediaType = mediaTypes[type] ?? "document";
-
-  return `Rewrite the following ${mediaType} based on the given prompt.
-
-${currentContent}`;
-}

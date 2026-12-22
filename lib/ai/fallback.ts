@@ -42,7 +42,7 @@ import type { ModelStatus } from "@/lib/ai/model-status";
  * than 1 id; never exceeds `max`. With `needs` (the turn carries an image or video),
  * a fallback must accept every one of those modalities or it is left out. With `status`,
  * a model known to be down goes last, even the requested one, and healthy fallbacks
- * are ordered fastest first.
+ * are ordered by speed class, then by the catalogue order.
  */
 export function buildFallbackModelChain(
   requestedId: string,
@@ -67,10 +67,13 @@ export function buildFallbackModelChain(
     chain.push(id);
   };
 
-  const healthy = [...(opts.status ?? [])]
-    .filter(([id, s]) => !s.down && allowedModelIds.has(id))
-    .sort(([, a], [, b]) => (a.latencyMs ?? Infinity) - (b.latencyMs ?? Infinity))
-    .map(([id]) => id);
+  const speed = (id: string) => {
+    const ms = opts.status?.get(id)?.latencyMs ?? Infinity;
+    return ms < 5_000 ? 0 : ms < 20_000 ? 1 : 2;
+  };
+  const healthy = [...allowedModelIds]
+    .filter((id) => opts.status?.get(id)?.down === false)
+    .sort((a, b) => speed(a) - speed(b));
 
   push(requestedId);
   for (const id of healthy) push(id);

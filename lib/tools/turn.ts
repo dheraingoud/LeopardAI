@@ -2,7 +2,7 @@
 import type { ToolSet, UIMessageStreamWriter } from "ai";
 import { webFetch } from "./web-fetch/tool";
 import { webSearch } from "./web-search/tool";
-import { createDocument } from "./create-document/tool";
+import { createDocument, type EarlierDocument } from "./create-document/tool";
 import { renderWidget } from "./render-widget/tool";
 import { presentUI } from "./present-ui/tool";
 import { updateUI } from "./update-ui/tool";
@@ -17,6 +17,8 @@ export function turnTools({
   writer,
   userId,
   modelId,
+  request,
+  earlierDocuments,
   signal,
   webFetchEnabled,
   mcpTools,
@@ -24,7 +26,9 @@ export function turnTools({
 }: {
   writer: UIMessageStreamWriter;
   userId: string;
-  modelId: string;
+  modelId: () => string;
+  request: string;
+  earlierDocuments: EarlierDocument[];
   signal: AbortSignal;
   webFetchEnabled: boolean;
   mcpTools: ToolSet;
@@ -40,7 +44,7 @@ export function turnTools({
     ...(process.env.LEOPARD_MULTI_AGENTS !== "0"
       ? agentsTools({ dataStream: writer as never, userId, abortSignal: signal })
       : {}),
-    createDocument: createDocument({ dataStream: writer as never, modelId, userId }),
+    createDocument: createDocument({ dataStream: writer as never, modelId, userId, request, earlier: earlierDocuments }),
     renderWidget: renderWidget(),
     presentUI: presentUI(),
     updateUI: updateUI(),

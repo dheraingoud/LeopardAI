@@ -33,7 +33,7 @@ import { ToolCall } from "./leopard/tool-call";
 import { GuardrailNotice } from "./leopard/guardrail-notice";
 import { ToolError } from "./leopard/tool-error";
 import { ToolRunGroup } from "./leopard/tool-run-group";
-import { isLookupTool, toolMeta, toolResult, toolTarget } from "@/lib/tools/catalog";
+import { isLookupTool, toolExists, toolMeta, toolResult, toolTarget } from "@/lib/tools/catalog";
 import { AgentRunCard, type AgentRunState } from "./leopard/agent-run-card";
 import { MessageActions } from "./leopard/message-actions";
 import { ArtifactCard } from "./leopard/artifact-card";
@@ -710,6 +710,7 @@ export const PreviewMessage = memo(function PreviewMessage({
   // cards where they happened, not a lump at the top or bottom.
   const segments = useMemo(() => {
     if (isUser) return [] as Array<
+      | { kind: "surface"; part: number }
       | { kind: "text"; content: string }
       | { kind: "reasoning"; content: string; durationMs?: number }
       | {
@@ -726,6 +727,7 @@ export const PreviewMessage = memo(function PreviewMessage({
     >;
     type Seg = (typeof out)[number];
     const out: Array<
+      | { kind: "surface"; part: number }
       | { kind: "text"; content: string }
       // durationMs rides the part (server-stamped per segment) so EACH thought
       // block shows its own time — the message-level tracker is only a live
@@ -824,8 +826,17 @@ export const PreviewMessage = memo(function PreviewMessage({
         // createDocument renders ONCE via DocumentCard (docParts path) —
         // skipping it here kills the ToolCard+DocumentCard double-render
         // (audit 2026-10-09, deep-sweep #3).
-        if (toolName === "createDocument") continue;
-        if (toolMeta(toolName).kind === "ui" && p.state !== "output-error" && p.state !== "output-denied") continue;
+        const isWidget = toolMeta(toolName).kind === "ui" && p.state !== "output-error" && p.state !== "output-denied";
+        if (p.state === "output-error" && !toolExists(toolName)) continue;
+        const failedDocument =
+          toolName === "createDocument" &&
+          p.state === "output-error" &&
+          !message.parts.some((q) => q.type === "tool-createDocument" && (q as { state?: string }).state === "output-available");
+        if ((toolName === "createDocument" && !failedDocument) || isWidget) {
+          cur = { kind: "surface", part: pi };
+          out.push(cur);
+          continue;
+        }
         const isApproval = p.state === "approval-requested";
         const approvalId = isApproval
           ? (p as unknown as { approval?: { id?: string } }).approval?.id
@@ -1305,6 +1316,38 @@ export const PreviewMessage = memo(function PreviewMessage({
 
   // ──────────────────────────────────────────────────────────────────────
 
+  const tail = segments[segments.length - 1];
+  const waitingAfterTool = tail?.kind === "surface" || (tail?.kind === "tool" && tail.state === "complete");
+
+  const renderSurface = (index: number) => {
+    const p = message.parts[index];
+    const key = `surface-${index}`;
+    if ((docParts as unknown[]).includes(p)) {
+      return <DocumentCard key={key} part={p as unknown as DocToolPart} live={isStreaming} />;
+    }
+    if ((presentUIParts as unknown[]).includes(p)) {
+      const node = generativeUiNode((p as { input?: unknown }).input);
+      return node ? <LeopardGenerativeUI key={key} node={liveSpec(node, chat.messages)} /> : null;
+    }
+    if (!(widgetParts as unknown[]).includes(p)) return null;
+    const args = (p as { input?: unknown }).input;
+    let spec: unknown = args;
+    if (typeof args === "string") {
+      try {
+        spec = JSON.parse(args);
+      } catch {
+        try {
+          spec = JSON.parse(fixJson(args)[0]);
+        } catch {
+          return null;
+        }
+      }
+    }
+    if (!spec || typeof spec !== "object") return null;
+    if (!isStreaming && !specReady(spec as never)) return null;
+    return <WidgetRenderer key={key} spec={liveSpec(spec, chat.messages) as never} />;
+  };
+
   if (isUser) {
     return (
       <motion.div
@@ -1480,7 +1523,7 @@ export const PreviewMessage = memo(function PreviewMessage({
            * renders just the bare "leopard" label for seconds → "prompt alive
            * but nothing shows". Show the working dots exactly in that window;
            * the moment the first text/reasoning/doc lands, the gate closes. */}
-                    {isStreaming && !reasoning && !renderText && docParts.length === 0 && (
+                    {isStreaming && segments.length === 0 && (
             <ThinkingIndicator className="max-w-none my-2" label="Working" />
           )}
 
@@ -1533,6 +1576,10 @@ export const PreviewMessage = memo(function PreviewMessage({
                   onOpenChange={(o) => setGroupOpen((m) => ({ ...m, [i]: o }))}
                 />
               );
+            }
+            if (seg.kind === "surface") {
+              const surface = renderSurface(seg.part);
+              return surface && <div key={`surface-${seg.part}`} className="my-3">{surface}</div>;
             }
             if (seg.kind === "reasoning") {
               // Skip empty persisted reasoning (a stalled turn can persist an
@@ -1743,56 +1790,8 @@ export const PreviewMessage = memo(function PreviewMessage({
           {/* Φ-live: the single amber caret lives INSIDE StreamItDown
               (leopard-stream-caret) — no second cursor here. */}
 
-          {docParts.length > 0 && (
-            <div className="mt-1">
-              {docParts.map((p, i) => (
-                <DocumentCard key={`doc-${i}`} part={p} live={isStreaming} />
-              ))}
-            </div>
-          )}
-
-          {/* Generative UI: renderWidget parts render as interactive widgets. */}
-          {widgetParts.length > 0 && (
-            <div className="mt-1">
-              {widgetParts.map((p, i) => {
-                const args = (p as { input?: unknown }).input;
-                // The SDK may serialize the input as a JSON string — parse it.
-                // Mid-stream the args arrive as a PARTIAL JSON string: repair
-                // it (fixJson closes dangling strings/containers) so widgets
-                // render progressively as their props land instead of popping
-                // in at settle. Unrepairable → wait for more chunks.
-                let spec: unknown = args;
-                if (typeof args === "string") {
-                  try {
-                    spec = JSON.parse(args);
-                  } catch {
-                    try {
-                      spec = JSON.parse(fixJson(args)[0]);
-                    } catch {
-                      return null;
-                    }
-                  }
-                }
-                if (!spec || typeof spec !== "object") return null;
-                // A settled widget whose spec never became renderable must NOT
-                // leave a pulsing skeleton behind — the skeleton is a
-                // streaming placeholder, not a finished card.
-                if (!isStreaming && !specReady(spec as never)) return null;
-                return <WidgetRenderer key={`widget-${i}`} spec={liveSpec(spec, chat.messages) as never} />;
-              })}
-            </div>
-          )}
-
-          {presentUIParts.length > 0 && (
-            <div className="mt-1">
-              {presentUIParts.map((p, i) => {
-                const node = generativeUiNode((p as { input?: unknown }).input);
-                if (!node) return null;
-                return (
-                  <LeopardGenerativeUI key={`present-ui-${i}`} node={liveSpec(node, chat.messages)} />
-                );
-              })}
-            </div>
+          {isStreaming && waitingAfterTool && (
+            <ThinkingIndicator className="max-w-none my-2" label="Working" />
           )}
 
           {toolSources.length > 0 && !isStreaming && (
@@ -1802,7 +1801,7 @@ export const PreviewMessage = memo(function PreviewMessage({
           {/* Tool-card-only turns (createDocument flows end on the card, no
               closing text) still get the action row — copy/export/regenerate
               apply to the turn regardless of a text tail (audit 2026-10-12). */}
-          {!isStreaming && (renderText || segments.some((s) => s.kind === "tool")) && (
+          {!isStreaming && (renderText || segments.some((s) => s.kind === "tool" || s.kind === "surface")) && (
             <div className="mt-3 action-reveal">
               {/* Leopard MessageActions (forked kit element) — icon-swap copy,
                   amber active reaction, forked RegenerateMenu with model

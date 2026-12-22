@@ -13,7 +13,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import { runResearch } from "@/lib/ai/research/worker";
 
-export type ResearchToolContext = { modelId: string };
+export type ResearchToolContext = { modelId: () => string };
 
 const MAX_QUERY = 2000;
 
@@ -34,7 +34,7 @@ export const researchTools = ({ modelId }: ResearchToolContext) => ({
         .describe("The research question to investigate, stated as plainly as the user asked."),
     }),
     async *execute({ query }) {
-      yield* runResearch({ query, modelId });
+      yield* runResearch({ query, modelId: modelId() });
     },
   }),
 });

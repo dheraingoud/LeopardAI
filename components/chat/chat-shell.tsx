@@ -214,6 +214,17 @@ export function ChatShell() {
     }
   }, [chatMeta, user, shareChat]);
 
+  const columnRef = useRef<HTMLDivElement>(null);
+  const barKey = `${isLoading}|${messages.length > 0}|${pendingApprovals.map((g) => g.approvalId).join("|")}`;
+  useEffect(() => {
+    const column = columnRef.current;
+    const bar = column?.querySelector<HTMLElement>('[data-slot="bottom-bar"]');
+    if (!column || !bar) return;
+    const ro = new ResizeObserver(() => column.style.setProperty("--bottom-bar", `${bar.offsetHeight}px`));
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, [barKey]);
+
   if (isLoading) {
     return (
       <div className="flex-1 flex items-center justify-center dark:bg-black light:bg-white">
@@ -227,7 +238,7 @@ export function ChatShell() {
     return (
       <div role="presentation" className="relative flex flex-1 min-h-0 dark:bg-black light:bg-white">
         <SessionExpiryToast />
-        <div className="flex-1 flex flex-col min-w-0 relative">
+        <div ref={columnRef} className="flex-1 flex flex-col min-w-0 relative">
           {/* No header bar — floating status, top-right (operator 2026-09-04). */}
           <ConnectionDot className="absolute top-3 right-4 z-30" />
           <Messages />
@@ -252,8 +263,8 @@ export function ChatShell() {
           animate={{ opacity: 1 }}
           className="text-center space-y-2"
         >
-          <p className="text-[#606060] text-sm">Chat not found or private</p>
-          <p className="text-[#303030] text-xs px-10">
+          <p className="dark:text-[#a3a3a3] light:text-[#525252] text-sm">Chat not found or private</p>
+          <p className="dark:text-[#808080] light:text-[#6b6b6b] text-xs px-10">
             This conversation is either private or has been deleted.
           </p>
           <Button
@@ -270,7 +281,7 @@ export function ChatShell() {
   return (
     <div role="presentation" className="relative flex flex-1 min-h-0 dark:bg-black light:bg-white">
       <SessionExpiryToast />
-      <div className="flex-1 flex flex-col min-w-0 relative">
+      <div ref={columnRef} className="flex-1 flex flex-col min-w-0 relative">
         {/* No header bar — floating pill, top-right (operator 2026-09-04). */}
         <div className="absolute top-3 right-4 max-md:-top-[42px] max-md:right-3 z-30 flex items-center gap-1 rounded-full border px-2 py-1 dark:border-white/[0.08] dark:bg-black/60 light:border-black/[0.08] light:bg-white/70 backdrop-blur-xl">
           <span className="max-w-[220px] max-md:max-w-[140px] truncate pl-1.5 pr-1 text-xs font-body dark:text-[#d4d4d4] light:text-[#404040]">

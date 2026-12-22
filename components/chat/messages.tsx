@@ -591,7 +591,7 @@ export function Messages() {
         })()}
         {/* Floating-composer clearance — taller while streaming or errored so
             expanding cards + the error card never slide under the input bar. */}
-        <div className={status === "streaming" || status === "submitted" || status === "error" ? "h-48" : "h-32"} />
+        <div className="h-[calc(var(--bottom-bar,8rem)+0.5rem)]" />
         </div>
       </div>
       {/* QA M5 — retry indicator floats above the composer (like the scroll

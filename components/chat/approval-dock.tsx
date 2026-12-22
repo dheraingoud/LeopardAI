@@ -23,6 +23,14 @@ import type { PendingApprovalGate } from "@/lib/tools/parts";
  * tool part flips to approval-responded and chat-shell unmounts the dock.
  * The inline AskCard in the transcript stays as the historical record.
  */
+const MAX_PREVIEW = 1200;
+
+function inputPreview(input: object): string {
+  if (Object.keys(input).length === 0) return "";
+  const text = JSON.stringify(input, null, 2);
+  return text.length > MAX_PREVIEW ? `${text.slice(0, MAX_PREVIEW)}\n… ${text.length - MAX_PREVIEW} more characters` : text;
+}
+
 function GateCard({ gate }: { gate: PendingApprovalGate }) {
   const chat = useActiveChat();
   const [decided, setDecided] = useState<boolean | null>(null);
@@ -49,7 +57,7 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
         .map((t) => t.name ?? "agent")
         .join(", ")}`;
     } else {
-      target = (o.url ?? o.query ?? "").replace(/^https?:\/\//, "");
+      target = (o.url ?? o.query ?? "").replace(/^https?:\/\//, "") || inputPreview(gate.input);
     }
   }
 
@@ -136,7 +144,7 @@ function GateCard({ gate }: { gate: PendingApprovalGate }) {
 
 export function ApprovalDock({ gates }: { gates: PendingApprovalGate[] }) {
   return (
-    <div className="absolute bottom-0 inset-x-0 z-20 p-4 sm:p-6 pointer-events-none">
+    <div data-slot="bottom-bar" className="absolute bottom-0 inset-x-0 z-20 p-4 sm:p-6 pointer-events-none">
       <div className="max-w-3xl mx-auto pointer-events-auto flex flex-col gap-2">
         {gates.map((gate) => (
           <GateCard key={gate.approvalId} gate={gate} />

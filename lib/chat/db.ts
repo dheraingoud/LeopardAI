@@ -78,6 +78,16 @@ export async function readModelHealth(): Promise<HealthRow[]> {
   }
 }
 
+export async function readDocument(id: string, userId: string): Promise<string | undefined> {
+  try {
+    const doc = await convexClient()?.query(api.documents.getLatest, { id });
+    return doc?.userId === userId ? doc.content : undefined;
+  } catch (e) {
+    console.warn("[document] read failed:", String(e).slice(0, 200));
+    return undefined;
+  }
+}
+
 export async function recordModelDown(modelId: string): Promise<void> {
   await convexClient()
     ?.mutation(api.health.record, { modelId, ok: false, reason: "timeout", checkedAt: Date.now() })

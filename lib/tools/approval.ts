@@ -63,8 +63,8 @@ export function approvalPolicy(
     const result = resolveApproval(name, rules, fallback);
     let decision: "approved" | "denied" | "user-approval" =
       result.mode === "allow" ? "approved" : result.mode === "deny" ? "denied" : "user-approval";
-    if (isLowRiskTool(name) && rules.length === 0 && result.mode !== "deny") decision = "approved";
-    if (autoApprove.includes(name) && !rules.some((r) => r.pattern.test(name))) decision = "approved";
+    const named = rules.some((r) => r.pattern.test(name));
+    if (!named && result.mode !== "deny" && (isLowRiskTool(name) || autoApprove.includes(name))) decision = "approved";
     onDecision(name, decision, result.reason);
     return decision;
   };

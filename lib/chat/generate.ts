@@ -82,18 +82,21 @@ export async function generateReply({
     readModelHealth(),
   ]);
   const mcp = await loadMcpTools(servers);
+  const lastUser = history.findLast((m) => m.role === "user");
+  const query = lastUser ? getTextFromUIMessage(lastUser) : "";
+  let answered = modelId;
   const tools = turnTools({
     writer,
     userId,
-    modelId,
+    modelId: () => answered,
+    request: query,
+    earlierDocuments: writtenDocuments(history),
     signal,
     webFetchEnabled: body.webFetch !== false,
     mcpTools: mcp.tools as never,
     userSkills,
   });
 
-  const lastUser = history.findLast((m) => m.role === "user");
-  const query = lastUser ? getTextFromUIMessage(lastUser) : "";
   const mcpPrompts = await resolvePromptPicks(servers, query);
   const memories =
     process.env.LEOPARD_MEMORY !== "0"
@@ -138,7 +141,6 @@ export async function generateReply({
       ((continuation ? history.at(-1)?.parts : []) ?? []).map((p) => (p as { toolCallId?: string }).toolCallId ?? ""),
     ),
   }, mcp.autoApprove);
-  let answered = modelId;
   const needs = mediaKinds(context.messages);
   const firstChunkMs = needs.length ? FIRST_CHUNK_WITH_MEDIA_MS : FIRST_CHUNK_MS;
   const chain = buildFallbackModelChain(modelId, { max: 2, needs, status: statusFromRows(health) });
@@ -255,6 +257,16 @@ const LENGTH_CUT_NUDGE =
 
 const SILENT_TURN_NUDGE =
   "You finished thinking and using tools but wrote no answer. Answer my last message now from what you gathered above.";
+
+export function writtenDocuments(history: UIMessage[]): { id: string; title: string }[] {
+  return history.flatMap((m) =>
+    m.parts.flatMap((part) => {
+      const p = part as { type: string; output?: { id?: unknown; title?: unknown } };
+      const made = p.type === "tool-createDocument" && typeof p.output?.id === "string" && typeof p.output.title === "string";
+      return made ? [{ id: p.output!.id as string, title: p.output!.title as string }] : [];
+    }),
+  );
+}
 
 function mediaKinds(messages: ModelMessage[]): ("image" | "video")[] {
   const kinds = new Set<"image" | "video">();

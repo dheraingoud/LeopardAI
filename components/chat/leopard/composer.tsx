@@ -693,7 +693,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   };
 
   return (
-    <div className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 dark:bg-[linear-gradient(to_top,#000_56px,transparent_112px)] light:bg-[linear-gradient(to_top,#fff_56px,transparent_112px)] p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
+    <div data-slot={placement === "center" ? undefined : "bottom-bar"} className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 dark:bg-[linear-gradient(to_top,#000_56px,transparent_112px)] light:bg-[linear-gradient(to_top,#fff_56px,transparent_112px)] p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
       <div className="pointer-events-auto mx-auto max-w-3xl">
         {/* QA loop-2: queued sends used to vanish silently — show them. */}
         {queued.length > 0 && (

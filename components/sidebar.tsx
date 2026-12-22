@@ -178,7 +178,7 @@ export default function Sidebar({
     void markRead({
       chatId: activeChatId as Id<"chats">,
       userId,
-      readAt: Date.now(),
+      readAt: Math.max(Date.now(), activeActivity ?? 0),
     });
   }, [activeChatId, activeActivity, userId, markRead]);
   const [editingId, setEditingId] = useState<string | null>(null);

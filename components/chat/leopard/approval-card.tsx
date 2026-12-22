@@ -12,9 +12,10 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { toolMeta } from "@/lib/tools/catalog";
 import { cn } from "@/lib/utils";
 import { isCompositionKey } from "@/lib/is-composition-key";
-import { field, inkButton, mono, paper } from "./surfaces";
+import { field, inkButton, paper } from "./surfaces";
 
 function titleFor(toolName: string) {
   if (toolName === "webSearch") return "Search access";
@@ -70,16 +71,15 @@ export function ApprovalCard({
       <ItemContent className="min-w-0 gap-0">
         <ItemTitle className="text-[13.5px]">{titleFor(toolName)}</ItemTitle>
         <ItemDescription className="text-foreground/45 text-xs">
-          Leopard wants to run{" "}
-          <span className={cn(mono, "dark:text-[#ffb400] light:text-[#d49600]")}>{toolName}</span>
-          {" "}— the response pauses until you decide.
+          <span className="font-medium dark:text-[#ffb400] light:text-[#8a6100]">{toolMeta(toolName).active}</span>
+          {" "}needs your OK. The reply waits until you decide.
         </ItemDescription>
       </ItemContent>
       {preview ? (
         <div
           className={cn(
             field,
-            "text-foreground/70 basis-full rounded-xl px-3.5 py-2.5 font-mono text-xs break-all",
+            "text-foreground/70 basis-full rounded-xl px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap max-h-40 overflow-y-auto",
           )}
         >
           {preview}
