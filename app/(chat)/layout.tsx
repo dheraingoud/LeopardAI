@@ -24,7 +24,7 @@ export default function ChatLayout({
   children: React.ReactNode;
 }) {
   const { isLoaded } = useUser();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   // Ref, not state: pre-collapse snapshot must not retrigger effects.
   const preCollapseRef = useRef(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -81,7 +81,7 @@ export default function ChatLayout({
         <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-background chat-paper-identity relative">
           {/* Mobile header (hamburger) */}
           {isMobile && (
-            <div className="flex items-center px-4 h-12 border-b border-hairline shrink-0">
+            <div className="relative z-20 flex items-center px-3 h-12 shrink-0">
               <Button
                 type="button"
                 variant="ghost"
@@ -89,7 +89,7 @@ export default function ChatLayout({
                 onClick={() => setCollapsed(false)}
                 aria-label="Open chat history"
                 title="Open chat history"
-                className="h-10 w-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-transparent"
+                className="size-10 rounded-full text-soft hover:bg-fill hover:text-foreground"
               >
                 <Menu className="h-4.5 w-4.5" />
               </Button>

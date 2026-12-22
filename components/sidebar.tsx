@@ -117,6 +117,12 @@ function StaleGeneratingSweeper({
   return null;
 }
 
+const RAIL_BUTTON =
+  "size-10 rounded-full text-soft transition-colors hover:bg-fill hover:text-brand";
+
+const openPalette = () =>
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+
 export default function Sidebar({
   collapsed = false,
   onToggle,
@@ -254,59 +260,39 @@ export default function Sidebar({
   // ─── Collapsed sidebar (Desktop only) ───
   if (!sidebarOpen && !isMobile) {
     return (
-      <div className="flex flex-col items-center justify-between py-4 w-[60px] h-full border-r border-hairline bg-sidebar">
-        <div className="flex flex-col items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
-            onClick={onToggle}
-            title="Expand sidebar"
-          >
-            <PanelLeft className="h-4 w-4" />
+      <nav aria-label="Quick actions" className="relative z-20 flex h-full w-[60px] shrink-0 flex-col items-center justify-between py-4 pl-2">
+        <div className="flex flex-col gap-2.5">
+          <Button variant="ghost" size="icon" className={RAIL_BUTTON} onClick={onToggle} aria-label="Open chats" title="Open chats">
+            <PanelLeft className="size-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-9 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
-            onClick={handleNewChat}
-            aria-label="New chat" title="New chat"
-          >
-            <Plus className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className={RAIL_BUTTON} onClick={handleNewChat} aria-label="New chat" title="New chat">
+            <Plus className="size-4" />
+          </Button>
+          <Button variant="ghost" size="icon" className={RAIL_BUTTON} onClick={openPalette} aria-label="Search everything" title="Search everything (Ctrl K)">
+            <Search className="size-4" />
           </Button>
         </div>
-        <div className="flex flex-col items-center gap-2">
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            className="h-9 w-9 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-fill transition-colors"
-            title="Settings"
+        <div className="flex flex-col gap-2.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            className={RAIL_BUTTON}
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light" : "Dark"}
           >
-            <Settings className="h-4 w-4" />
-          </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="size-9 rounded-full text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors"
-          onClick={toggleTheme}
-          title={theme === "dark" ? "Light" : "Dark"}
-        >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
-          <Link
-            href="/settings"
-            aria-label="Profile"
-            className="h-9 w-9 rounded-full overflow-hidden ring-1 ring-border"
-            title="Profile"
-          >
-            <Avatar className="h-9 w-9">
+            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </Button>
+          <Link href="/settings" aria-label="Settings" title="Settings" className="size-10 overflow-hidden rounded-full">
+            <Avatar className="size-10">
               <AvatarImage src={user?.imageUrl} />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarFallback>
+                <Settings className="size-4" />
+              </AvatarFallback>
             </Avatar>
           </Link>
         </div>
-      </div>
+      </nav>
     );
   }
 

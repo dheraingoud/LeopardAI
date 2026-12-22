@@ -1279,3 +1279,17 @@ pre code {
 .font-greeting {
   font-family: "Space Grotesk", "Geist", system-ui, sans-serif;
 }
+
+.coat-layer {
+  opacity: 0.1;
+  will-change: opacity;
+  animation: coat-wave 9s ease-in-out infinite;
+}
+@keyframes coat-wave {
+  0%, 55%, 100% { opacity: 0.1; }
+  22% { opacity: 0.62; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coat-layer { animation: none; opacity: 0.22; }
+}

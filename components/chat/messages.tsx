@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useActiveChat } from "@/hooks/use-active-chat";
+import { CoatBackdrop } from "./leopard/coat-backdrop";
 import { PreviewMessage, ThinkingMessage, getMessageText } from "./message";
 import { MessageRenderBoundary } from "./message-error-boundary";
 import { TurnRail } from "./leopard/turn-rail";
-import { Empty } from "@/components/ui/empty";
 import { ErrorState } from "./leopard/error-state";
 import { Composer } from "./leopard/composer";
 import { ScrollAnchorPill } from "./leopard/scroll-anchor";
@@ -14,7 +14,6 @@ import { Marker, MarkerContent } from "@/components/ui/marker";
 import { MessagePair } from "./leopard/message-pair";
 import { StoppedRun } from "./leopard/stopped-run";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import type { ChatMessage } from "@/lib/types";
 
 /**
@@ -655,34 +654,19 @@ function Greeting() {
   const [line, setLine] = useState("How can I help");
   useEffect(() => setLine(pickGreeting()), []);
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 relative isolate">
+    <div className="relative isolate flex flex-1 flex-col items-center justify-center px-4">
+      <CoatBackdrop />
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative w-full max-w-3xl text-center"
+        className="w-full max-w-3xl text-center"
       >
-        <Empty className="mx-auto max-w-3xl flex-none gap-7 p-0 text-wrap">
-          <h1 className="fade-in slide-in-from-bottom-1 animate-in fill-mode-both font-greeting mb-2 text-center text-[34px] font-medium leading-[42px] tracking-[-0.02em] duration-500 motion-reduce:animate-none text-foreground">
-            {line}
-            {!/[?!.]$/.test(line) && (
-              <span className="text-brand">.</span>
-            )}
-          </h1>
-          {/* Clone-style: composer wide + centered in the empty state; no
-              suggestion rows (2026-08-31 operator). The bottom bar only
-              exists once the thread has messages. */}
-          <div className="mt-8 w-full max-w-3xl">
-            <Composer placement="center" />
-          </div>
-          {/* Keyboard hint (audit 2026-10-10): ⌘K + / exist but had no
-              in-app discoverability — the greeting is the natural spot. */}
-          <p className="mt-6 text-center font-mono text-[10px] text-muted-foreground">
-            <Kbd>⌘/Ctrl K</Kbd>{" "}
-            palette · <Kbd>/</Kbd>{" "}
-            skills · <Kbd>@</Kbd>{" "}
-            recent chats
-          </p>
-        </Empty>
+        <h1 className="font-greeting mb-10 text-[34px] font-medium leading-[42px] tracking-[-0.02em] text-balance text-foreground">
+          {line}
+          {!/[?!.]$/.test(line) && <span className="text-brand">.</span>}
+        </h1>
+        <Composer placement="center" />
+        <p className="mt-4 text-center text-xs text-muted-foreground">/ for skills, @ for recent chats</p>
       </motion.div>
     </div>
   );
