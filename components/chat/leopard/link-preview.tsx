@@ -12,7 +12,7 @@ export function LinkPreview({ url, title, description, siteName, image }: Extrac
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className={cn(paper, "my-2 flex max-w-xl overflow-hidden rounded-xl transition-opacity hover:opacity-90")}
+      className={cn(paper, "my-2 flex overflow-hidden rounded-xl transition-opacity hover:opacity-90")}
     >
       <div className="min-w-0 flex-1 p-3.5">
         <span className={cn(mono, "text-muted-foreground flex items-center gap-1.5")}>

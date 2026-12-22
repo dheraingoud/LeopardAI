@@ -22,10 +22,10 @@ const GUTTER: Record<DiffLineKind, string> = {
 };
 
 const LINE_TONE: Record<DiffLineKind, string> = {
-  context: "text-foreground/70",
+  context: "text-soft",
   added:
-    "bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300",
-  removed: "bg-red-500/[0.08] text-red-700 dark:text-red-300",
+    "bg-success/10 text-success",
+  removed: "bg-danger/10 text-danger",
 };
 
 export function CodeDiff({
@@ -49,15 +49,15 @@ export function CodeDiff({
       )}
       {...props}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 pt-3 pb-2 dark:border-white/[0.06]">
-        <span className="truncate text-[#d49600] dark:text-[#ffb400]">
+      <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 pt-3 pb-2">
+        <span className="truncate text-brand">
           {filename}
         </span>
         <span className={cn(mono, "shrink-0 tabular-nums")}>
-          <span className="text-emerald-600 dark:text-emerald-400">
+          <span className="text-success">
             +{additions}
           </span>{" "}
-          <span className="text-red-600 dark:text-red-400">−{deletions}</span>
+          <span className="text-danger">−{deletions}</span>
         </span>
       </div>
       <div className={codeScroll}>
@@ -67,7 +67,7 @@ export function CodeDiff({
               key={i}
               className={cn("flex px-3 leading-5", LINE_TONE[line.kind])}
             >
-              <span className="w-4 shrink-0 select-none text-center opacity-60">
+              <span className="w-4 shrink-0 select-none text-center">
                 {GUTTER[line.kind]}
               </span>
               <span className="whitespace-pre">{line.text}</span>

@@ -20,6 +20,19 @@ export type PendingApprovalGate = {
 export const HUNG_APPROVAL_ERROR =
   "This action did not complete (the turn was interrupted).";
 
+export function toolFailureText({ output, errorText }: ToolPartLike): string {
+  const failure = output && typeof output === "object" ? (output as Record<string, unknown>) : {};
+  if (failure.error === "http_error" && failure.status) return `The page answered with status ${failure.status}.`;
+  const reason = [errorText, failure.detail, failure.reason, failure.error, output].find(
+    (value): value is string => typeof value === "string" && value.trim() !== "",
+  );
+  if (!reason) return "This step did not finish.";
+  const line = reason.trim().split("\n")[0].slice(0, 240);
+  return /^[a-z]+(_[a-z]+)+$/.test(line)
+    ? `${line[0].toUpperCase()}${line.slice(1).replaceAll("_", " ")}.`
+    : line;
+}
+
 const FAILED_STATES: ReadonlySet<string> = new Set([
   "output-error",
   "output-denied",

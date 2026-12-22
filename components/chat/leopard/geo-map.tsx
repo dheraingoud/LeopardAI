@@ -63,7 +63,7 @@ function markerIcon(leaflet: LeafletModule, selected: boolean) {
   return leaflet.divIcon({
     className: "geo-map-marker",
     html: selected
-      ? '<span class="block size-4 rounded-full bg-blue-500 ring-2 ring-background"></span>'
+      ? '<span class="block size-4 rounded-full bg-primary ring-2 ring-background"></span>'
       : '<span class="block size-2.5 rounded-full bg-foreground/55 ring-2 ring-background"></span>',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -251,7 +251,7 @@ export function GeoMap({
       data-slot="geo-map"
       className={cn(
         paper,
-        "flex w-full max-w-sm flex-col overflow-hidden rounded-2xl p-2",
+        "flex w-full flex-col overflow-hidden rounded-xl p-2",
         className,
       )}
       {...props}
@@ -266,8 +266,8 @@ export function GeoMap({
         className={cn(
           field,
           "relative overflow-hidden rounded-xl",
-          "[&_.leaflet-bar]:border-foreground/10! [&_.leaflet-bar_a]:border-foreground/10! [&_.leaflet-bar_a]:bg-background! [&_.leaflet-bar_a]:text-foreground/80! [&_.leaflet-bar_a:hover]:bg-foreground/[0.06]! [&_.leaflet-bar]:shadow-none!",
-          "[&_.leaflet-control-attribution]:bg-background/80! [&_.leaflet-control-attribution]:text-muted-foreground! [&_.leaflet-control-attribution_a]:text-foreground/70!",
+          "[&_.leaflet-bar]:border-border! [&_.leaflet-bar_a]:border-border! [&_.leaflet-bar_a]:bg-background! [&_.leaflet-bar_a]:text-soft! [&_.leaflet-bar_a:hover]:bg-fill! [&_.leaflet-bar]:shadow-none!",
+          "[&_.leaflet-control-attribution]:bg-background/80! [&_.leaflet-control-attribution]:text-soft! [&_.leaflet-control-attribution_a]:text-soft!",
           tileUrl === undefined && TILE_INK[theme],
         )}
       >
@@ -288,12 +288,12 @@ export function GeoMap({
                 aria-current={selected || undefined}
                 onClick={() => selectPlace(place)}
                 className={cn(
-                  "hover:bg-foreground/[0.035] focus-visible:ring-foreground/20 flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-start transition-colors outline-none focus-visible:ring-1",
-                  selected && "bg-foreground/[0.06]",
+                  "hover:bg-wash focus-visible:ring-foreground/20 flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-start transition-colors outline-none focus-visible:ring-1",
+                  selected && "bg-fill",
                 )}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="text-foreground/90 block text-[13.5px] leading-5 break-words">
+                  <span className="text-foreground block text-[13px] leading-5 break-words">
                     {place.label}
                   </span>
                   {place.description ? (

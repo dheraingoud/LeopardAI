@@ -61,7 +61,7 @@ export function HtmlWidget({ html, title, height }: Extract<WidgetSpec, { _type:
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           srcDoc={doc}
-          className={cn(paper, "block w-full rounded-xl border-0")}
+          className={cn(paper, "block w-full rounded-xl")}
           style={{ height: size, colorScheme: theme?.scheme }}
         />
       ) : (

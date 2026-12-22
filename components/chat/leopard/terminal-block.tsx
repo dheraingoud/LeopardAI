@@ -35,7 +35,7 @@ export function TerminalBlock({
       data-slot="terminal-block"
       className={cn(
         ink ? "bg-foreground dark:bg-popover" : paper,
-        "w-full max-w-md overflow-hidden rounded-2xl font-mono text-xs",
+        "w-full overflow-hidden rounded-xl font-mono text-xs",
         className,
       )}
       {...props}
@@ -44,8 +44,8 @@ export function TerminalBlock({
         <span
           className={cn(
             ink
-              ? "text-background/90 dark:text-foreground/90"
-              : "text-foreground/90",
+              ? "text-background/90 dark:text-foreground"
+              : "text-foreground",
           )}
         >
           {command}
@@ -53,16 +53,16 @@ export function TerminalBlock({
         {done ? (
           <div className="flex items-center gap-1">
             {exitCode === 0 ? (
-              <CheckIcon className="size-3 text-emerald-500" />
+              <CheckIcon className="size-3 text-success" />
             ) : (
-              <XIcon className="size-3 text-red-500" />
+              <XIcon className="size-3 text-danger" />
             )}
             <span
               className={cn(
                 mono,
                 ink
-                  ? "text-background/40 dark:text-foreground/40"
-                  : "text-foreground/40",
+                  ? "text-background/40 dark:text-muted-foreground"
+                  : "text-muted-foreground",
               )}
             >
               exit {exitCode}
@@ -73,18 +73,18 @@ export function TerminalBlock({
             className={cn(
               "size-3 animate-spin motion-reduce:animate-none",
               ink
-                ? "text-background/35 dark:text-foreground/35"
-                : "text-foreground/35",
+                ? "text-background/35 dark:text-muted-foreground"
+                : "text-muted-foreground",
             )}
           />
         )}
       </div>
       <div
         className={cn(
-          "flex min-h-[8.5rem] flex-col gap-1 px-4 pt-1 pb-3.5",
+          "flex flex-col gap-1 px-4 pt-1 pb-3.5",
           ink
-            ? "text-background/55 dark:text-foreground/50"
-            : "text-foreground/50",
+            ? "text-background/55 dark:text-muted-foreground"
+            : "text-muted-foreground",
         )}
       >
         {take(lines, visibleCount).map((line, i) => {
@@ -96,8 +96,8 @@ export function TerminalBlock({
                 "fade-in animate-in fill-mode-both duration-300",
                 isLast &&
                   (ink
-                    ? "text-background/90 dark:text-foreground/90"
-                    : "text-foreground/90"),
+                    ? "text-background/90 dark:text-foreground"
+                    : "text-foreground"),
               )}
             >
               {line}
@@ -107,7 +107,7 @@ export function TerminalBlock({
         {!done && (
           <span
             aria-hidden
-            className="inline-block h-3 w-1.5 animate-pulse dark:bg-[#ffb400]/70 light:bg-[#d49600]/70 motion-reduce:animate-none"
+            className="inline-block h-3 w-1.5 animate-pulse bg-primary/70 motion-reduce:animate-none"
           />
         )}
       </div>

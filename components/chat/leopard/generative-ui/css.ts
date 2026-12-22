@@ -204,7 +204,7 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     },
   '[data-leopard="button"][data-leopard-style="danger"]': {
     "background-color": "var(--destructive)",
-    color: "var(--primary-foreground)",
+    color: "var(--destructive-foreground)",
   },
   '[data-leopard="button"][data-leopard-style="danger"]:hover': {
     "background-color":
@@ -270,19 +270,19 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     height: "1.25rem",
     margin: "0",
     cursor: "pointer",
-    "accent-color": "var(--foreground)",
+    "accent-color": "var(--primary)",
     appearance: "none",
     "background-color": "transparent",
   },
   '[data-leopard="slider"]::-webkit-slider-runnable-track': {
     height: "0.25rem",
     "border-radius": "9999px",
-    "background-color": "var(--foreground)",
+    "background-color": "var(--fill-strong)",
   },
   '[data-leopard="slider"]::-moz-range-track': {
     height: "0.25rem",
     "border-radius": "9999px",
-    "background-color": "var(--foreground)",
+    "background-color": "var(--fill-strong)",
   },
   '[data-leopard="slider"]::-webkit-slider-thumb': {
     width: "1rem",
@@ -290,14 +290,14 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     "margin-top": "-0.375rem",
     "border-radius": "9999px",
     appearance: "none",
-    "background-color": "var(--foreground)",
+    "background-color": "var(--primary)",
   },
   '[data-leopard="slider"]::-moz-range-thumb': {
     width: "1rem",
     height: "1rem",
     border: "0",
     "border-radius": "9999px",
-    "background-color": "var(--foreground)",
+    "background-color": "var(--primary)",
   },
   '[data-leopard="slider"]:focus-visible': {
     outline: "2px solid var(--ring)",
@@ -361,7 +361,7 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     transition: "transform 0.15s ease",
   },
   '[data-leopard="checkbox"][data-leopard-variant="switch"] input:checked': {
-    "background-color": "var(--foreground)",
+    "background-color": "var(--primary)",
   },
   '[data-leopard="checkbox"][data-leopard-variant="switch"] input:checked::before': {
     transform: "translateX(1rem)",
@@ -702,7 +702,7 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     color: "var(--foreground)",
   },
   '[data-leopard="chart-legend-item"][data-leopard-color="emphasis"]': {
-    "--leopard-ui-series-color": "var(--foreground)",
+    "--leopard-ui-series-color": "var(--primary)",
   },
   '[data-leopard="chart-series"][data-leopard-color="secondary"]': {
     color: "color-mix(in oklab, var(--foreground) 62%, transparent)",
@@ -1081,7 +1081,7 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
   '[data-leopard="markdown"] p': { margin: "0 0 0.5rem 0" },
   '[data-leopard="markdown"] p:last-child': { "margin-bottom": "0" },
   '[data-leopard="markdown"] a': {
-    color: "var(--primary)",
+    color: "var(--brand)",
     "text-decoration": "underline",
     "text-underline-offset": "2px",
   },
@@ -1175,7 +1175,7 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
     },
   '[data-leopard="badge"][data-leopard-variant="info"]': {
     "background-color": "color-mix(in oklab, var(--primary) 15%, transparent)",
-    color: "var(--primary)",
+    color: "var(--brand)",
   },
   [tintedCardDefaultBadge]: tintedCardDefaultBadgeStyle,
   [tintedCardInfoBadge]: tintedCardInfoBadgeStyle,
@@ -1198,13 +1198,13 @@ export const leopardUiVocabularyCss: LeopardCssRuleset = {
 
 export const leopardUiToneVars = {
   light: {
-    "--leopard-ui-success": "oklch(0.6 0.15 149)",
-    "--leopard-ui-warning": "oklch(0.68 0.16 70)",
+    "--leopard-ui-success": "var(--success)",
+    "--leopard-ui-warning": "var(--warning)",
     "--leopard-ui-panel": inkFill(4),
   },
   dark: {
-    "--leopard-ui-success": "oklch(0.72 0.17 149)",
-    "--leopard-ui-warning": "oklch(0.8 0.17 75)",
+    "--leopard-ui-success": "var(--success)",
+    "--leopard-ui-warning": "var(--warning)",
     "--leopard-ui-panel": inkFill(6),
   },
 } as const;
@@ -1217,10 +1217,10 @@ const themeMonoStack =
 
 export const leopardUiSurfaceThemeVars = {
   light: {
-    "--leopard-ui-live": "var(--leopard-amber)",
+    "--leopard-ui-live": "var(--primary)",
   },
   dark: {
-    "--leopard-ui-live": "var(--leopard-amber)",
+    "--leopard-ui-live": "var(--primary)",
   },
 } as const;
 
@@ -1229,11 +1229,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
   [cardSurface(T)]: {
     border: `1px solid ${leopardUiHairlineBorder}`,
     "border-radius": "20px",
-    "background-color": "var(--background)",
-    "box-shadow": "none",
-  },
-  [cardSurface(TD)]: {
-    "background-color": "var(--popover)",
+    "background-color": "var(--card)",
     "box-shadow": "none",
   },
   [`${T} [data-leopard="card-footer"]`]: {
@@ -1284,12 +1280,12 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
     },
   [`${T} [data-leopard="button"][data-leopard-style="primary"], ${T} [data-leopard="card-confirm"]`]:
     {
-      "background-color": "var(--foreground)",
-      color: "var(--background)",
+      "background-color": "var(--primary)",
+      color: "var(--primary-foreground)",
     },
   [`${T} [data-leopard="button"][data-leopard-style="primary"]:hover, ${T} [data-leopard="card-confirm"]:hover`]:
     {
-      "background-color": "var(--foreground)",
+      "background-color": "var(--primary)",
       opacity: "0.9",
     },
   [`${T} [data-leopard="button"][data-leopard-style="secondary"], ${T} [data-leopard="button"][data-leopard-style="outline"], ${T} [data-leopard="button"]:not([data-leopard-style])`]:
@@ -1320,7 +1316,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
 
   [`${T} [data-leopard="checkbox"] input, ${T} [data-leopard="radiogroup-option"] input, ${T} [data-leopard="checkboxgroup-option"] input`]:
     {
-      "accent-color": "var(--foreground)",
+      "accent-color": "var(--primary)",
     },
 
   [`${T} [data-leopard="alert"]`]: {
@@ -1371,7 +1367,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
     "background-color": inkFill(6),
   },
   [`${T} [data-leopard="checkboxgroup-progress-fill"]`]: {
-    "background-color": "var(--foreground)",
+    "background-color": "var(--primary)",
   },
 
   [`${T} [data-leopard="table-col"]`]: {
@@ -1379,7 +1375,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
     "font-size": "0.6875rem",
     "letter-spacing": "-0.01em",
     "text-transform": "none",
-    color: inkFill(35),
+    color: "var(--muted-foreground)",
     "border-bottom-color": themeHairline,
   },
   [`${T} [data-leopard="table"] tbody tr:not(:last-child) td`]: {
@@ -1390,7 +1386,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
     "font-family": themeMonoStack,
     "letter-spacing": "-0.01em",
     "text-transform": "none",
-    color: inkFill(35),
+    color: "var(--muted-foreground)",
   },
 
   [`${T} [data-leopard="badge"]`]: {
@@ -1464,7 +1460,7 @@ export const leopardUiSurfaceThemeCss: LeopardCssRuleset = {
     color: "var(--foreground)",
   },
   [`${T} [data-leopard="chart-legend-item"][data-leopard-color="emphasis"]`]: {
-    "--leopard-ui-series-color": "var(--foreground)",
+    "--leopard-ui-series-color": "var(--primary)",
   },
   [`${T} [data-leopard="chart-series"][data-leopard-color="secondary"]`]: {
     color: "color-mix(in oklab, var(--foreground) 62%, transparent)",

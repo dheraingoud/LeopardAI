@@ -76,7 +76,7 @@ function ChartWidget({
   if (!chartHasData(spec)) {
     return (
       <div className={cn(paper, "rounded-xl p-4 my-2")}>
-        <p className={cn(mono, "text-[11px] text-foreground/40")}>No data</p>
+        <p className={cn(mono, "text-[11px] text-muted-foreground")}>No data</p>
       </div>
     );
   }
@@ -111,15 +111,15 @@ function TableWidget({ title, columns, rows }: Extract<WidgetSpec, { _type: "tab
     : rows;
   return (
     <div className={cn(paper, "rounded-xl overflow-hidden my-2")}>
-      {title && <p className={cn(mono, "px-4 pt-3 pb-2 text-[11px] uppercase tracking-wider text-foreground/50")}>{title}</p>}
+      {title && <p className={cn(mono, "px-4 pt-3 pb-2 text-[11px] uppercase tracking-wider text-muted-foreground")}>{title}</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b dark:border-white/[0.06] light:border-black/[0.06]">
+            <tr className="border-b border-hairline">
               {columns.map((col, i) => {
                 const active = sort?.column === i;
                 return (
-                  <th key={i} className="px-4 py-2 text-left font-medium dark:text-[#8a8a8a] light:text-[#6a6a6a]">
+                  <th key={i} className="px-4 py-2 text-left font-medium text-muted-foreground">
                     <button
                       type="button"
                       className="flex items-center gap-1 cursor-pointer hover:text-foreground transition-colors"
@@ -149,9 +149,9 @@ function TableWidget({ title, columns, rows }: Extract<WidgetSpec, { _type: "tab
           </thead>
           <tbody>
             {sorted.map((row, i) => (
-              <tr key={i} className="border-b last:border-0 dark:border-white/[0.04] light:border-black/[0.04]">
+              <tr key={i} className="border-b last:border-0 border-hairline">
                 {row.map((cell, j) => (
-                  <td key={j} className="px-4 py-2 dark:text-[#d5d5d5] light:text-[#262626]">{cell}</td>
+                  <td key={j} className="px-4 py-2 text-foreground">{cell}</td>
                 ))}
               </tr>
             ))}
@@ -167,22 +167,22 @@ function StatWidget({ label, value, change, trend }: Extract<WidgetSpec, { _type
   const isNumeric = Number.isFinite(numeric) && String(value).trim() !== "";
   return (
     <div className={cn(paper, "rounded-xl p-4 my-2 flex flex-col gap-1")}>
-      <span className={cn(mono, "text-[11px] uppercase tracking-wider text-foreground/40")}>{label}</span>
+      <span className={cn(mono, "text-[11px] uppercase tracking-wider text-muted-foreground")}>{label}</span>
       {isNumeric ? (
         <NumberTicker
           value={numeric}
           label=""
-          className="items-start gap-0 [&>span:first-child]:text-2xl [&>span:first-child]:font-semibold [&>span:first-child]:dark:text-[#ececec] [&>span:first-child]:light:text-[#171717]"
+          className="items-start gap-0 [&>span:first-child]:text-2xl [&>span:first-child]:font-semibold [&>span:first-child]:text-foreground"
         />
       ) : (
-        <span className="text-2xl font-semibold dark:text-[#ececec] light:text-[#171717]">{value}</span>
+        <span className="text-2xl font-semibold text-foreground">{value}</span>
       )}
       {change && (
         <span className={cn(
           "text-xs font-mono",
-          trend === "up" && "text-emerald-500",
-          trend === "down" && "text-red-500",
-          !trend && "text-foreground/50",
+          trend === "up" && "text-success",
+          trend === "down" && "text-danger",
+          !trend && "text-muted-foreground",
         )}>
           {change}
         </span>
@@ -195,14 +195,14 @@ function ProgressWidget({ label, value, status }: Extract<WidgetSpec, { _type: "
   return (
     <div className={cn(paper, "rounded-xl p-4 my-2")}>
       <div className="flex items-center justify-between mb-2">
-        <span className={cn(mono, "text-[11px] text-foreground/50")}>{label}</span>
-        <span className={cn(mono, "text-[11px] tabular-nums text-foreground/70")}>{value}%</span>
+        <span className={cn(mono, "text-[11px] text-muted-foreground")}>{label}</span>
+        <span className={cn(mono, "text-[11px] tabular-nums text-soft")}>{value}%</span>
       </div>
-      <div className="h-2 rounded-full bg-foreground/[0.06] overflow-hidden">
+      <div className="h-2 rounded-full bg-fill overflow-hidden">
         <div
           className={cn(
             "h-full rounded-full transition-all duration-500",
-            status === "error" ? "bg-red-500" : status === "complete" ? "bg-emerald-500" : "dark:bg-[#ffb400] light:bg-[#d49600]",
+            status === "error" ? "bg-danger" : status === "complete" ? "bg-success" : "bg-primary",
           )}
           style={{ width: `${value}%` }}
         />
@@ -228,10 +228,10 @@ function GalleryWidget({ images }: Extract<WidgetSpec, { _type: "gallery" }>) {
 function CodeWidget({ language, code, title }: Extract<WidgetSpec, { _type: "code" }>) {
   return (
     <div className={cn(paper, "rounded-xl overflow-hidden my-2")}>
-      <div className="flex items-center justify-between px-3 py-2 border-b dark:border-white/[0.06] light:border-black/[0.06]">
-        <span className={cn(mono, "text-[11px] text-foreground/50")}>{title ?? language}</span>
+      <div className="flex items-center justify-between px-3 py-2 border-b border-hairline">
+        <span className={cn(mono, "text-[11px] text-muted-foreground")}>{title ?? language}</span>
       </div>
-      <pre className="p-3 overflow-x-auto text-[12px] leading-relaxed font-mono dark:text-[#d5d5d5] light:text-[#262626]">
+      <pre className="p-3 overflow-x-auto text-[12px] leading-relaxed font-mono text-foreground">
         <code>{code}</code>
       </pre>
     </div>
@@ -240,11 +240,11 @@ function CodeWidget({ language, code, title }: Extract<WidgetSpec, { _type: "cod
 
 function DiagramWidget({ code, title }: Extract<WidgetSpec, { _type: "diagram" }>) {
   return (
-    <figure className="my-2">
-      <MermaidDiagram code={code} className="rounded-xl" />
+    <figure className={cn(paper, "my-2 rounded-xl p-4")}>
       {title ? (
-        <figcaption className={cn(mono, "text-muted-foreground mt-1 text-[11px]")}>{title}</figcaption>
+        <figcaption className={cn(mono, "mb-3 uppercase tracking-wider text-muted-foreground")}>{title}</figcaption>
       ) : null}
+      <MermaidDiagram code={code} className="rounded-lg" />
     </figure>
   );
 }
@@ -279,8 +279,8 @@ function MapWidget({ places }: Extract<WidgetSpec, { _type: "map" }>) {
 function WidgetSkeleton({ label }: { label: string }) {
   return (
     <div className={cn(paper, "rounded-xl p-4 my-2 animate-pulse")}>
-      <p className={cn(mono, "text-foreground/40 text-[11px] uppercase tracking-wider")}>{label}</p>
-      <div className="mt-2 h-16 rounded-lg bg-foreground/[0.05]" />
+      <p className={cn(mono, "text-muted-foreground text-[11px] uppercase tracking-wider")}>{label}</p>
+      <div className="mt-2 h-16 rounded-lg bg-fill" />
     </div>
   );
 }
@@ -341,15 +341,15 @@ function StatsWidget({ items }: Extract<WidgetSpec, { _type: "stats" }>) {
     <div data-slot="stats-grid" className="my-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
       {items.map((item, i) => (
         <div key={i} className={cn(paper, "flex min-w-0 flex-col gap-1 rounded-xl p-3.5")}>
-          <span className={cn(mono, "truncate text-[11px] uppercase tracking-wider text-foreground/40")}>{item.label}</span>
-          <span className="truncate text-xl font-semibold dark:text-[#ececec] light:text-[#171717]">{item.value}</span>
+          <span className={cn(mono, "truncate text-[11px] uppercase tracking-wider text-muted-foreground")}>{item.label}</span>
+          <span className="truncate text-xl font-semibold text-foreground">{item.value}</span>
           {item.change && (
             <span
               className={cn(
                 "text-xs font-mono",
-                item.trend === "up" && "text-emerald-500",
-                item.trend === "down" && "text-red-500",
-                (!item.trend || item.trend === "neutral") && "text-foreground/50",
+                item.trend === "up" && "text-success",
+                item.trend === "down" && "text-danger",
+                (!item.trend || item.trend === "neutral") && "text-muted-foreground",
               )}
             >
               {item.change}
@@ -377,7 +377,7 @@ function MediaWidget({ kind, url, title, poster }: Extract<WidgetSpec, { _type: 
         />
       )}
       {title && (
-        <figcaption className="px-1 text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">{title}</figcaption>
+        <figcaption className="px-1 text-[13px] text-soft">{title}</figcaption>
       )}
     </figure>
   );

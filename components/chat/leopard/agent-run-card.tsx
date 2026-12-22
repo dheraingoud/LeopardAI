@@ -77,7 +77,7 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
   return (
     <div
       data-slot="agent-run-card"
-      className={cn(paper, "flex w-full max-w-md flex-col gap-3 rounded-lg p-4", className)}
+      className={cn(paper, "flex w-full flex-col gap-3 rounded-xl p-4", className)}
     >
       <button
         type="button"
@@ -85,21 +85,21 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
         aria-expanded={expanded}
         className="flex items-center gap-2.5 text-start"
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md dark:bg-[#ffb400]/[0.08] dark:text-[#ffb400] light:bg-[#d49600]/[0.08] light:text-[#d49600]">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-brand">
           <BotIcon className="size-4" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[13.5px] font-medium">Subagents</span>
-          <span className={cn(mono, "text-foreground/40 flex items-center gap-1.5")}>
+          <span className="text-[13px] font-medium">Subagents</span>
+          <span className={cn(mono, "text-muted-foreground flex items-center gap-1.5")}>
             {running && (
-              <span className="size-1.5 animate-pulse rounded-full dark:bg-[#ffb400] light:bg-[#d49600]" />
+              <span className="size-1.5 animate-pulse rounded-full bg-primary" />
             )}
             {statusLine}
           </span>
         </span>
         <ChevronDownIcon
           className={cn(
-            "text-foreground/35 size-4 shrink-0 transition-transform duration-300",
+            "text-muted-foreground size-4 shrink-0 transition-transform duration-300",
             expanded && "rotate-180",
           )}
         />
@@ -112,12 +112,12 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
         {run.agents.map((a, i) => (
           <div
             key={`${a.name}-${i}`}
-            className="bg-foreground/[0.06] h-[3px] w-full overflow-hidden rounded-full"
+            className="bg-fill h-[3px] w-full overflow-hidden rounded-full"
           >
             <div
               className={cn(
                 "h-full rounded-full transition-[width] duration-700",
-                a.status === "error" ? "bg-red-400/70" : "dark:bg-[#ffb400] light:bg-[#d49600]",
+                a.status === "error" ? "bg-danger/70" : "bg-primary",
               )}
               style={{ width: `${progressOf(a)}%` }}
             />
@@ -128,24 +128,24 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
       {/* Expanded body: flat agent list with live activity notes. The fan-out
           DAG moved to chat as a `flow` fence renderer (operator 2026-09-02). */}
       {expanded && (
-        <div className="border-foreground/[0.07] fade-in slide-in-from-top-1 animate-in flex flex-col gap-0.5 border-t pt-2 duration-300">
+        <div className="border-hairline fade-in slide-in-from-top-1 animate-in flex flex-col gap-0.5 border-t pt-2 duration-300">
           {run.agents.map((a, i) => (
             <div key={`${a.name}-${i}`} className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5">
               <span
                 className={cn(
                   "size-1.5 shrink-0 rounded-full",
-                  a.status === "done" && "bg-emerald-400/80",
-                  a.status === "error" && "bg-red-400/70",
-                  a.status === "running" && "animate-pulse dark:bg-[#ffb400] light:bg-[#d49600]",
-                  a.status === "pending" && "bg-foreground/15",
+                  a.status === "done" && "bg-success/80",
+                  a.status === "error" && "bg-danger/70",
+                  a.status === "running" && "animate-pulse bg-primary",
+                  a.status === "pending" && "bg-fill-strong",
                 )}
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-baseline gap-2">
                   <span className="truncate text-[13px] font-medium">{a.name}</span>
-                  <span className={cn(mono, "text-foreground/30 shrink-0")}>{KIND_CHIP[a.kind]}</span>
+                  <span className={cn(mono, "text-muted-foreground shrink-0")}>{KIND_CHIP[a.kind]}</span>
                 </span>
-                <span className={cn(mono, "text-foreground/45 truncate")}>
+                <span className={cn(mono, "text-muted-foreground truncate")}>
                   {a.status === "running"
                     ? (a.note ?? "working")
                     : a.status === "error" && a.note
@@ -154,11 +154,11 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
                 </span>
               </span>
               <span className={cn(mono, "flex shrink-0 items-center gap-1 text-[11px]")}>
-                {a.status === "done" && <CheckIcon className="size-3 text-emerald-400/80" />}
-                {a.status === "error" && <XIcon className="size-3 text-red-400/70" />}
+                {a.status === "done" && <CheckIcon className="size-3 text-success" />}
+                {a.status === "error" && <XIcon className="size-3 text-danger" />}
                 {(a.durationMs !== undefined ||
                   (a.status === "running" && a.startedAt !== undefined)) && (
-                  <span className="text-foreground/30 tabular-nums">
+                  <span className="text-muted-foreground tabular-nums">
                     {a.durationMs !== undefined
                       ? `${Math.max(1, Math.round(a.durationMs / 1000))}s`
                       : `${Math.max(0, Math.round((now - (a.startedAt ?? now)) / 1000))}s`}
@@ -167,8 +167,8 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
                 <span
                   className={cn(
                     a.status === "running"
-                      ? "dark:text-[#ffb400] light:text-[#d49600]"
-                      : "text-foreground/40",
+                      ? "text-brand"
+                      : "text-muted-foreground",
                   )}
                 >
                   {statusLabel(a)}
@@ -179,14 +179,6 @@ export function AgentRunCard({ run, className }: { run: AgentRunState; className
         </div>
       )}
 
-      {/* Never name the subagent model in the UI (operator 2026-09-01). */}
-      {run.done && (
-        <div className="flex items-center justify-end gap-2">
-          <span className={cn(mono, "text-foreground/45 shrink-0")}>
-            coverage {total ? Math.round((doneCount / total) * 100) : 0}%
-          </span>
-        </div>
-      )}
     </div>
   );
 }

@@ -85,7 +85,7 @@ import { LeopardGenerativeUI } from "./leopard/generative-ui/renderer";
 import { generativeUiNode } from "@/lib/ai/generative-ui-tree";
 import { liveSpec } from "@/lib/ai/surface-patch";
 import { getActiveModels } from "@/lib/ai/models";
-import { HUNG_APPROVAL_ERROR, documentCardStatus, rendersAskUserChip, selectRenderableToolParts } from "@/lib/tools/parts";
+import { HUNG_APPROVAL_ERROR, documentCardStatus, rendersAskUserChip, selectRenderableToolParts, toolFailureText } from "@/lib/tools/parts";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Φ7 (action buttons). All "real" — wiring goes to the chat SDK + persistence,
@@ -315,7 +315,7 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
   if (status !== "ready" || !part.output) {
     if (status === "declined" || !live) {
       return (
-        <div className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50">
+        <div className="my-2 inline-flex items-center gap-2 rounded-lg border border-hairline bg-wash px-3 py-1.5 text-[12px] text-muted-foreground">
           <span className="font-mono text-[10px] uppercase tracking-wide">
             {status === "declined" ? "declined" : "interrupted"}
           </span>
@@ -353,7 +353,7 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
 
   return (
     <>
-      <div className="group/card mt-3 w-full sm:max-w-sm overflow-hidden rounded-lg border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.02] light:bg-black/[0.015] transition-colors">
+      <div className="group/card mt-3 w-full sm:max-w-sm overflow-hidden rounded-lg border border-hairline bg-wash transition-colors">
         <ArtifactCard
           title={title || "Untitled"}
           meta={`${extLabel} · ${content ? `${(content.length / 1024).toFixed(1)} KB` : "created"}`}
@@ -361,13 +361,13 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
           className="max-w-none rounded-none border-0"
         />
 
-        <div className="flex items-center gap-1 border-t px-2.5 py-1.5 dark:border-white/[0.05] light:border-black/[0.06]">
+        <div className="flex items-center gap-1 border-t px-2.5 py-1.5 border-hairline">
           <Button
             variant="ghost"
             size="xs"
             onClick={() => setPreviewOpen(true)}
             disabled={!content}
-            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#1d1d1f] hover:dark:bg-white/[0.05] hover:light:bg-black/[0.03] disabled:opacity-40 transition-colors"
+            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono text-muted-foreground hover:text-foreground hover:bg-fill disabled:opacity-40 transition-colors"
           >
             <Eye className="h-3 w-3" /> Preview
           </Button>
@@ -376,7 +376,7 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
             size="xs"
             onClick={() => downloadFile(title || "file", content)}
             disabled={!content}
-            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono dark:text-[#505050] light:text-[#737373] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] disabled:opacity-40 transition-colors"
+            className="h-auto gap-1.5 rounded-md px-2 py-1 text-[11px] font-mono text-muted-foreground hover:text-brand hover:bg-primary/5 disabled:opacity-40 transition-colors"
           >
             <Download className="h-3 w-3" /> Download
           </Button>
@@ -387,18 +387,18 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
       <Dialog open={previewOpen && !!content} onOpenChange={setPreviewOpen}>
           <DialogContent
             showCloseButton={false}
-            className="flex max-h-[80vh] w-full max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border p-0 text-foreground ring-0 dark:border-white/15 light:border-black/10 dark:bg-[#0a0a0a] light:bg-[#faf8f1] shadow-2xl sm:max-w-2xl"
+            className="flex max-h-[80vh] w-full max-w-2xl flex-col gap-0 overflow-hidden rounded-2xl border p-0 text-foreground ring-0 border-border bg-popover shadow-2xl sm:max-w-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b px-4 py-3 dark:border-white/[0.08] light:border-black/[0.08]">
+            <div className="flex items-center justify-between gap-3 border-b px-4 py-3 border-hairline">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md dark:bg-[#ffb400]/10 light:bg-[#ffb400]/15">
-                  <Icon className="h-3.5 w-3.5 text-[#ffb400]" />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
+                  <Icon className="h-3.5 w-3.5 text-brand" />
                 </span>
                 <div className="min-w-0">
-                  <DialogTitle className="truncate text-sm font-body font-medium dark:text-[#e5e5e5] light:text-[#262626]">
+                  <DialogTitle className="truncate text-sm font-body font-medium text-foreground">
                     {title || "Untitled"}
                   </DialogTitle>
-                  <span className="text-[10px] font-mono uppercase tracking-tighter dark:text-[#808080] light:text-[#6b6b6b]">
+                  <span className="text-[10px] font-mono uppercase tracking-tighter text-muted-foreground">
                     {extLabel} · {content.length.toLocaleString()} chars
                   </span>
                 </div>
@@ -409,14 +409,14 @@ function DocumentCard({ part, live }: { part: DocToolPart; live: boolean }) {
                     variant="ghost"
                     size="icon"
                     aria-label="Close preview"
-                    className="shrink-0 rounded-lg dark:text-[#505050] light:text-[#737373] hover:dark:text-[#e5e5e5] hover:light:text-[#262626] hover:dark:bg-white/[0.06] hover:light:bg-black/[0.04] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
+                    className="shrink-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-fill transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   />
                 }
               >
                 <XIcon className="h-4 w-4" />
               </DialogClose>
             </div>
-            <pre className="flex-1 overflow-auto whitespace-pre-wrap break-words px-5 py-4 text-[13px] leading-[1.6] font-mono dark:text-[#cfcfcf] light:text-[#262626]">
+            <pre className="flex-1 overflow-auto whitespace-pre-wrap break-words px-5 py-4 text-[13px] leading-[1.6] font-mono text-foreground">
               {content}
             </pre>
           </DialogContent>
@@ -719,6 +719,7 @@ export const PreviewMessage = memo(function PreviewMessage({
           state: string;
           input?: unknown;
           output?: unknown;
+          errorText?: string;
           approvalId?: string;
           toolCallId?: string;
           gated?: boolean;
@@ -771,6 +772,7 @@ export const PreviewMessage = memo(function PreviewMessage({
         args?: unknown;
         input?: unknown;
         output?: unknown;
+        errorText?: string;
         approvalId?: string;
       };
       if (p.type === "reasoning") {
@@ -946,7 +948,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               ? "complete"
               : mapToolState(partState),
           input: p.input ?? p.args ?? undefined,
-          output: p.output ?? undefined,
+          output: p.output ?? p.errorText,
           toolCallId: p.toolCallId,
           approvalId,
           gated,
@@ -1043,7 +1045,7 @@ export const PreviewMessage = memo(function PreviewMessage({
           toolName,
           state: p.state ?? "pending",
           input: p.input ?? undefined,
-          output: p.output ?? undefined,
+          output: p.output ?? p.errorText,
         };
         out.push(cur);
       }
@@ -1364,7 +1366,7 @@ export const PreviewMessage = memo(function PreviewMessage({
         // landmark/heading, and a bare div reads as anonymous text.
         role="article"
         aria-label="You"
-        className="group flex justify-end py-3 outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/25 rounded-lg"
+        className="group flex justify-end py-3 outline-none focus-visible:ring-1 focus-visible:ring-ring/25 rounded-lg"
       >
         <div className="w-full max-w-[68ch] ml-auto flex flex-col items-end">
           {/* Flat message pair: the user's turn is plain right-aligned text;
@@ -1403,12 +1405,12 @@ export const PreviewMessage = memo(function PreviewMessage({
                         onClick={() =>
                           setLightbox({ src: f.url, alt: f.filename ?? "attachment" })
                         }
-                        className="block cursor-zoom-in rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#ffb400]/60"
+                        className="block cursor-zoom-in rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                       >
                         <img
                           src={f.url}
                           alt={f.filename ?? "attachment"}
-                          className="max-h-64 max-w-full rounded-2xl object-cover dark:border dark:border-white/[0.08]"
+                          className="max-h-64 max-w-full rounded-2xl object-cover dark:border border-hairline"
                         />
                       </button>
                     ) : (
@@ -1419,7 +1421,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                         href={f.url}
                         download={f.filename ?? "attachment"}
                         aria-label={`Download ${f.filename ?? "file"}`}
-                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] dark:bg-white/[0.07] dark:text-[#d4d4d4] light:bg-black/[0.05] light:text-[#404040] transition-colors hover:dark:bg-white/[0.1] hover:light:bg-black/[0.07] outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+                        className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] bg-fill text-foreground transition-colors hover:bg-fill-strong outline-none focus-visible:ring-1 focus-visible:ring-ring/40"
                       >
                         <Paperclip className="h-3.5 w-3.5 shrink-0 opacity-50" />
                         <span className="max-w-56 truncate">{f.filename ?? "file"}</span>
@@ -1448,16 +1450,16 @@ export const PreviewMessage = memo(function PreviewMessage({
                   <Bubble
                     align="end"
                     variant="muted"
-                    className="max-w-[70%] items-end gap-1.5 dark:*:data-[slot=bubble-content]:bg-[rgba(255,255,255,0.07)] light:*:data-[slot=bubble-content]:bg-black/[0.04]"
+                    className="max-w-[70%] items-end gap-1.5 *:data-[slot=bubble-content]:bg-fill"
                   >
                     {quote && (
-                      <blockquote className="max-w-full rounded-[14px] border-l-2 dark:border-[#ffb400]/40 light:border-[#d49600]/50 dark:bg-[#ffb400]/[0.06] light:bg-black/[0.04] px-3 py-1.5 text-[13.5px] leading-[1.55] dark:text-[#a3a3a3] light:text-[#525252]">
+                      <blockquote className="max-w-full rounded-xl border-l-2 border-primary/40 bg-primary/5 px-3 py-1.5 text-[13px] leading-[1.55] text-soft">
                         {quote}
                       </blockquote>
                     )}
                     {rest.trim() && (
-                      <BubbleContent className="rounded-[20px] border-0 px-4 py-2.5">
-                        <p className="text-[15px] leading-[1.65] whitespace-pre-wrap break-words dark:text-[#e8e8e8] light:text-[#262626]"><UserText text={rest} /></p>
+                      <BubbleContent className="rounded-2xl border-0 px-4 py-2.5">
+                        <p className="text-[15px] leading-[1.65] whitespace-pre-wrap break-words text-foreground"><UserText text={rest} /></p>
                       </BubbleContent>
                     )}
                   </Bubble>
@@ -1471,11 +1473,11 @@ export const PreviewMessage = memo(function PreviewMessage({
               size="xs"
               onClick={handleCopyUser}
               aria-label="Copy message"
-              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#808080] light:text-[#525252] hover:dark:text-[#e5e5e5] hover:light:text-[#1f1607] hover:dark:bg-white/[0.04] hover:light:bg-black/[0.03] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono text-muted-foreground hover:text-foreground hover:bg-wash transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/40"
             >
               {copiedUser ? (
                 <>
-                  <Check className="h-3 w-3 text-green-400" /> Copied
+                  <Check className="h-3 w-3 text-success" /> Copied
                 </>
               ) : (
                 <>
@@ -1488,7 +1490,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               size="xs"
               onClick={startEdit}
               aria-label="Edit message"
-              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono dark:text-[#808080] light:text-[#525252] hover:dark:text-[#ffb400] hover:light:text-[#d49600] hover:dark:bg-[#ffb400]/[0.06] hover:light:bg-[#ffb400]/[0.08] transition-colors outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/40"
+              className="h-auto gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono text-muted-foreground hover:text-brand hover:bg-primary/5 transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring/40"
             >
               <PencilLine className="h-3 w-3" /> Edit
            </Button>
@@ -1510,7 +1512,7 @@ export const PreviewMessage = memo(function PreviewMessage({
       // landmark; a bare div reads as anonymous text.
       role="article"
       aria-label="Assistant"
-      className="group py-4 outline-none focus-visible:ring-1 focus-visible:ring-[#ffb400]/25 rounded-lg"
+      className="group py-4 outline-none focus-visible:ring-1 focus-visible:ring-ring/25 rounded-lg"
     >
       <div ref={quoteRootRef}>
           {/* No header timer row — elapsed time belongs on the thinking
@@ -1571,7 +1573,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                   key={`tg-${i}`}
                   label={names}
                   tools={tools}
-                  className="max-w-none"
+                  className="my-2 max-w-none"
                   open={groupOpen[i] ?? false}
                   onOpenChange={(o) => setGroupOpen((m) => ({ ...m, [i]: o }))}
                 />
@@ -1636,23 +1638,23 @@ export const PreviewMessage = memo(function PreviewMessage({
                 return (
                   <div
                     key={`ask-${i}`}
-                    className="my-2 flex max-w-md flex-col gap-1 rounded-xl border dark:border-white/[0.08] light:border-black/[0.08] dark:bg-white/[0.03] light:bg-black/[0.025] px-3.5 py-2.5"
+                    className="my-2 flex flex-col gap-1 rounded-xl border border-hairline bg-wash px-3.5 py-2.5"
                   >
                     {answerLines ? (
                       answerLines.map((line, j) => (
-                        <span key={j} className="text-[13px] dark:text-[#e8e8e8] light:text-[#262626]">
+                        <span key={j} className="text-[13px] text-foreground">
                           {line}
                         </span>
                       ))
                     ) : (
                     <>
                     {q && (
-                      <span className="text-[12.5px] dark:text-[#a3a3a3] light:text-[#525252]">
+                      <span className="text-[13px] text-soft">
                         {q}
                       </span>
                     )}
-                    <span className="flex items-center gap-1.5 text-[13px] font-medium dark:text-[#e8e8e8] light:text-[#262626]">
-                      <span className="dark:text-[#ffb400] light:text-[#d49600]">→</span>
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+                      <span className="text-brand">→</span>
                       {answer ?? "…"}
                     </span>
                     </>
@@ -1678,7 +1680,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                         done: true,
                       }
                     : seg.orch;
-                return <AgentRunCard key={`orch-${i}`} run={orch} />;
+                return <AgentRunCard key={`orch-${i}`} run={orch} className="my-2" />;
               }
               // Denied ≠ failed. A user-declined tool must not render as a red
               // error card (reads like the tool ran and broke). Neutral chip.
@@ -1686,7 +1688,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                 return (
                   <div
                     key={`denied-${i}`}
-                    className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50"
+                    className="my-2 inline-flex items-center gap-2 rounded-lg border border-hairline bg-wash px-3 py-1.5 text-[12px] text-muted-foreground"
                   >
                     <span className="font-mono text-[10px] uppercase tracking-wide">declined</span>
                     <span className="font-medium">{toolMeta(seg.toolName).active}</span>
@@ -1700,10 +1702,6 @@ export const PreviewMessage = memo(function PreviewMessage({
                 // It is NOT a tool failure — it never ran. Render nothing: the
                 // operator rejected alarm cards for calls that never executed.
                 if (seg.output === HUNG_APPROVAL_ERROR) return null;
-                const errMsg =
-                  typeof seg.output === "object" && seg.output !== null
-                    ? ((seg.output as { error?: string }).error ?? "Tool call failed")
-                    : "Tool call failed";
                 // Dismissed tool errors hide (Skip); Retry re-runs the turn
                 // (audit 2026-10-09: both buttons used to render disabled
                 // dead-ends — no handlers were ever passed).
@@ -1713,10 +1711,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                     key={`te-${i}`}
                     name={toolMeta(seg.toolName).active}
                     target={toolTarget(seg.toolName, seg.input)}
-                    message={errMsg}
-                    attempt={1}
-                    maxAttempts={1}
-                    retrying={false}
+                    message={toolFailureText({ output: seg.output })}
                     onRetry={() => chat.regenerateMessage(message.id)}
                     onSkip={() =>
                       setDismissedToolErr((s) => new Set(s).add(i))
@@ -1747,7 +1742,7 @@ export const PreviewMessage = memo(function PreviewMessage({
                 return (
                   <div
                     key={`int-${i}`}
-                    className="my-2 inline-flex items-center gap-2 rounded-lg border border-foreground/[0.08] bg-foreground/[0.03] px-3 py-1.5 text-[12px] text-foreground/50"
+                    className="my-2 inline-flex items-center gap-2 rounded-lg border border-hairline bg-wash px-3 py-1.5 text-[12px] text-muted-foreground"
                   >
                     <span className="font-mono text-[10px] uppercase tracking-wide">interrupted</span>
                     <span className="font-medium">{toolMeta(seg.toolName).active}</span>
