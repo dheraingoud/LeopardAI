@@ -113,7 +113,7 @@
   --input: rgba(0, 0, 0, 0.14);
   --ring: #d49600;
   --destructive-foreground: #ffffff;
-  --brand: #8a6100;
+  --brand: #825b00;
   --soft: #4a4a4a;
   --hairline: rgba(0, 0, 0, 0.08);
   --wash: rgba(0, 0, 0, 0.03);
@@ -136,7 +136,7 @@
   --sidebar-primary: #d49600;
   --sidebar-primary-foreground: #0a0907;
   --sidebar-accent: rgba(212, 150, 0, 0.08);
-  --sidebar-accent-foreground: #8a6100;
+  --sidebar-accent-foreground: #825b00;
   --sidebar-border: rgba(0, 0, 0, 0.08);
   --sidebar-ring: #d49600;
   --chart-1: #d49600;

@@ -89,7 +89,7 @@ export default function ChatLayout({
                 onClick={() => setCollapsed(false)}
                 aria-label="Open chat history"
                 title="Open chat history"
-                className="h-10 w-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-transparent dark:hover:bg-transparent"
+                className="h-10 w-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-transparent"
               >
                 <Menu className="h-4.5 w-4.5" />
               </Button>

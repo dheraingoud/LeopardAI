@@ -93,8 +93,8 @@ function ComposerBar({ className, ...props }: ComponentProps<"div">) {
       className={cn(
         paper,
         "composer-glimmer",
-        "h-auto flex-col items-stretch gap-1 rounded-[26px] p-1.5 transition-shadow dark:bg-card",
-        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-card has-disabled:[&:not(:has([popover]_:disabled))]:opacity-100 dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-card",
+        "h-auto flex-col items-stretch gap-1 rounded-[26px] p-1.5 transition-shadow",
+        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-card has-disabled:[&:not(:has([popover]_:disabled))]:opacity-100",
         "focus-within:ring-1 focus-within:ring-ring/40",
         className,
       )}
@@ -716,7 +716,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   size="icon-xs"
                   aria-label={`Stop the current reply and send "${q.text}" now`}
                   title="Run now"
-                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none text-brand hover:text-brand"
+                  className="size-auto rounded p-0.5 hover:bg-transparent text-[11px] leading-none text-brand hover:text-brand"
                   onClick={() => steerQueued(q.id)}
                 >
                   ↗
@@ -725,7 +725,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Remove from queue"
-                  className="ml-0.5 size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-[11px] leading-none text-soft hover:text-foreground"
+                  className="ml-0.5 size-auto rounded p-0.5 hover:bg-transparent text-[11px] leading-none text-soft hover:text-foreground"
                   onClick={() => removeQueued(q.id)}
                 >
                   ×
@@ -751,7 +751,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                   variant="ghost"
                   size="icon-xs"
                   aria-label={`Remove ${slug.startsWith("mcp__") ? "prompt" : "skill"} ${slug}`}
-                  className="size-auto rounded p-0.5 hover:bg-transparent dark:hover:bg-transparent text-soft hover:text-foreground"
+                  className="size-auto rounded p-0.5 hover:bg-transparent text-soft hover:text-foreground"
                   onClick={() => setPicked((p) => p.filter((s) => s !== slug))}
                 >
                   <XIcon className="size-3" />

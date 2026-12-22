@@ -643,7 +643,7 @@ function PanelBody() {
                   variant="ghost"
                   size="xs"
                   onClick={exportJson}
-                  className="h-auto px-0 text-[10px] hover:bg-transparent dark:hover:bg-transparent font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-brand"
+                  className="h-auto px-0 text-[10px] hover:bg-transparent font-mono uppercase tracking-tight transition-colors text-muted-foreground hover:text-brand"
                 >
                   export json
                 </Button>

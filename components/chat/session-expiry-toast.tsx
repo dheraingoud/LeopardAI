@@ -59,7 +59,7 @@ export function SessionExpiryToast() {
           size="icon-xs"
           aria-label="Dismiss session notice"
           onClick={() => setDismissed(true)}
-          className="size-auto hover:bg-transparent dark:hover:bg-transparent text-muted-foreground transition hover:text-foreground"
+          className="size-auto hover:bg-transparent text-muted-foreground transition hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.5} />
         </Button>

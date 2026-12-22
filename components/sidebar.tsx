@@ -148,7 +148,7 @@ export default function Sidebar({
     userId ? { userId } : "skip",
     { initialNumItems: 40 },
   );
-  const chats = chatsPage;
+  const chats = chatsStatus === "LoadingFirstPage" ? undefined : chatsPage;
   const chatsHasMore = chatsStatus === "CanLoadMore";
   const chatsLoadingMore = chatsStatus === "LoadingMore";
   const deleteChat = useMutation(api.chats.remove);

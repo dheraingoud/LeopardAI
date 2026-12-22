@@ -97,7 +97,7 @@ function CopyJsonButton({
       aria-label="Copy JSON"
       onClick={() => copy(copyText())}
       className={cn(
-        "text-muted-foreground hover:text-foreground size-auto cursor-pointer rounded-sm transition-colors hover:bg-transparent dark:hover:bg-transparent",
+        "text-muted-foreground hover:text-foreground size-auto cursor-pointer rounded-sm transition-colors hover:bg-transparent",
         compact ? "p-0.5" : "p-1",
         className,
       )}
