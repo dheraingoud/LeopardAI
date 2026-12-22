@@ -1,6 +1,7 @@
 "use client";
 // Chat state for the open conversation: useChat while a turn is live, the database after a reload.
 
+import { unpackParts } from "@/lib/chat/stored-parts";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useChat, type UseChatHelpers } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -76,7 +77,7 @@ function toChatMessage(row: Doc<"messages">): ChatMessage {
       ...(typeof row.createdAt === "number" ? { createdAt: row.createdAt } : {}),
     } as ChatMessage["metadata"],
     parts: normalizeUIMessageParts(
-      row.parts ?? (row.content ? [{ type: "text", text: row.content }] : []),
+      unpackParts(row.parts) ?? (row.content ? [{ type: "text", text: row.content }] : []),
     ) as ChatMessage["parts"],
   };
 }

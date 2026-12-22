@@ -1,5 +1,6 @@
 // Server-side Convex client and the persistence calls the chat routes and tools use.
 
+import { packParts } from "@/lib/chat/stored-parts";
 import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
 import { MAX_MEMORIES } from "@/lib/ai/prompts";
@@ -55,7 +56,7 @@ export async function persistAssistantRow(input: {
     userId: input.userId,
     id: input.id,
     model: input.model,
-    parts: input.parts,
+    parts: packParts(input.parts),
     status: input.status,
   } as never;
   await c.mutation(internal.messages.upsertAssistant as never, args);

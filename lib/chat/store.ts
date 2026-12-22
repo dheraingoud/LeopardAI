@@ -2,6 +2,7 @@
 
 import type { UIMessage } from "ai";
 
+import { packParts } from "@/lib/chat/stored-parts";
 import { api, internal } from "@/convex/_generated/api";
 import { convexAs, convexClient, persistAssistantRow } from "@/lib/chat/db";
 import { rowsToUIMessages, type MessageRow } from "./history";
@@ -37,7 +38,7 @@ export async function saveUserMessage(chatId: string, userId: string, message: U
     userId,
     role: "user",
     id: message.id,
-    parts: message.parts,
+    parts: packParts(message.parts),
     model,
   } as never);
 }

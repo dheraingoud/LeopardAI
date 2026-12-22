@@ -1,6 +1,7 @@
 // Turns stored message rows into the model's history. The database is the only source.
 
 import type { UIMessage } from "ai";
+import { unpackParts } from "@/lib/chat/stored-parts";
 import { supersedePending } from "./decisions.ts";
 
 export type MessageRow = {
@@ -24,7 +25,7 @@ export function rowsToUIMessages(rows: MessageRow[]): UIMessage[] {
   const byId = new Map<string, UIMessage>();
   for (const row of rows) {
     const id = row.id ?? row._id;
-    const parts = (row.parts?.length ? row.parts : row.content ? [{ type: "text", text: row.content }] : []).map(
+    const parts = (row.parts?.length ? unpackParts(row.parts) : row.content ? [{ type: "text", text: row.content }] : []).map(
       normalizePart,
     );
     if (parts.length === 0 || byId.has(id)) continue;
