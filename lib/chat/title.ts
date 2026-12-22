@@ -40,7 +40,7 @@ async function generateTitleFromUserMessage(message: UIMessage): Promise<string>
       const { text } = await withUpstreamSlot(() => generateText({
         model: model(),
         instructions: titlePrompt,
-        prompt: input,
+        prompt: `Message:\n"""\n${input}\n"""\n\nTitle:`,
         providerOptions: options(),
         abortSignal: AbortSignal.timeout(TITLE_TIMEOUT_MS),
       }));

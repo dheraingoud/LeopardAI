@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -8,11 +8,9 @@ import { motion } from "framer-motion";
 import { ExternalLink, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SharedThread } from "@/components/chat/shared-thread";
-import { SharedConversation } from "@/components/chat/leopard/shared-conversation";
 
 export default function SharedChatPage() {
   const params = useParams();
-  const router = useRouter();
   const shareId = params.shareId as string;
 
   const chat = useQuery(api.chats.getByShareId, { shareId });
@@ -38,15 +36,13 @@ export default function SharedChatPage() {
         </Link>
       </motion.div>
 
-      <div className="px-4 py-3 border-b border-hairline shrink-0">
-        <SharedConversation
-          title={chat?.title || "Shared Conversation"}
-          sharedBy="Leopard user"
-          sharedAt={chat?._creationTime ? new Date(chat._creationTime).toLocaleDateString() : ""}
-          turns={[]}
-          onContinue={() => router.push("/sign-up")}
-          className="max-w-none border-0 bg-transparent p-0 shadow-none"
-        />
+      <div className="shrink-0 border-b border-hairline px-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-3xl items-baseline justify-between gap-4 py-3">
+          <h1 className="truncate text-[15px] font-medium text-foreground">{chat?.title || "Shared chat"}</h1>
+          <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+            {chat ? `${new Date(chat._creationTime).toLocaleDateString()} · read only` : ""}
+          </span>
+        </div>
       </div>
 
       {messages ? (

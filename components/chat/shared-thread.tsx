@@ -5,6 +5,7 @@
 // segments. No actions — read-only surface.
 
 import { memo, useState } from "react";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { compactWhitespace } from "@/lib/utils";
 import { StreamingText } from "./leopard/streaming-text";
 import { ReasoningPanel } from "./leopard/reasoning-panel";
@@ -81,11 +82,11 @@ export const SharedThread = memo(function SharedThread({
               .map((s) => s.content)
               .join("");
             return (
-              <div key={m._id} className="flex justify-end">
-                <p className="max-w-[68ch] text-right text-[15px] leading-[1.65] whitespace-pre-wrap break-words text-foreground">
-                  {text}
-                </p>
-              </div>
+              <Bubble key={m._id} align="end" variant="muted" className="ms-auto max-w-[70%] items-end *:data-[slot=bubble-content]:bg-fill">
+                <BubbleContent className="rounded-2xl border-0 px-4 py-2.5">
+                  <p className="text-[15px] leading-[1.65] whitespace-pre-wrap break-words text-foreground">{text}</p>
+                </BubbleContent>
+              </Bubble>
             );
           }
           return (

@@ -53,7 +53,7 @@ export const cleanGeneratedTitle = (
     .replace(/^(?:title|chat)\s*[:\-–]\s*/i, "")
     .trim();
   if (!cleaned) return fallbackTitleFrom(source);
-  if (cleaned.length > 80) return fallbackTitleFrom(source);
+  if (cleaned.length > 80 || /^[|#>]|^[-*] | \| /.test(cleaned)) return fallbackTitleFrom(source);
   if (cleaned.toLowerCase() === UNTITLED_CHAT_TITLE.toLowerCase()) {
     return fallbackTitleFrom(source);
   }
