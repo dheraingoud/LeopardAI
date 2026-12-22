@@ -34,7 +34,7 @@ export type RequestHints = {
  * (NIM reshoots the whole prompt per request). Kept facts are `updatedAt`
  * newest-first so the most recent standing decisions surface.
  */
-const MAX_MEMORIES = 24;
+export const MAX_MEMORIES = 24;
 
 function locationLine(h: RequestHints): string {
   if (!h.city && !h.country) return "";

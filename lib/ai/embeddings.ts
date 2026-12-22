@@ -6,7 +6,7 @@
  * hundreds of rows, no index needed. Brute-force kNN is the correct call until a
  * memory set reaches thousands.
  *
- * Model: `NIM_EMBED_MODEL`, default `baai/bge-m3` (1024D, unified
+ * Model: `NIM_EMBED_MODEL`, default `nvidia/nemotron-3.5-embed-1b` (unified
  * integrate.api.nvidia.com/v1/embeddings, no instruction prefix required,
  * multilingual). Pure + DI (baseUrl/apiKey/model/fetch) so it unit-tests offline.
  * On whenever NVIDIA_API_KEY is set, unless LEOPARD_SEMANTIC_MEMORY=0; any embed/rank
@@ -14,8 +14,11 @@
  * fails a turn.
  */
 
+import { currentNimKey, hasNimKey } from "@/lib/ai/nim-keys";
+
 const EMBED_BASE = "https://integrate.api.nvidia.com/v1/embeddings";
-export const EMBED_MODEL_DEFAULT = "baai/bge-m3";
+export const EMBED_MODEL_DEFAULT = "nvidia/nemotron-3.5-embed-1b";
+const EMBED_TIMEOUT_MS = 3_000;
 
 export type EmbedDeps = {
   baseUrl?: string;
@@ -25,7 +28,7 @@ export type EmbedDeps = {
 };
 
 export function isSemanticMemoryEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.LEOPARD_SEMANTIC_MEMORY !== "0" && !!env.NVIDIA_API_KEY;
+  return env.LEOPARD_SEMANTIC_MEMORY !== "0" && hasNimKey();
 }
 
 /** Embed texts → L2-normalized float vectors (NIM returns normalized; we
@@ -40,6 +43,7 @@ export async function embedTextsDeps(
   if (!apiKey) throw new Error("embedding requires NVIDIA_API_KEY");
   const res = await (deps.fetchImpl ?? fetch)(deps.baseUrl ?? EMBED_BASE, {
     method: "POST",
+    signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
@@ -63,7 +67,7 @@ export async function embedTextsDeps(
 
 export const embedTexts = (texts: string[]): Promise<number[][]> =>
   embedTextsDeps(texts, {
-    apiKey: process.env.NVIDIA_API_KEY,
+    apiKey: currentNimKey() ?? undefined,
     model: process.env.NIM_EMBED_MODEL,
     baseUrl: EMBED_BASE,
   });
@@ -107,7 +111,7 @@ export function rankMemoriesByQuery(
     .filter((m) => !m.pinned)
     .map((m) => ({
       m,
-      sim: m.embedding ? cosineSimilarity(queryVec, m.embedding) : -1,
+      sim: m.embedding?.length === queryVec.length ? cosineSimilarity(queryVec, m.embedding) : -1,
     }))
     .sort((a, b) => b.sim - a.sim)
     .map((x) => x.m);

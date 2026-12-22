@@ -9,7 +9,7 @@ import { titlePrompt } from "@/lib/ai/prompts";
 import { cleanGeneratedTitle, fallbackTitleFrom, needsTitle } from "@/lib/ai/chat-title";
 import { readChatTitle } from "@/lib/chat/db";
 
-const TITLE_TIMEOUT_MS = 10_000;
+const TITLE_TIMEOUT_MS = 4_000;
 
 function getTextFromUIMessage(message: UIMessage): string {
   return ((message.parts ?? []) as Array<{ type: string; text?: string }>)

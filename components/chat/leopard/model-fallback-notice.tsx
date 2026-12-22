@@ -27,11 +27,10 @@ export function ModelFallbackNotice({
     >
       <AlertTriangleIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
       <AlertTitle className="text-[13px] leading-snug">
-        {`${from} is unreachable — sent to ${to} instead.`}
+        {`${from} isn't responding, so ${to} is answering instead.`}
       </AlertTitle>
       <AlertDescription className="text-foreground/55 text-[11.5px] leading-snug">
-        Your message went through. Health can lag behind a real outage —
-        re-check from the model picker.
+        Your pick stays selected and is tried again once it recovers.
       </AlertDescription>
       <AlertAction className="top-2 right-2">
         <Button

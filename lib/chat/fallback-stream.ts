@@ -9,7 +9,7 @@ const CONTENT = /^(text-delta|reasoning-delta|tool-|source-|file$)/;
 export function streamWithFallback<C extends Chunk>(
   attempts: Array<(partial?: string) => ReadableStream<C>>,
   isRetryable: (errorText: string) => boolean,
-  hooks: { report?: (attempt: number, reason: string) => void; explain?: (reason: string) => string | undefined } = {},
+  hooks: { report?: (attempt: number, reason: string, silent: boolean) => void; explain?: (reason: string) => string | undefined } = {},
 ): ReadableStream<C> {
   let cancelled = false;
   let active: ReadableStreamDefaultReader<C> | undefined;
@@ -37,7 +37,7 @@ export function streamWithFallback<C extends Chunk>(
             if (read.done) break;
             let value = read.value;
             const failure = value.type === "error" ? value.errorText : value.type === "abort" ? value.reason : undefined;
-            if (failure !== undefined) hooks.report?.(i, failure);
+            if (failure !== undefined) hooks.report?.(i, failure, !committed);
             if (failure !== undefined && (canContinue(failure) || (!committed && canRetry && isRetryable(failure)))) {
               partial = committed ? text : undefined;
               retry = true;
@@ -60,7 +60,7 @@ export function streamWithFallback<C extends Chunk>(
           break;
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          hooks.report?.(i, message);
+          hooks.report?.(i, message, !committed);
           if (!committed && canRetry && isRetryable(message)) {
             partial = undefined;
             continue;

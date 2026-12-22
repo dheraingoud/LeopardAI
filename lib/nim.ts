@@ -5,7 +5,7 @@
  * curated set mapped from the NIM /v1/models endpoint —
  *   minimaxai/minimax-m3.1-flash (DEFAULT), stepfun-ai/step-5-preview,
  *   nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3.5-super-vl-120b-a12b,
- *   meta/muse-glimmer-30b, poolside-laguna-xs-2.1, z-ai/glm-5.3-flash,
+ *   poolside-laguna-xs-2.1, z-ai/glm-5.3-flash,
  *   moonshotai/kimi-k3.1-pro, qwen/qwen4-35b-a3b (added 2026-12-15 from their
  *   build.nvidia.com cards), thinkingmachines/inkling-2-small and
  *   thinkingmachines/inkling-2-mini (added 2026-12-17 from their cards; their
@@ -318,28 +318,6 @@ export const MODEL_REGISTRY: Record<string, ModelCapability> = {
   // "muse glimmer", "thinkingmachines inkling", "poolside laguna", "nemotron
   // 3.5 lightning". Lean-in reasoners — binary effort toggle until a probe
   // seeds real effort tiers.
-  "meta/muse-glimmer-30b": {
-    id: "meta/muse-glimmer-30b",
-    displayName: "Muse Glimmer 30B",
-    speedTier: 1,
-    type: "llm",
-    supportsVision: false,
-    supportsTools: true,
-    contextWindow: 262_144,
-    // Reasoning probe 2026-10-08 + 2026-10-28: muse reasons at EVERY level
-    // (low≈120-209 / medium≈183-192 chars) and reasoning_effort:"none" still
-    // returns reasoning_content (209 chars) — thinking is architectural (like
-    // cosmos). Effort tiers kept (they modulate length) but no off:
-    // offSupported:false floors the slider at "low".
-    reasoning: {
-      enabled: true,
-      toggleable: true,
-      param: "effort",
-      effortLevels: ["low", "medium", "high", "max"],
-      defaultEffort: "low",
-      offSupported: false,
-    },
-  },
   // thinkingmachines/inkling REMOVED 2026-08-31 (operator: broken routing).
   "poolside/laguna-xs-2.1": {
     id: "poolside/laguna-xs-2.1",

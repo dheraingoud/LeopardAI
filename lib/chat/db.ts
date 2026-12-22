@@ -2,7 +2,9 @@
 
 import { ConvexHttpClient } from "convex/browser";
 import { api, internal } from "@/convex/_generated/api";
+import { MAX_MEMORIES } from "@/lib/ai/prompts";
 import { EMBED_MODEL_DEFAULT, embedTexts, isSemanticMemoryEnabled, rankMemoriesByQuery } from "@/lib/ai/embeddings";
+import type { HealthRow } from "@/lib/ai/model-status";
 import { toConnectConfig, type McpConnectConfig, type McpServerInput, type McpToolPrefs } from "@/lib/mcp/format";
 import type { McpCheck } from "@/lib/mcp/probe";
 
@@ -63,6 +65,23 @@ export async function persistAssistantRow(input: {
     status: input.status,
   } as never;
   await c.mutation(internal.messages.upsertAssistant as never, args);
+}
+
+export async function readModelHealth(): Promise<HealthRow[]> {
+  const c = convexClient();
+  if (!c) return [];
+  try {
+    return (await c.query(api.health.latest, {})) as HealthRow[];
+  } catch (e) {
+    console.warn("[health] read failed:", String(e).slice(0, 200));
+    return [];
+  }
+}
+
+export async function recordModelDown(modelId: string): Promise<void> {
+  await convexClient()
+    ?.mutation(api.health.record, { modelId, ok: false, reason: "timeout", checkedAt: Date.now() })
+    .catch((e) => console.warn("[health] record failed:", String(e).slice(0, 200)));
 }
 
 export async function persistChatTitle(input: {
@@ -398,7 +417,7 @@ export async function semanticRankMemories(input: {
   query: string;
 }): Promise<UserMemory[]> {
   const base = await listUserMemories(input.userId);
-  if (!isSemanticMemoryEnabled() || !input.query) return base;
+  if (!isSemanticMemoryEnabled() || !input.query || base.length <= MAX_MEMORIES) return base;
   try {
     const vec = await embedTexts([input.query]);
     if (!vec[0]?.length) return base;

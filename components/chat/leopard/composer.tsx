@@ -16,7 +16,7 @@ import { uploadFile } from "@/lib/upload";
 import { isCompositionKey } from "@/lib/is-composition-key";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { getModelById, rerouteWhenDown } from "@/lib/ai/models";
+import { getModelById } from "@/lib/ai/models";
 import { useModelHealth } from "@/hooks/use-model-health";
 import { useModelFallbackNotice } from "@/hooks/use-model-fallback-notice";
 import { getSkillsSnapshot, subscribeSkills } from "@/lib/skill-store";
@@ -133,7 +133,7 @@ function ComposerSend({
         "grid size-9 shrink-0 place-items-center rounded-full border-0 max-sm:size-11 disabled:opacity-100",
         streaming || !idle
           ? inkButton
-          : "dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#505050] light:text-[#9a9a9a] transition-colors",
+          : "dark:bg-white/[0.06] light:bg-black/[0.05] dark:text-[#505050] light:text-[#737373] transition-colors",
         className,
       )}
       {...props}
@@ -207,7 +207,7 @@ function ComposerAttachMenu({
       <span className="flex size-4 shrink-0 items-center justify-center opacity-70 [&_svg]:size-4">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {hint && (
-        <span className={cn(mono, "shrink-0 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[9px] uppercase dark:text-[#606060] light:text-[#8a8a8a]")}>
+        <span className={cn(mono, "shrink-0 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[9px] uppercase dark:text-[#808080] light:text-[#6b6b6b]")}>
           {hint}
         </span>
       )}
@@ -307,7 +307,7 @@ const takePendingComposerText = (): string | null => {
 };
 
 export function Composer({ placement = "bottom" }: { placement?: "bottom" | "center" } = {}) {
-  const { sendMessage, status, stopGeneration, currentModelId, setCurrentModel, chatMeta, serverStreaming, retrying, messages } = useActiveChat();
+  const { sendMessage, status, stopGeneration, currentModelId, chatMeta, serverStreaming, retrying, messages } = useActiveChat();
   // Composer input history: ArrowUp recalls
   // the previous sent message, ArrowDown walks back to the live draft.
   const { tryRecall } = useInputHistory(messages);
@@ -456,7 +456,6 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   const modelDown = selectedHealth?.status === "down";
   const canSend = hasContent && !isStreaming && !uploading;
   const fallbackNotice = useModelFallbackNotice((s) => s.fallback);
-  const showFallbackNotice = useModelFallbackNotice((s) => s.show);
   const dismissFallbackNotice = useModelFallbackNotice((s) => s.dismiss);
   const { queued, enqueue, drain, remove: removeQueued } = useMessageQueue();
 
@@ -562,17 +561,6 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
     setPicked([]);
     setAttachments([]);
     setDraft("");
-    const fallback = modelDown ? rerouteWhenDown(currentModelId) : null;
-    if (fallback) {
-      const from = getModelById(currentModelId)?.name ?? "That model";
-      const to = fallback.name;
-      showFallbackNotice({ from, to });
-      setCurrentModel(fallback.id);
-      void sendMessage({ parts } as never, {
-        body: { model: fallback.id },
-      });
-      return;
-    }
     void sendMessage({ parts } as never);
   };
 
@@ -705,7 +693,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
   };
 
   return (
-    <div className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
+    <div className={placement === "center" ? "pointer-events-none w-full px-4 sm:px-6" : "pointer-events-none absolute inset-x-0 bottom-0 z-20 dark:bg-[linear-gradient(to_top,#000_56px,transparent_112px)] light:bg-[linear-gradient(to_top,#fff_56px,transparent_112px)] p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]"}>
       <div className="pointer-events-auto mx-auto max-w-3xl">
         {/* QA loop-2: queued sends used to vanish silently — show them. */}
         {queued.length > 0 && (
@@ -792,7 +780,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                     <AttachmentTitle className="text-[11px] dark:text-[#d9d9d9] light:text-[#262626]">
                       {a.name}
                     </AttachmentTitle>
-                    <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight dark:text-[#606060] light:text-[#8a8a8a]">
+                    <AttachmentDescription className="mt-0 font-mono text-[9px] uppercase tracking-tight dark:text-[#808080] light:text-[#6b6b6b]">
                       {isImage ? "image" : a.mediaType.split("/").pop() || "file"}
                     </AttachmentDescription>
                   </AttachmentContent>
@@ -978,7 +966,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
                       idle={!canSend}
                       title={
                         modelDown
-                          ? "Model is currently down — this will be sent to the default model"
+                          ? "This model isn't responding right now, so another one will answer"
                           : "Send"
                       }
                     />
@@ -988,7 +976,7 @@ export function Composer({ placement = "bottom" }: { placement?: "bottom" | "cen
             </InputGroupAddon>
           </ComposerBar>
         </form>
-        <p id="composer-disclaimer" className="mt-2 text-center font-mono text-[10px] dark:text-[#3a3a3a] light:text-[#737373]">
+        <p id="composer-disclaimer" className="mt-2 text-center font-mono text-[10px] dark:text-[#757575] light:text-[#737373]">
           Leopard can make mistakes. Verify important info.
         </p>
       </div>

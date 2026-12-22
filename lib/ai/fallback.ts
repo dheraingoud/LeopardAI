@@ -31,6 +31,7 @@ import {
   isImageModel,
   isVideoModel,
 } from "@/lib/ai/models";
+import type { ModelStatus } from "@/lib/ai/model-status";
 
 /**
  * Ordered model-id chain for a generation: `requestedId` first, then the best
@@ -39,26 +40,40 @@ import {
  * already-chosen, image/video models excluded (they don't run through the
  * streamText path the route guards with its own branch). Never returns fewer
  * than 1 id; never exceeds `max`. With `needs` (the turn carries an image or video),
- * a fallback must accept every one of those modalities or it is left out.
+ * a fallback must accept every one of those modalities or it is left out. With `status`,
+ * a model known to be down goes last, even the requested one, and healthy fallbacks
+ * are ordered fastest first.
  */
 export function buildFallbackModelChain(
   requestedId: string,
-  opts: { max: number; needs?: ("image" | "video")[] } = { max: 2 },
+  opts: { max: number; needs?: ("image" | "video")[]; status?: ModelStatus } = { max: 2 },
 ): string[] {
   const cap = Math.max(1, Math.floor(opts.max));
   const chain: string[] = [];
   const seen = new Set<string>();
+  const down = (id: string) => opts.status?.get(id)?.down === true;
+  const fits = (id: string) => {
+    const m = getModelById(id);
+    if (!m || isImageModel(id) || isVideoModel(id)) return false;
+    return !opts.needs?.some((kind) => !(m.supportsVision && (m.visionModalities ?? ["image"]).includes(kind)));
+  };
 
-  const push = (id: string | undefined | null): void => {
+  const push = (id: string | undefined | null, evenIfDown = false): void => {
     if (!id || seen.has(id) || chain.length >= cap) return;
     const m = getModelById(id);
     if (!m || isImageModel(id) || isVideoModel(id)) return;
-    if (chain.length > 0 && opts.needs?.some((kind) => !(m.supportsVision && (m.visionModalities ?? ["image"]).includes(kind)))) return;
+    if ((id !== requestedId && !fits(id)) || (down(id) && !evenIfDown)) return;
     seen.add(id);
     chain.push(id);
   };
 
+  const healthy = [...(opts.status ?? [])]
+    .filter(([id, s]) => !s.down && allowedModelIds.has(id))
+    .sort(([, a], [, b]) => (a.latencyMs ?? Infinity) - (b.latencyMs ?? Infinity))
+    .map(([id]) => id);
+
   push(requestedId);
+  for (const id of healthy) push(id);
 
   if (chain.length >= cap) return chain;
 
@@ -84,6 +99,7 @@ export function buildFallbackModelChain(
     }
   }
 
+  push(requestedId, true);
   return chain;
 }
 

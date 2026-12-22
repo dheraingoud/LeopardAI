@@ -66,15 +66,42 @@ export function reportNimKeyFailure(key: string, status?: number): void {
   }
 }
 
-/** Sends a NIM request with the current key, and on a 403 tries the other keys before giving up. */
-export function nimKeyFetch(fetcher: typeof fetch): typeof fetch {
+const HEADERS_MS = 25_000;
+const HEADERS_WITH_MEDIA_MS = 75_000;
+
+async function fetchWithDeadline(fetcher: typeof fetch, input: Parameters<typeof fetch>[0], init: RequestInit, ms: number) {
+  const deadline = new AbortController();
+  const timer = setTimeout(
+    () => deadline.abort(new DOMException(`NIM timed out: no response within ${ms}ms`, "TimeoutError")),
+    ms,
+  );
+  try {
+    const signal = init.signal ? AbortSignal.any([init.signal, deadline.signal]) : deadline.signal;
+    return await fetcher(input, { ...init, signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Sends a NIM request with the current key, and on a 403 tries the other keys before giving up.
+ * A streaming request must get its response headers in time: the AI SDK starts its own
+ * first-chunk timer only after they arrive, so a silent model would hold the whole turn. */
+export function nimKeyFetch(
+  fetcher: typeof fetch,
+  { headersMs = HEADERS_MS, headersWithMediaMs = HEADERS_WITH_MEDIA_MS } = {},
+): typeof fetch {
   return async (input, init) => {
+    const body = typeof init?.body === "string" ? init.body : "";
+    const deadlineMs = /image_url|video_url/.test(body) ? headersWithMediaMs : headersMs;
     const forbidden: string[] = [];
     let key = currentNimKey();
     for (;;) {
       const headers = new Headers(init?.headers);
       if (key) headers.set("Authorization", `Bearer ${key}`);
-      const res = await fetcher(input, { ...init, headers });
+      const request = { ...init, headers };
+      const res = body.includes('"stream":true')
+        ? await fetchWithDeadline(fetcher, input, request, deadlineMs)
+        : await fetcher(input, request);
       if (key && (res.status === 401 || res.status === 429 || res.status >= 500)) {
         reportNimKeyFailure(key, res.status);
       }

@@ -15,13 +15,16 @@ import { resolvePromptPicks } from "@/lib/mcp/prompts";
 import { summaryBlock } from "@/lib/ai/chat-context";
 import { resolveOutputStyleDirective } from "@/lib/ai/output-styles";
 import { buildFallbackModelChain, isFallbackableErrorText } from "@/lib/ai/fallback";
+import { statusFromRows } from "@/lib/ai/model-status";
 import { chatUsageTelemetry } from "@/lib/ai/telemetry";
 import {
   getChatContext,
   listUserMcpServers,
   listUserSkills,
   listUserMemories,
+  readModelHealth,
   recordAudit,
+  recordModelDown,
   semanticRankMemories,
 } from "@/lib/chat/db";
 import { getHistoryBudget } from "@/lib/token-estimator";
@@ -41,6 +44,7 @@ const CHUNK_GAP_MS = 120_000;
 export function userFacingError(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
   console.error("[chat] stream error:", text.slice(0, 500));
+  if (/timeout|timed out/i.test(text)) return "The model took too long to answer. Try again, or pick another model.";
   if (/401|unauthorized|api key/i.test(text)) return "The selected model's API key is not configured on the server.";
   return "Oops, an error occurred while generating the response.";
 }
@@ -72,7 +76,11 @@ export async function generateReply({
   const audit = (event: string, fields: Record<string, string | undefined>) =>
     void recordAudit({ assistantId, chatId, userId, event, ...fields } as never);
 
-  const [servers, userSkills] = await Promise.all([listUserMcpServers(userId), listUserSkills(userId)]);
+  const [servers, userSkills, health] = await Promise.all([
+    listUserMcpServers(userId),
+    listUserSkills(userId),
+    readModelHealth(),
+  ]);
   const mcp = await loadMcpTools(servers);
   const tools = turnTools({
     writer,
@@ -133,13 +141,13 @@ export async function generateReply({
   let answered = modelId;
   const needs = mediaKinds(context.messages);
   const firstChunkMs = needs.length ? FIRST_CHUNK_WITH_MEDIA_MS : FIRST_CHUNK_MS;
-  const chain = buildFallbackModelChain(modelId, { max: 2, needs });
+  const chain = buildFallbackModelChain(modelId, { max: 2, needs, status: statusFromRows(health) });
   const startedAt: number[] = [];
   const attempts = chain.map((attemptId, attempt) => (partial?: string) => {
     const config = getModelById(attemptId);
     answered = attemptId;
     startedAt[attempt] = Date.now();
-    if (attempt > 0) {
+    if (attemptId !== modelId) {
       writer.write({
         type: "data-fallback",
         data: { from: modelConfig?.name ?? modelId, to: config?.name ?? attemptId },
@@ -216,16 +224,21 @@ export async function generateReply({
     }, stopped);
   });
 
+  const worthRetrying = (errorText: string) =>
+    !stopped() && (/timeout|timed out|too long|aborted/i.test(errorText) || isFallbackableErrorText(errorText));
+
   return {
     stream: streamWithFallback(
       attempts,
-      (errorText) => !stopped() && (/timeout|timed out|aborted/i.test(errorText) || isFallbackableErrorText(errorText)),
+      worthRetrying,
       {
-        report: (attempt, reason) =>
+        report: (attempt, reason, silent) => {
           console.warn(
             `[chat] ${chain[attempt]} failed after ${Date.now() - (startedAt[attempt] ?? Date.now())}ms${needs.length ? ` with ${needs.join("+")}` : ""}:`,
             reason.slice(0, 300),
-          ),
+          );
+          if (silent && !stopped() && /timeout|timed out|too long/i.test(reason)) void recordModelDown(chain[attempt]);
+        },
         explain: (reason) =>
           !stopped() && /timeout|timed out/i.test(reason)
             ? `${getModelById(answered)?.name ?? answered} took too long to answer. Try again, or pick another model.`
