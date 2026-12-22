@@ -68,15 +68,6 @@ const ActiveChatContext = createContext<ActiveChatContextValue | null>(null);
 
 type ToolishPart = { type: string; state?: string; toolCallId?: string; approval?: { id?: string } };
 
-const ERROR_COPY: Array<[RegExp, string]> = [
-  [/took too long to answer/i, "The model took too long to answer — try again or pick another model."],
-  [/empty.*(content|response)/i, "The model returned an empty response — try asking again."],
-  [/Protocol|stream.*(mismatch|interrupted)|Response body is empty|network/i, "The response stream was interrupted — check your connection and retry."],
-  [/daily_token_cap/i, "Daily generation limit reached. Try again tomorrow."],
-  [/rate.?limit|429/i, "Too many requests right now — wait a moment and retry."],
-  [/API key|401|Authentication/i, "Model authentication failed — check your API credentials."],
-];
-
 function toChatMessage(row: Doc<"messages">): ChatMessage {
   return {
     id: row.id ?? String(row._id),
@@ -247,7 +238,6 @@ export function ActiveChatProvider({ chatId, children }: { chatId: string; child
       const raw = String(error?.message ?? error ?? "");
       console.error("[chat] stream error:", raw);
       setLastErrorReason(raw);
-      toast.error(ERROR_COPY.find(([re]) => re.test(raw))?.[1] ?? "Something went wrong streaming the response — try again.");
     },
     onData: (part) => {
       const draft = draftArtifact.current;

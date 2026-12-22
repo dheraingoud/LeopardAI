@@ -179,7 +179,7 @@ export default function Sidebar({
       chatId: activeChatId as Id<"chats">,
       userId,
       readAt: Math.max(Date.now(), activeActivity ?? 0),
-    });
+    }).catch(() => {});
   }, [activeChatId, activeActivity, userId, markRead]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");

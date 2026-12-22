@@ -57,7 +57,7 @@ export function approvalPolicy(
   return async ({ toolCall }: { toolCall?: { toolName?: string; toolCallId?: string } }) => {
     const name = toolCall?.toolName ?? "";
     if (spent.names.includes(name) && !spent.callIds.has(toolCall?.toolCallId ?? "")) {
-      return { type: "denied" as const, reason: "Already done earlier in this reply." };
+      return { type: "denied" as const, reason: "Done or declined earlier in this reply." };
     }
     if (skipsApproval(name)) return "not-applicable" as const;
     const result = resolveApproval(name, rules, fallback);

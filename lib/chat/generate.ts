@@ -1,4 +1,4 @@
-// Builds the model request for one turn and returns its UI stream, with one fallback model that can see the turn's images
+// Builds the model request for one turn and returns its UI stream, with up to two fallback models that can see the turn's images
 // and takes over or continues a cut-off reply, and one tool-free answer pass when a turn ends with no visible answer.
 
 import { streamText, toUIMessageStream, type ModelMessage, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
@@ -30,7 +30,7 @@ import {
 import { getHistoryBudget } from "@/lib/token-estimator";
 import { streamWithFallback } from "./fallback-stream";
 import { answerIfSilent } from "./answer-if-silent";
-import { spentTools } from "@/lib/tools/parts";
+import { declinedTools, spentTools } from "@/lib/tools/parts";
 import { buildModelMessages, fixedOverheadTokens, stripUnsupportedFileParts } from "./model-messages";
 import { getTextFromUIMessage } from "./title";
 import { approvalPolicy } from "@/lib/tools/approval";
@@ -46,6 +46,7 @@ export function userFacingError(error: unknown): string {
   console.error("[chat] stream error:", text.slice(0, 500));
   if (/timeout|timed out/i.test(text)) return "The model took too long to answer. Try again, or pick another model.";
   if (/401|unauthorized|api key/i.test(text)) return "The selected model's API key is not configured on the server.";
+  if (/unavailable|overloaded|\b5\d\d\b/i.test(text)) return "The model's provider is having trouble right now. Try again in a minute, or pick another model.";
   return "Oops, an error occurred while generating the response.";
 }
 
@@ -130,10 +131,12 @@ export async function generateReply({
   if (context.folded && context.summary) {
     writer.write({ type: "data-compaction", data: context.summary, transient: true });
   }
-  const instructions = instructionsFor(context.summary);
   const sendReasoning = (await getCapabilities())[modelId]?.reasoning === true;
 
-  const spent = continuation ? spentTools(history.at(-1)?.parts ?? []) : [];
+  const settled = continuation ? (history.at(-1)?.parts ?? []) : [];
+  const declined = declinedTools(settled);
+  const spent = [...spentTools(settled), ...declined];
+  const instructions = [instructionsFor(context.summary), declinedNote(declined)].filter(Boolean).join("\n\n");
   const activeTools = Object.keys(tools).filter((name) => !spent.includes(name));
   const approve = approvalPolicy((toolName, decision, reason) => audit("approval", { toolName, decision, reason }), {
     names: spent,
@@ -143,7 +146,7 @@ export async function generateReply({
   }, mcp.autoApprove);
   const needs = mediaKinds(context.messages);
   const firstChunkMs = needs.length ? FIRST_CHUNK_WITH_MEDIA_MS : FIRST_CHUNK_MS;
-  const chain = buildFallbackModelChain(modelId, { max: 2, needs, status: statusFromRows(health) });
+  const chain = buildFallbackModelChain(modelId, { max: 3, needs, status: statusFromRows(health) });
   const startedAt: number[] = [];
   const attempts = chain.map((attemptId, attempt) => (partial?: string) => {
     const config = getModelById(attemptId);
@@ -251,6 +254,10 @@ export async function generateReply({
     answeredBy: () => answered,
   };
 }
+
+const declinedNote = (tools: string[]) =>
+  tools.length > 0 &&
+  `The user just declined your request to use ${tools.join(" and ")}. Respect that: do not work around it with another tool and do not say the tool is missing. Say in one short sentence that you did not do it because they declined, then help with what you already know.`;
 
 const LENGTH_CUT_NUDGE =
   "Your reply above was cut off by the length limit. Continue it from exactly where it stopped, without repeating any of it or mentioning the cut.";

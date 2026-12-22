@@ -74,6 +74,13 @@ export function spentTools(parts: readonly unknown[]) {
   return made ? ["createDocument"] : [];
 }
 
+export function declinedTools(parts: readonly unknown[]): string[] {
+  const declined = (parts as ToolPartLike[]).filter(
+    (p) => isToolPart(p) && (p.state === "output-denied" || p.approval?.approved === false),
+  );
+  return [...new Set(declined.map((p) => (p as { toolName?: string }).toolName ?? p.type!.slice("tool-".length)))];
+}
+
 const isGatePartType = (t: string): boolean =>
   t === "tool" || t === "dynamic-tool" || (t.startsWith("tool-") && !APPROVAL_PART_TYPES.has(t));
 

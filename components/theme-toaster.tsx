@@ -11,7 +11,7 @@ export function ThemeToaster() {
   return (
     <Toaster
       theme={resolved}
-      position="bottom-right"
+      position="top-center"
       toastOptions={{
         style: {
           background: "var(--popover)",

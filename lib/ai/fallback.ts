@@ -102,7 +102,7 @@ export function buildFallbackModelChain(
     }
   }
 
-  push(requestedId, true);
+  if (chain.length === 0) push(requestedId, true);
   return chain;
 }
 
