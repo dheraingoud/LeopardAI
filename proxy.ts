@@ -7,7 +7,8 @@ const isPublicRoute = createRouteMatcher(["/", "/share(.*)", "/sign-in(.*)", "/s
 
 export default clerkMiddleware(async (auth, request) => {
   if (BYPASS_CLERK || isPublicRoute(request) || isScheduledHealthCheck(request)) return;
-  await auth.protect();
+  if (!new URL(request.url).pathname.startsWith("/api/")) return void (await auth.protect());
+  if (!(await auth()).userId) return Response.json({ error: "unauthorized" }, { status: 401 });
 });
 
 export const config = {
