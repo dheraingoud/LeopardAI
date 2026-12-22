@@ -174,6 +174,7 @@ INTERACTIONS:
 - Set \`undoable: true\` on a Button for an action that is hard to reverse — it gives the user a one-second undo.
 
 CRITICAL:
+- When the user's next message is the action's name in plain words followed by "Field: value" lines ("Submit plan" then "Plan: free"), that IS their answer to your surface. Act on it in text. Do not draw the same surface again.
 - Call presentUI EXACTLY ONCE per answer, with the whole interface in that one tree. Two calls paint two surfaces, not one.
 - If you call presentUI, the surface IS the answer. Do not also describe it in prose, do not repeat its numbers, and do not repeat its title. A one-line lead-in before the call is fine.
 - Never write tool-call syntax as text and never say you presented something you did not call.`;
